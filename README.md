@@ -65,6 +65,14 @@ Subtitle Studio, so the 480 MB model is downloaded once.
 | Chat spikes for past streams (YouTube live chat replay, Twitch VOD comments) | `studio/vodchat.py` |
 | Trend titles from your own YouTube Data API key | `studio/trends.py`, Clip settings > AI |
 
+## Convert anything, and the right-click menu
+
+The Convert page takes video, sound, pictures, caption files and documents and lists every type the chosen file can become
+(`app/convert/formats.py`). Video and sound use FFmpeg, pictures use Pillow, documents use LibreOffice in the background
+(free; the page has an install button). The Windows installer adds an **OmniGrab** submenu to the File Explorer right-click
+menu of these files (`packaging/make_context_menu.py` writes it into `OmniGrab.iss`). A pick there converts straight away
+next to the original, using the running OmniGrab if it is open.
+
 ## If links do not download
 
 YouTube now needs the **Deno** helper and the `yt-dlp[default]` package. Open **Settings > Check my setup**, run the check and press the button next to anything red.
