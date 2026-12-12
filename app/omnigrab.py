@@ -24,10 +24,58 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # the feature folders next to this file
 
+
+def _handoff():
+    """The Windows right-click menu runs "OmniGrab.exe --convert MP3 <file>" or "OmniGrab.exe --open <file>".
+    This runs before anything heavy loads: it leaves the job in ~/.omnigrab/inbox for OmniGrab to pick up.
+    Returns True when this process can stop at once (OmniGrab is already open, or another click is starting it)."""
+    import json as _j
+    import secrets as _s
+    import time as _t
+    a = sys.argv[1:]
+    if len(a) >= 3 and a[0] == "--convert":
+        job = {"action": "convert", "fmt": a[1][:8], "path": a[2][:1000]}
+    elif len(a) >= 2 and a[0] == "--open":
+        job = {"action": "open", "path": a[1][:1000]}
+    else:
+        return False
+    box = os.path.join(os.path.expanduser("~"), ".omnigrab", "inbox")
+    os.makedirs(box, exist_ok=True)
+    name = f"{_t.time():.6f}-{_s.token_hex(4)}.json"
+    with open(os.path.join(box, name + ".part"), "w", encoding="utf-8") as f:
+        _j.dump(job, f)
+    os.replace(os.path.join(box, name + ".part"), os.path.join(box, name))
+
+    def fresh(p, secs):
+        try:
+            return _t.time() - os.path.getmtime(p) < secs
+        except OSError:
+            return False
+    if fresh(os.path.join(box, ".alive"), 6):
+        return True
+    start = os.path.join(box, ".starting")
+    for _ in range(2):
+        try:
+            os.close(os.open(start, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            return False          # this click starts OmniGrab, which then reads the inbox
+        except FileExistsError:
+            if fresh(start, 40):
+                return True       # another click is starting it right now
+            try:
+                os.remove(start)
+            except OSError:
+                pass
+    return False
+
+
+if __name__ == "__main__" and _handoff():
+    sys.exit(0)
+
 from core.app import *  # noqa: E402,F401,F403 - settings, helpers and tools
 from core.queue import QueueBase  # noqa: E402
 from download.jobs import DownloadJobs  # noqa: E402
 from convert.jobs import ConvertJobs  # noqa: E402
+from convert import formats as convert_formats  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new OmniGrab versions from GitHub Releases
 import clipping  # noqa: E402 - The clip studio, the whole clip studio (clipping/engine)
@@ -53,6 +101,81 @@ SEC_HEADERS = {
     "Cache-Control": "no-store",
 }
 LOCK_CSP = "default-src 'none'; frame-ancestors 'none'"
+STREAMS = {}          # random key -> a file the person chose (Subtitle Studio's player); newest last, at most 40
+STREAM_TYPES = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".mkv": "video/x-matroska",
+                ".ogv": "video/ogg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".aac": "audio/aac", ".wav": "audio/wav", ".flac": "audio/flac",
+                ".ogg": "audio/ogg", ".opus": "audio/ogg", ".oga": "audio/ogg"}
+SEEN_UI = False       # the page asked for its first state: the start-up picture (Windows app) can close
+INBOX = os.path.join(APP_DIR, "inbox")
+INBOX_EVENTS = []     # what came in from the right-click menu, for the page (last 2 minutes)
+INBOX_N = [0]
+AI_LOCK = threading.Lock()
+
+
+def stream_key(path):
+    for k, v in STREAMS.items():
+        if v == path:
+            return k
+    k = secrets.token_hex(16)
+    STREAMS[k] = path
+    while len(STREAMS) > 40:
+        STREAMS.pop(next(iter(STREAMS)))
+    return k
+
+
+def inbox_event(kind, **kw):
+    INBOX_N[0] += 1
+    INBOX_EVENTS.append({"id": INBOX_N[0], "type": kind, "at": time.time(), **kw})
+    cut = time.time() - 120
+    INBOX_EVENTS[:] = [e for e in INBOX_EVENTS if e["at"] > cut][-30:]
+
+
+def inbox_loop():
+    """Jobs from the Windows right-click menu (see _handoff at the top). Also tells new clicks that OmniGrab is open."""
+    os.makedirs(INBOX, exist_ok=True)
+    first = True
+    while True:
+        try:
+            with open(os.path.join(INBOX, ".alive"), "w") as f:
+                f.write(str(os.getpid()))
+            if first:
+                first = False
+                try:
+                    os.remove(os.path.join(INBOX, ".starting"))
+                except OSError:
+                    pass
+            names = sorted(n for n in os.listdir(INBOX) if n.endswith(".json"))[:100]
+            opens, conv = [], {}
+            for n in names:
+                fp = os.path.join(INBOX, n)
+                try:
+                    with open(fp, "r", encoding="utf-8") as f:
+                        job = json.loads(f.read(4096))
+                except (OSError, ValueError):
+                    job = {}
+                try:
+                    os.remove(fp)
+                except OSError:
+                    pass
+                if not isinstance(job, dict) or not isinstance(job.get("path"), str):
+                    continue
+                if job.get("action") == "open":
+                    opens.append(job["path"])
+                elif job.get("action") == "convert" and re.fullmatch(r"[A-Z0-9]{2,6}", str(job.get("fmt") or "")):
+                    conv.setdefault(job["fmt"], []).append(job["path"])
+            if opens:
+                inbox_event("open", paths=opens[:50])
+            for fmt, paths in conv.items():
+                for p in paths[:50]:
+                    try:
+                        engine.add_convert([p], {"fmt": fmt, "same_folder": True})
+                        inbox_event("queued", fmt=fmt, name=os.path.basename(p))
+                    except Exception as ex:
+                        msg, _fix = friendly_error(ex)
+                        inbox_event("error", fmt=fmt, name=os.path.basename(p), msg=msg)
+        except Exception as ex:
+            log(f"inbox: {type(ex).__name__}: {ex}")
+        time.sleep(1)
 
 
 # ------------------------------------------------------------------ http
@@ -130,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
                 csp = (f"default-src 'none'; script-src 'nonce-{nonce}'; style-src 'self' 'unsafe-inline'; "
                        "img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
                        "form-action 'none'; frame-ancestors 'none'"
-                       + (f"; frame-src http://127.0.0.1:{clipping.state['port']}" if clipping.state["port"] else ""))
+                       + "; frame-src " + " ".join(f"http://127.0.0.1:{p}" for p in clipping.PORTS))
                 self._send(200, html, "text/html; charset=utf-8", csp=csp,
                            cookie=f"og_session={SESSION}; HttpOnly; SameSite=Strict; Path=/")
             except Exception:
@@ -150,15 +273,73 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     self._send(404, {"error": "no thumbnail"})
             return
+        if path == "/api/media":   # Subtitle Studio's player: only files the person chose in the app, by a random key
+            if self._authed(need_token=False):
+                k = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("k") or [""])[0]
+                p = STREAMS.get(k) if re.fullmatch(r"[0-9a-f]{32}", k) else None
+                if p and os.path.isfile(p):
+                    self.stream(p)
+                else:
+                    self._send(404, {"error": "not found"})
+            return
         if not self._authed():
             return
         if path == "/api/state":
-            self._send(200, engine.state())
+            global SEEN_UI
+            SEEN_UI = True
+            st = engine.state()
+            st["inbox"] = [dict(e) for e in INBOX_EVENTS]
+            st["office"] = bool(convert_formats.office())
+            st["ai_ready"] = clipping.ai_ready()
+            self._send(200, st)
         else:
             self._send(404, {"error": "not found"})
 
 
 
+
+    def stream(self, p):
+        """Sends a local video or sound file to the page's player, in pieces (Range requests), so it can seek."""
+        size = os.path.getsize(p)
+        m = re.match(r"^bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
+        code, a, b = 200, 0, size - 1
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                a, b = int(m.group(1)), int(m.group(2)) if m.group(2) else size - 1
+            else:
+                a, b = max(0, size - int(m.group(2))), size - 1
+            b = min(b, size - 1)
+            if a >= size or a > b:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            code = 206
+        ext = os.path.splitext(p)[1].lower()
+        ctype = STREAM_TYPES.get(ext, "application/octet-stream")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(b - a + 1))
+        self.send_header("Accept-Ranges", "bytes")
+        if code == 206:
+            self.send_header("Content-Range", f"bytes {a}-{b}/{size}")
+        self.send_header("Content-Security-Policy", "default-src 'none'; sandbox")
+        for k, v in SEC_HEADERS.items():
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            with open(p, "rb") as f:
+                f.seek(a)
+                left = b - a + 1
+                while left > 0:
+                    chunk = f.read(min(262144, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, TimeoutError):
+            pass
 
     def thumb(self):
         qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
@@ -325,8 +506,41 @@ class Handler(BaseHTTPRequestHandler):
             p = media.clean_media_path(d.get("path"), media.MEDIA_EXT, EXTRA_FORBIDDEN)
             i = media.probe(p)
             i.update(name=os.path.basename(p), path=p, options=media.convert_options(i, p),
-                     thumb=e.local_thumb(p) if i.get("has_video") else "")
+                     thumb=e.local_thumb(p) if i.get("has_video") else "", stream=stream_key(p),
+                     plays=os.path.splitext(p)[1].lower() in STREAM_TYPES)
             return i
+        elif path == "/api/convert_info":
+            return e.convert_info(d.get("path"))
+        elif path == "/api/office_install":
+            # LibreOffice (free) turns documents into PDF, Word and more. Installed the same way as FFmpeg.
+            if WIN:
+                ok = run_in_console(["winget", "install", "-e", "--id", "TheDocumentFoundation.LibreOffice",
+                                     "--accept-source-agreements", "--accept-package-agreements"])
+                return {"ok": ok, "msg": "A window will install LibreOffice. When it finishes, choose your file again." if ok
+                        else "Install LibreOffice from libreoffice.org, then choose your file again."}
+            import webbrowser
+            webbrowser.open("https://www.libreoffice.org/download/download-libreoffice/")
+            return {"ok": True, "msg": "Install LibreOffice from the page that opened, then choose your file again."}
+        elif path == "/api/sub_ai":
+            # "Use AI for better results": fix wrongly heard words, or translate. Uses the AI key from Clip settings.
+            if not clipping.ai_ready():
+                return {"ok": False, "msg": "Add an AI key first: Clips > Clip settings > AI."}
+            segs = media.normalize_segments(d.get("segments"))
+            if not segs:
+                raise ValueError("There are no captions yet.")
+            if not AI_LOCK.acquire(blocking=False):
+                raise ValueError("The AI helper is already working. Try again in a moment.")
+            try:
+                mode = "translate" if d.get("mode") == "translate" else "fix"
+                new = clipping.ai_lines([s["text"] for s in segs], mode, sec.clean_text(d.get("lang"), 40) or "English",
+                                        sec.clean_text(d.get("hint"), 200))
+            finally:
+                AI_LOCK.release()
+            for s, t in zip(segs, new):
+                t = media.clean_caption_text(t)
+                if t and t != s["text"]:
+                    s["text"], s["words"] = t, media.words_from_text(t, s["start"], s["end"])
+            return {"ok": True, "segments": segs}
         elif path == "/api/convert_add":
             return e.add_convert(d.get("files"), d.get("opts", {}))
         elif path == "/api/sub_engine":
@@ -439,10 +653,21 @@ def find_browser():
     return next((c for c in cands if c and os.path.isfile(c)), None)
 
 
+def close_splash():
+    """The Windows app shows a start-up picture the moment it is opened (packaging/OmniGrab.spec). It closes once the window is up."""
+    try:
+        import pyi_splash  # only exists inside the built Windows app
+        pyi_splash.close()
+    except Exception:  # noqa: BLE001 - running from source, or no start-up picture in this build
+        pass
+    return False
+
+
 def launch_ui(url):
     try:
         import webview  # optional: native window
         webview.create_window(APP_NAME, url, width=1260, height=860, min_size=(980, 680))
+        close_splash()
         webview.start()
         os._exit(0)
     except ImportError:
@@ -482,9 +707,14 @@ def main():
     engine.start()
     clipping.start(APP_DIR, MODEL_DIR, f"http://127.0.0.1:{PORT}", media.tool("ffmpeg"), log, pick_folder)
     threading.Thread(target=auto_update, daemon=True).start()
+    threading.Thread(target=inbox_loop, daemon=True).start()
+    started = time.time()
     launch_ui(f"http://127.0.0.1:{PORT}/")
+    splash = True
     while True:  # exit automatically once the window is closed and nothing is downloading
         time.sleep(1)
+        if splash and (SEEN_UI or time.time() - started > 25):
+            splash = close_splash()
         idle = time.time() - LAST_PING
         if idle > (8 if BYE else 180) and not engine.active_count() and not clipping.busy():
             os._exit(0)
