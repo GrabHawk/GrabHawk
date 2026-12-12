@@ -22,14 +22,16 @@ from subtitles import speech as og_speech
 WIN = sys.platform.startswith("win")
 NOWIN = 0x08000000 if WIN else 0
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-VIDEO_EXT = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".flv", ".m4v", ".mpg", ".mpeg", ".ts", ".3gp", ".ogv", ".mts", ".m2ts"}
-AUDIO_EXT = {".mp3", ".m4a", ".wav", ".flac", ".opus", ".ogg", ".aac", ".wma", ".aiff"}
+VIDEO_EXT = {".mp4", ".mkv", ".webm", ".mov", ".avi", ".wmv", ".flv", ".m4v", ".mpg", ".mpeg", ".ts", ".3gp", ".ogv", ".mts", ".m2ts",
+             ".vob", ".f4v", ".asf", ".divx", ".mxf", ".3g2"}
+AUDIO_EXT = {".mp3", ".m4a", ".wav", ".flac", ".opus", ".ogg", ".aac", ".wma", ".aiff", ".aif", ".ac3", ".amr", ".mka", ".m4b", ".oga", ".mp2", ".caf", ".dts", ".spx"}
 SUB_EXT = {".srt", ".vtt"}
 MEDIA_EXT = VIDEO_EXT | AUDIO_EXT
 IMAGE_EXT = {".png", ".jpg", ".jpeg", ".webp"}
-VIDEO_FMTS = ("MP4", "MKV", "WEBM", "MOV", "AVI", "WMV")
-AUDIO_FMTS = ("MP3", "M4A", "WAV", "FLAC", "OPUS", "OGG")
-ALL_FMTS = VIDEO_FMTS + ("GIF",) + AUDIO_FMTS
+VIDEO_FMTS = ("MP4", "MKV", "WEBM", "MOV", "AVI", "WMV", "M4V", "FLV", "TS", "3GP")
+AUDIO_FMTS = ("MP3", "M4A", "WAV", "FLAC", "OPUS", "OGG", "AAC", "WMA", "AIFF", "AC3")
+FRAME_FMTS = ("JPG", "PNG")   # one picture taken from a video
+ALL_FMTS = VIDEO_FMTS + ("GIF",) + AUDIO_FMTS + FRAME_FMTS
 EXT = {"OPUS": ".opus"}
 RES = {"Original": None, "2160p": 2160, "1440p": 1440, "1080p": 1080, "720p": 720, "480p": 480, "360p": 360}
 CRF = {"High": 18, "Balanced": 23, "Small": 28}
@@ -249,8 +251,10 @@ def clean_convert_opts(o):
             "no_audio": bool(o.get("no_audio")), "copy": bool(o.get("copy", True)), "same_folder": bool(o.get("same_folder", True))}
 
 
-COPY_V = {"MP4": {"h264", "hevc", "mpeg4", "av1"}, "MOV": {"h264", "hevc", "mpeg4"}, "MKV": None, "WEBM": {"vp8", "vp9", "av1"}}
-COPY_A = {"MP4": {"aac", "mp3", "ac3", "alac"}, "MOV": {"aac", "mp3", "alac", "ac3"}, "MKV": None, "WEBM": {"opus", "vorbis"}}
+COPY_V = {"MP4": {"h264", "hevc", "mpeg4", "av1"}, "M4V": {"h264", "hevc", "mpeg4"}, "MOV": {"h264", "hevc", "mpeg4"}, "MKV": None,
+          "WEBM": {"vp8", "vp9", "av1"}, "TS": {"h264", "hevc", "mpeg2video"}}
+COPY_A = {"MP4": {"aac", "mp3", "ac3", "alac"}, "M4V": {"aac", "mp3", "ac3", "alac"}, "MOV": {"aac", "mp3", "alac", "ac3"}, "MKV": None,
+          "WEBM": {"opus", "vorbis"}, "TS": {"aac", "mp3", "ac3", "mp2"}}
 
 
 def can_copy(o, info):
@@ -316,7 +320,16 @@ def build_convert(ff, src, out, o, info):
     cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-i", src, "-progress", "pipe:1", "-nostats"]
     if fmt in AUDIO_FMTS:
         cmd += ["-vn", "-map", "0:a:0"] + {"MP3": ["-c:a", "libmp3lame", "-b:a", ab], "M4A": ["-c:a", "aac", "-b:a", ab], "WAV": ["-c:a", "pcm_s16le"],
-                                           "FLAC": ["-c:a", "flac"], "OPUS": ["-c:a", "libopus", "-b:a", ab], "OGG": ["-c:a", "libvorbis", "-b:a", ab]}[fmt]
+                                           "FLAC": ["-c:a", "flac"], "OPUS": ["-c:a", "libopus", "-b:a", ab], "OGG": ["-c:a", "libvorbis", "-b:a", ab],
+                                           "AAC": ["-c:a", "aac", "-b:a", ab], "WMA": ["-c:a", "wmav2", "-b:a", ab], "AIFF": ["-c:a", "pcm_s16be"],
+                                           "AC3": ["-c:a", "ac3", "-b:a", f"{max(192, o['audio_kbps'])}k"]}[fmt]
+    elif fmt in FRAME_FMTS:   # one sharp picture from the video, a second in (or the very start of a short one)
+        at = 1.0 if dur > 2 else 0.0
+        cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-ss", f"{at:.2f}", "-i", src,
+               "-progress", "pipe:1", "-nostats", "-frames:v", "1", "-map", "0:v:0"]
+        if RES[o["res"]]:
+            cmd += ["-vf", f"scale=-2:'min({RES[o['res']]},ih)'"]
+        cmd += ["-q:v", "2"] if fmt == "JPG" else []
     elif fmt == "GIF":
         h = min(RES[o["res"]] or 480, 480)
         cmd += ["-t", "30", "-an", "-vf", f"fps=12,scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
@@ -330,7 +343,7 @@ def build_convert(ff, src, out, o, info):
                 a = 0 if o["no_audio"] else min(o["audio_kbps"], 128)
                 vbr = max(80, int(o["max_mb"] * 8 * 1024 * 0.94 / dur - a))
             q = o["quality"]
-            if fmt in ("MP4", "MKV", "MOV"):
+            if fmt in ("MP4", "MKV", "MOV", "M4V", "TS", "FLV", "3GP"):
                 cmd += ["-c:v", "libx264", "-preset", PRESET[o["speed"]], "-pix_fmt", "yuv420p"]
                 cmd += ["-b:v", f"{vbr}k", "-maxrate", f"{int(vbr * 1.5)}k", "-bufsize", f"{vbr * 2}k"] if vbr else ["-crf", str(CRF[q])]
             elif fmt == "WEBM":
@@ -342,11 +355,14 @@ def build_convert(ff, src, out, o, info):
                 cmd += ["-c:v", "wmv2", "-b:v", f"{vbr}k" if vbr else {"High": "4M", "Balanced": "2M", "Small": "1M"}[q]]
             if RES[o["res"]]:
                 cmd += ["-vf", f"scale=-2:'min({RES[o['res']]},ih)'"]
+            elif (info.get("width") or 0) % 2 or (info.get("height") or 0) % 2:   # H.264 needs even sizes (some GIFs and phone videos)
+                cmd += ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
             if o["no_audio"]:
                 cmd += ["-an"]
             else:
-                cmd += ["-c:a", {"MP4": "aac", "MKV": "aac", "MOV": "aac", "WEBM": "libopus", "AVI": "libmp3lame", "WMV": "wmav2"}[fmt], "-b:a", ab]
-        if fmt in ("MP4", "MOV"):
+                cmd += ["-c:a", {"MP4": "aac", "MKV": "aac", "MOV": "aac", "M4V": "aac", "TS": "aac", "FLV": "aac", "3GP": "aac",
+                                 "WEBM": "libopus", "AVI": "libmp3lame", "WMV": "wmav2"}[fmt], "-b:a", ab]
+        if fmt in ("MP4", "MOV", "M4V"):
             cmd += ["-movflags", "+faststart"]
     return cmd + [out]
 

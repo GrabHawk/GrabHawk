@@ -101,7 +101,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False,
+    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True,
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -357,7 +357,11 @@ def pick_folder(initial):
 
 
 def pick_files(kind, multi):
-    exts = "*.png;*.jpg;*.jpeg;*.webp" if kind == "image" else "*.srt;*.vtt" if kind == "subs" else ";".join("*" + e for e in sorted(media.VIDEO_EXT if kind == "video" else media.MEDIA_EXT))
+    if kind == "any":   # the Convert page: everything OmniGrab can convert
+        from convert import formats as _fm
+        exts = ";".join("*" + e for e in sorted(_fm.ALL_EXT))
+    else:
+        exts = "*.png;*.jpg;*.jpeg;*.webp" if kind == "image" else "*.srt;*.vtt" if kind == "subs" else ";".join("*" + e for e in sorted(media.VIDEO_EXT if kind == "video" else media.MEDIA_EXT))
     try:
         if WIN:
             ps = ("Add-Type -AssemblyName System.Windows.Forms;"
@@ -498,7 +502,7 @@ def clean_settings(raw):
     pick("ui_mode", ("easy", "pro"))
     s["lang"] = raw.get("lang") if raw.get("lang") in langpk.BUILTIN or raw.get("lang") in langpk.packs(LANG_DIRS) else ""
     s["fx"] = "reduced" if raw.get("fx") in ("reduced", "low", "off") else "full"
-    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak"):
+    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
         try:

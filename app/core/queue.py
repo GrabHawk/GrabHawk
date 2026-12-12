@@ -236,7 +236,7 @@ class QueueBase:
             if px and not PROXY_RE.match(px):
                 raise ValueError("The proxy address is not valid. Use something like http://127.0.0.1:8080")
             new["proxy"] = px
-        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak"):
+        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min"):
             if k in data:
                 new[k] = bool(data[k])
         for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
