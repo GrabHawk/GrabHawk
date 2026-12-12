@@ -659,8 +659,8 @@ def close_splash():
         import pyi_splash  # only exists inside the built Windows app
         pyi_splash.close()
     except Exception:  # noqa: BLE001 - running from source, or no start-up picture in this build
-        pass
-    return False
+        return False
+    return True
 
 
 def launch_ui(url):
@@ -714,7 +714,8 @@ def main():
     while True:  # exit automatically once the window is closed and nothing is downloading
         time.sleep(1)
         if splash and (SEEN_UI or time.time() - started > 25):
-            splash = close_splash()
+            close_splash()
+            splash = False
         idle = time.time() - LAST_PING
         if idle > (8 if BYE else 180) and not engine.active_count() and not clipping.busy():
             os._exit(0)
