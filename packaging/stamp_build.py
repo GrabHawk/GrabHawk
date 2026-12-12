@@ -4,7 +4,8 @@ version: the build time in UTC (2026.11.24.0941). Every new build is newer than 
          no version number to remember to change.
 repo:    the GitHub repository (owner/name), in this order:
          1. OMNIGRAB_REPO, if set   2. GITHUB_REPOSITORY (set by GitHub Actions)   3. the git "origin" remote
-         With no repository the app simply never checks for updates.
+         4. OmniGrab's own repository (DEFAULT_REPO), so a copy built from the downloaded zip still gets updates.
+         OMNIGRAB_REPO=none builds a copy that never checks.
 """
 import json
 import os
@@ -14,9 +15,12 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_REPO = "OmniGrab/OmniGrab"
 
 
 def repo():
+    if (os.environ.get("OMNIGRAB_REPO") or "").strip().lower() == "none":
+        return ""
     for v in (os.environ.get("OMNIGRAB_REPO"), os.environ.get("GITHUB_REPOSITORY")):
         if v and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", v.strip()):
             return v.strip()
@@ -28,7 +32,7 @@ def repo():
             return f"{m.group(1)}/{m.group(2)}"
     except (OSError, subprocess.SubprocessError):
         pass
-    return ""
+    return DEFAULT_REPO
 
 
 def main():

@@ -33,11 +33,23 @@ a = Analysis([os.path.join(APP, "omnigrab.py")], pathex=[APP, CK], binaries=bina
 pyz = PYZ(a.pure)
 icon = os.path.join(APP, "assets", "icon.ico")
 MAC = sys.platform == "darwin"
+# Windows: a start-up picture shows the moment OmniGrab.exe is opened, before Python has even loaded, so people can see
+# it is starting. The app closes it once its window is up (close_splash in app/omnigrab.py). It needs Tcl/Tk, which the
+# normal Python for Windows has; if this build machine has none, the app is simply built without the picture.
+splash = None
+if sys.platform == "win32":
+    try:
+        splash = Splash(os.path.join(HERE, "packaging", "splash.png"), binaries=a.binaries, datas=a.datas,
+                        text_pos=(236, 290), text_size=9, text_color="#8d929b", text_default="Starting OmniGrab...")
+    except BaseException as ex:  # noqa: BLE001 - SystemExit too: PyInstaller stops with it when Tcl/Tk is missing
+        print(f"OmniGrab.spec: no start-up picture ({ex})")
+        splash = None
+sp = [splash, splash.binaries] if splash else []
 if os.environ.get("OMNIGRAB_ONEFILE") == "1" and not MAC:
-    exe = EXE(pyz, a.scripts, a.binaries, a.datas, [], name="OmniGrab", console=False, icon=icon, upx=False)
+    exe = EXE(pyz, a.scripts, a.binaries, a.datas, *sp, name="OmniGrab", console=False, icon=icon, upx=False)
 else:
-    exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="OmniGrab", console=False, icon=icon, upx=False)
-    coll = COLLECT(exe, a.binaries, a.datas, name="OmniGrab", upx=False)
+    exe = EXE(pyz, a.scripts, *([splash] if splash else []), [], exclude_binaries=True, name="OmniGrab", console=False, icon=icon, upx=False)
+    coll = COLLECT(exe, a.binaries, a.datas, *([splash.binaries] if splash else []), name="OmniGrab", upx=False)
     if MAC:   # macOS: a normal OmniGrab.app you can drag into Applications (Pillow turns icon.ico into the Mac icon)
         app = BUNDLE(coll, name="OmniGrab.app", icon=icon, bundle_identifier="app.omnigrab",
                      info_plist={"CFBundleName": "OmniGrab", "CFBundleDisplayName": "OmniGrab", "NSHighResolutionCapable": True})
