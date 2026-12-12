@@ -144,6 +144,40 @@ def ai_ready():
         return False
 
 
+def ai_lines(lines, mode, lang="", hint="", timeout=120):
+    """Subtitle Studio's AI helper: fixes wrongly heard words in caption lines, or translates them.
+    Only the caption text is sent (never the video or sound). Lines the AI skips stay as they were."""
+    from studio import ai
+    model = (ai.models() or [""])[0]
+    out = [str(x) for x in lines]
+    for i in range(0, len(out), 60):
+        chunk = out[i:i + 60]
+        listing = "\n".join(f"{i + j}: {t}" for j, t in enumerate(chunk))
+        if mode == "translate":
+            ask = (f"Translate each numbered subtitle line into {lang}. Keep each line short and natural for subtitles. "
+                   "Keep names as they are. Do not merge, split or skip lines.")
+        else:
+            ask = ("These subtitle lines were written by speech recognition. Fix wrongly heard words, spelling and punctuation so they read "
+                   "correctly. Keep the same language and the same writing system (Roman letters stay Roman, Urdu or Arabic script stays as it is). "
+                   "Keep the meaning and about the same length. Do not merge, split or skip lines."
+                   + (f" Names and special words in this video: {hint}." if hint else ""))
+        ask += "\n\nLines:\n" + listing + '\n\nAnswer as a list: one object per line, {"k": the line number exactly as given, "v": the new text}.'
+        pairs, _, _ = ai.call(model, ask, _PAIRS, timeout)
+        if isinstance(pairs, dict):
+            pairs = pairs.get("items", [])
+        for p in pairs or []:
+            if not isinstance(p, dict):
+                continue
+            try:
+                k = int(str(p.get("k")).strip().rstrip(":"))
+            except ValueError:
+                continue
+            v = str(p.get("v") or "").strip()
+            if i <= k < i + len(chunk) and v:
+                out[k] = v[:300]
+    return out
+
+
 def ai_post(base, key, body, timeout):
     """Stands in for an OpenAI-style call (what the language maker sends) and answers through the clip studio's AI."""
     import json
