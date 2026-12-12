@@ -148,12 +148,12 @@ export function start(host) {
   let base = 16; size();
   addEventListener("resize", size);
 
-  let progress = 0, active = true, raf = 0, t0 = performance.now(), born = 0;
+  let progress = 0, active = true, raf = 0, t0 = performance.now(), born = 1;   // starts fully in: a still picture of this frame is already on screen
   function frame(now) {
     raf = 0;
     if (!active) return;
     const t = (now - t0) / 1000;
-    born = Math.min(1, born + .012);
+    born = Math.min(1, born + .035);
     mouse.x += (mouse.tx - mouse.x) * .05; mouse.y += (mouse.ty - mouse.y) * .05;
     const p = progress, e = p * p;
 
