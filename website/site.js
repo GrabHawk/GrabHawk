@@ -28,7 +28,7 @@ if ("IntersectionObserver" in window) {
   rv.forEach(el => io.observe(el));
 } else rv.forEach(el => el.classList.add("in"));
 // Cards: a soft light follows the pointer.
-document.querySelectorAll(".card").forEach(c => c.addEventListener("pointermove", e => {
+document.querySelectorAll(".card, .feat, .sty").forEach(c => c.addEventListener("pointermove", e => {
   const r = c.getBoundingClientRect();
   c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px");
 }));
@@ -46,7 +46,7 @@ if (os) {
 }
 
 // Tab lists (tools and feature groups): arrow keys move between tabs. Without this script every panel shows.
-document.querySelectorAll('[role="tablist"]').forEach(list => {
+document.querySelectorAll('[role="tablist"]:not(.lps)').forEach(list => {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
   const show = (tab, focus) => {
     tabs.forEach(t => {
@@ -101,4 +101,58 @@ if (!still && "IntersectionObserver" in window) {
       if (es[0].isIntersecting) { if (!timer) show(); } else { clearTimeout(timer); timer = null; }
     }).observe(cap); else show();
   });
+})();
+
+// The app's Home screen in the language you press. The words are the app's own.
+// It moves through the languages by itself until someone presses one.
+(() => {
+  const win = document.getElementById("lwin");
+  if (!win) return;
+  const T = {"en":{"title":"What do you want to do?","sub":"Press one big button to start.","clips":"Cut clips from a long video","video":"Download a video","music":"Save music (MP3)","convert":"Change the file type","subs":"Add subtitles","files":"My files"},"ro":{"title":"Aap kya karna chahte hain?","sub":"Shuru karne ke liye ek bara button dabayein.","clips":"Lambi video se clips kaatein","video":"Video download karein","music":"Music (MP3) save karein","convert":"File ki type badlein","subs":"Subtitles lagayein","files":"Meri files"},"ur":{"title":"آپ کیا کرنا چاہتے ہیں؟","sub":"شروع کرنے کے لیے ایک بڑا بٹن دبائیں۔","clips":"لمبی ویڈیو سے کلپس کاٹیں","video":"ویڈیو ڈاؤن لوڈ کریں","music":"گانا (ایم پی تھری) محفوظ کریں","convert":"فائل کی قسم بدلیں","subs":"سب ٹائٹلز لگائیں","files":"میری فائلیں"},"hi":{"title":"आप क्या करना चाहते हैं?","sub":"शुरू करने के लिए एक बड़ा बटन दबाएँ।","clips":"लंबे वीडियो से क्लिप काटें","video":"वीडियो डाउनलोड करें","music":"संगीत सेव करें (MP3)","convert":"फ़ाइल का प्रकार बदलें","subs":"सबटाइटल जोड़ें","files":"मेरी फ़ाइलें"},"ar":{"title":"ماذا تريد أن تفعل؟","sub":"اضغط زرًا كبيرًا للبدء.","clips":"قص مقاطع من فيديو طويل","video":"تنزيل فيديو","music":"حفظ الموسيقى (MP3)","convert":"تغيير نوع الملف","subs":"إضافة ترجمة نصية","files":"ملفاتي"},"es":{"title":"¿Qué quieres hacer?","sub":"Pulsa un botón grande para empezar.","clips":"Cortar clips de un vídeo largo","video":"Descargar un vídeo","music":"Guardar música (MP3)","convert":"Cambiar el tipo de archivo","subs":"Añadir subtítulos","files":"Mis archivos"},"tr":{"title":"Ne yapmak istiyorsunuz?","sub":"Başlamak için büyük bir düğmeye basın.","clips":"Uzun videodan klip kes","video":"Video indir","music":"Müzik kaydet (MP3)","convert":"Dosya türünü değiştir","subs":"Altyazı ekle","files":"Dosyalarım"},"zh":{"title":"你想做什么？","sub":"按一个大按钮开始。","clips":"从长视频剪出片段","video":"下载视频","music":"保存音乐（MP3）","convert":"更改文件类型","subs":"添加字幕","files":"我的文件"}};
+  const RTL = { ur: 1, ar: 1 }, LANG = { ro: "ur-Latn" };
+  const body = win.querySelector(".lbody"), pills = [...document.querySelectorAll(".lp[data-l]")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cur = 0, timer = null, auto = true;
+  const fill = code => {
+    const t = T[code];
+    body.setAttribute("dir", RTL[code] ? "rtl" : "ltr"); body.setAttribute("lang", LANG[code] || code);
+    body.querySelectorAll("[data-k]").forEach(el => { el.textContent = t[el.dataset.k]; });
+  };
+  const show = (i, focus) => {
+    if (i === cur) return;
+    cur = i;
+    pills.forEach((p, k) => { p.setAttribute("aria-selected", k === i); p.tabIndex = k === i ? 0 : -1; });
+    if (focus) pills[i].focus();
+    if (still) { fill(pills[i].dataset.l); return; }
+    body.classList.add("swap");
+    setTimeout(() => { fill(pills[i].dataset.l); body.classList.remove("swap"); }, 260);
+  };
+  const stop = () => { auto = false; clearInterval(timer); timer = null; };
+  pills.forEach((p, i) => {
+    p.addEventListener("click", () => { stop(); show(i); });
+    p.addEventListener("keydown", e => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (step) { e.preventDefault(); stop(); show((cur + step + pills.length) % pills.length, true); }
+    });
+  });
+  if (still || !("IntersectionObserver" in window)) return;
+  new IntersectionObserver(es => {
+    if (!auto) return;
+    if (es[0].isIntersecting) { if (!timer) timer = setInterval(() => show((cur + 1) % pills.length), 2600); }
+    else { clearInterval(timer); timer = null; }
+  }, { threshold: .35 }).observe(win);
+})();
+
+// "Moments found" chart: its script loads only when the card comes into view. Until then the screenshot shows.
+(() => {
+  const el = document.getElementById("vchart");
+  if (!el || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting) return;
+    io.disconnect();
+    const sc = document.createElement("script"); sc.src = "js/chart.js";
+    sc.onload = () => { if (!window.OGChart) return; el.textContent = ""; window.OGChart.draw(el, matchMedia("(prefers-reduced-motion: reduce)").matches); };
+    document.head.appendChild(sc);
+  }, { rootMargin: "200px" });
+  io.observe(el);
 })();
