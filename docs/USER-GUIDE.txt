@@ -55,10 +55,20 @@ Speech engine
 
 Convert and Subtitles
 ---------------------
-- Convert: the app checks each file first and only offers what makes sense (no MP3 for a video without sound,
-  no WhatsApp option for a file that is already small enough). Choose files, pick MP4, MKV, WEBM, MOV, AVI, WMV, GIF, MP3, M4A, WAV, FLAC, OPUS or OGG, and press Convert.
-- Subtitles: choose a video, press Generate subtitles, edit the captions, pick an animated style, then save
-  SRT, VTT, ASS or TXT files, or create a video with the captions burned in.
+- Convert: press Choose files and pick any video, song, picture, caption file or document. OmniGrab shows
+  every type that file can become, with the best choice first. Pick one, choose where to save (next to the
+  original, your OmniGrab folder, or any folder) and press Convert.
+  Videos: MP4, MKV, WEBM, MOV, AVI, WMV, M4V, FLV, TS, 3GP, GIF, or just the sound, or one picture from the video.
+  Sound: MP3, M4A, WAV, FLAC, OPUS, OGG, AAC, WMA, AIFF, AC3. Pictures: JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, PDF.
+  Captions: SRT, VTT, ASS, TXT. Documents (Word, Excel, PowerPoint, text): PDF, DOCX, ODT, XLSX, CSV, PPTX and more.
+  Documents need the free LibreOffice app; the Convert page has an Install LibreOffice button.
+- Right-click menu (Windows): when installing, keep "Add OmniGrab to the right-click menu" ticked. Then right-click
+  a video, song, picture or document in File Explorer > OmniGrab > pick a type. The new file appears next to the old one.
+  On Windows 11 it is under "Show more options".
+- Subtitles: upload a video, choose the language they speak (or leave it on Detect automatically), optionally add a
+  translation or "Use AI for better results" (needs an AI key in Clips > Clip settings > AI), and press Auto-subtitle.
+  Fix words in the list while the video plays, pick a look in Style, then in Export save SRT, VTT, ASS or TXT files,
+  or make a video with the captions drawn in. More options lets you write them yourself or open a subtitle file.
 - Automatic subtitles need a small extra: in Settings > Check my setup press "Install speech engine"
   (or press it on the Subtitles page). The first time, a speech model (about 120 to 640 MB) is downloaded once.
   After that it works offline.
