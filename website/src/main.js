@@ -6,6 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { animate, stagger } from "animejs";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -49,9 +50,8 @@ if (!still) {
     // The 3D scene loads after the page is up, so it never slows the first paint.
     // Opened from disk (file://), WebGL can't use the jpg files, so the card pictures come from tex.js instead.
     const load = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
-    const later = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 300));
-    new Promise(r => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })))
-      .then(() => new Promise(r => later(r)))
+    // It starts at once (the file is preloaded from <head>), so the scene shows within a moment of the page.
+    Promise.resolve()
       .then(() => (location.protocol === "file:" ? load("js/tex.js") : null))
       .then(() => load("js/scene.js"))
       .then(() => window.OGScene).then(sc => {
@@ -63,7 +63,9 @@ if (!still) {
         onUpdate: self => s.setProgress(self.progress),
         onToggle: self => s.setActive(self.isActive),
       });
-      gsap.fromTo(host, { opacity: 0 }, { opacity: 1, duration: 2, ease: "power2.out" });
+      const cv = host.querySelector("canvas");
+      // The still picture underneath matches this first frame, so the swap can't be seen.
+      gsap.fromTo(cv, { opacity: 0 }, { opacity: 1, duration: .5, ease: "power1.out", onComplete: () => host.classList.add("live") });
     }).catch(() => {});
   }
   // The hero copy drifts up and fades a little as you leave it.
@@ -124,13 +126,13 @@ if (!still) {
     flow.classList.remove("rv");
     const head = $(".tl .head", flow), segs = $$(".tl .seg", flow), outs = $$(".outs figure", flow), sc = $(".arrowx span", flow);
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 981px)", () => {
+    mm.add("(min-width: 981px) and (min-height: 700px)", () => {
       head.style.animation = "none";
       gsap.set(segs, { opacity: .12, scaleY: .6 });
       gsap.set(outs, { opacity: 0, y: 140, rotate: i => [-9, 0, 9][i], scale: .85 });
       const tl = gsap.timeline({
         defaults: { ease: "none" },
-        scrollTrigger: { trigger: "#watch", start: "top top+=40", end: "+=1600", pin: true, scrub: .8, anticipatePin: 1 },
+        scrollTrigger: { trigger: flow, start: "center center+=34", end: "+=1600", pin: true, scrub: .8, anticipatePin: 1 },
       });
       tl.fromTo(head, { left: "2%" }, { left: "98%", duration: 10 }, 0);
       // Each found moment lights up as the play head passes it, and its Short flies in.
@@ -143,15 +145,15 @@ if (!still) {
       tl.to({}, { duration: 1 });
       return () => { head.style.animation = ""; };
     });
-    mm.add("(max-width: 980px)", () => {
+    mm.add("(max-width: 980px), (max-height: 699px)", () => {
       gsap.from(outs, { opacity: 0, y: 80, rotate: i => [-6, 0, 6][i], duration: 1.1, ease: "expo.out", stagger: .12, scrollTrigger: { trigger: ".outs", start: "top 85%" } });
     });
   }
 
   /* ---------- Pointer: cards lean in 3D, orange buttons pull toward it ---------- */
   if (fine) {
-    $$(".bento .card, .feat, .sty, .outs .ph").forEach(el => {
-      const max = el.classList.contains("hz") ? 3 : 7;
+    $$(".bento .card, .feat, .sty, .outs .ph, .lwin").forEach(el => {
+      const max = el.classList.contains("hz") || el.classList.contains("lwin") ? 3 : 7;
       const rx = gsap.quickTo(el, "rotateX", { duration: .6, ease: "power3" });
       const ry = gsap.quickTo(el, "rotateY", { duration: .6, ease: "power3" });
       el.addEventListener("pointermove", e => {
@@ -165,6 +167,56 @@ if (!still) {
       b.addEventListener("pointermove", e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .25); y((e.clientY - r.top - r.height / 2) * .35); });
       b.addEventListener("pointerleave", () => { gsap.to(b, { x: 0, y: 0, duration: .9, ease: "elastic.out(1,.4)" }); });
     });
+  }
+
+
+  /* ---------- Reading progress along the top ---------- */
+  gsap.to(".sprog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
+
+  /* ---------- Section lines under the headings: words come out of a blur ---------- */
+  $$(".head .sub").forEach(p => {
+    const sp = SplitText.create(p, { type: "words" });
+    gsap.from(sp.words, { opacity: 0, filter: "blur(8px)", y: 8, duration: .8, ease: "power2.out", stagger: .018, scrollTrigger: { trigger: p, start: "top 88%" } });
+  });
+
+  /* ---------- Clicks on the orange buttons throw a few sparks ---------- */
+  $$(".btn.go").forEach(b => b.addEventListener("click", e => {
+    for (let k = 0; k < 10; k++) {
+      const s = document.createElement("i"); s.setAttribute("aria-hidden", "true");
+      s.style.cssText = `position:fixed;z-index:90;left:${e.clientX - 1}px;top:${e.clientY - 9}px;width:2px;height:9px;border-radius:2px;background:#ffb14a;pointer-events:none;rotate:${k * 36}deg;transform-origin:50% 100%`;
+      document.body.appendChild(s);
+      gsap.fromTo(s, { y: 0, scaleY: 1, opacity: 1 }, { y: -26, scaleY: 0, opacity: 0, duration: .45, ease: "power2.out", onComplete: () => s.remove() });
+    }
+  }));
+
+  /* ---------- Closing card: a field of dots that ripples out from where you click (anime.js) ---------- */
+  const dots = $("#dots");
+  if (dots) {
+    const last = dots.parentElement;
+    let grid = [0, 0];
+    const build = () => {
+      const r = last.getBoundingClientRect(), gap = 26;
+      const cols = Math.ceil(r.width / gap), rows = Math.ceil(r.height / gap);
+      if (cols === grid[0] && rows === grid[1]) return;
+      grid = [cols, rows];
+      dots.style.gridTemplateColumns = `repeat(${cols}, 1fr)`; dots.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      dots.innerHTML = "<i></i>".repeat(cols * rows);
+    };
+    build(); addEventListener("resize", build);
+    const ripple = from => animate(dots.children, {
+      scale: [{ to: 2.2, duration: 260, ease: "outQuad" }, { to: 1, duration: 900, ease: "outElastic(1,.5)" }],
+      backgroundColor: [{ to: "#ffb14a", duration: 260 }, { to: "rgba(255,190,150,.35)", duration: 900 }],
+      delay: stagger(32, { grid, from }),
+    });
+    last.addEventListener("click", e => {
+      if (e.target.closest("a")) return;
+      const r = last.getBoundingClientRect();
+      const c = Math.floor((e.clientX - r.left) / r.width * grid[0]), w = Math.floor((e.clientY - r.top) / r.height * grid[1]);
+      ripple(w * grid[0] + c);
+    });
+    let rt = null;
+    ScrollTrigger.create({ trigger: last, start: "top 80%", end: "bottom top",
+      onToggle: self => { clearInterval(rt); rt = null; if (self.isActive) { ripple("center"); rt = setInterval(() => ripple("center"), 4200); } } });
   }
 
   /* ---------- Layout settles after fonts and images load ---------- */
