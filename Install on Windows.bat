@@ -1,16 +1,16 @@
 @echo off
 rem ================================================================
-rem   OmniGrab for WINDOWS
-rem   Double-click this file. It sets everything up and installs OmniGrab.
+rem   GrabHawk for WINDOWS
+rem   Double-click this file. It sets everything up and installs GrabHawk.
 rem   On a Mac use "Install on Mac.command", on Linux "Install on Linux.sh".
 rem ================================================================
 setlocal
 cd /d "%~dp0"
-title OmniGrab for Windows - installing
+title GrabHawk for Windows - installing
 color 0F
 echo.
 echo   ==================================================
-echo      OmniGrab for Windows
+echo      GrabHawk for Windows
 echo      Download, convert, subtitles and clips
 echo   ==================================================
 echo.
@@ -42,37 +42,37 @@ if not defined ISCC (
   winget install -e --id JRSoftware.InnoSetup --accept-package-agreements --accept-source-agreements >nul
   for %%P in ("%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" "%ProgramFiles%\Inno Setup 6\ISCC.exe" "%LocalAppData%\Programs\Inno Setup 6\ISCC.exe") do if exist "%%~P" set "ISCC=%%~P"
 )
-if defined ISCC (echo   [2/4] Installer maker is ready.) else (echo   [2/4] No installer maker, so OmniGrab will run from its folder instead.)
+if defined ISCC (echo   [2/4] Installer maker is ready.) else (echo   [2/4] No installer maker, so GrabHawk will run from its folder instead.)
 
-rem ---- 3. Build (recipe: packaging\OmniGrab.spec)
-echo   [3/4] Getting OmniGrab's parts. This is the long step...
+rem ---- 3. Build (recipe: packaging\GrabHawk.spec)
+echo   [3/4] Getting GrabHawk's parts. This is the long step...
 %PY% -m pip install -U --disable-pip-version-check -q -r requirements.txt pyinstaller
 if errorlevel 1 goto :fail
-echo   [3/4] Putting OmniGrab together...
+echo   [3/4] Putting GrabHawk together...
 %PY% packaging\stamp_build.py
-%PY% -m PyInstaller --noconfirm --clean --log-level WARN packaging\OmniGrab.spec
+%PY% -m PyInstaller --noconfirm --clean --log-level WARN packaging\GrabHawk.spec
 if errorlevel 1 goto :fail
 
 rem ---- 4. Package and install
 echo   [4/4] Making the installer...
 if not exist release mkdir release
-powershell -NoProfile -Command "Compress-Archive -Path 'dist\OmniGrab\*' -DestinationPath 'release\OmniGrab-Windows-Portable.zip' -Force"
-if defined ISCC "%ISCC%" /Q packaging\OmniGrab.iss
+powershell -NoProfile -Command "Compress-Archive -Path 'dist\GrabHawk\*' -DestinationPath 'release\GrabHawk-Windows-Portable.zip' -Force"
+if defined ISCC "%ISCC%" /Q packaging\GrabHawk.iss
 
 echo.
 echo   ==================================================
-echo      Done. OmniGrab is ready.
+echo      Done. GrabHawk is ready.
 echo   ==================================================
 echo.
-if exist "release\OmniGrab-Setup.exe" (
-  echo   The installer opens now. Press Next a few times and OmniGrab
+if exist "release\GrabHawk-Setup.exe" (
+  echo   The installer opens now. Press Next a few times and GrabHawk
   echo   gets a Start menu and desktop shortcut, and updates itself later.
   echo.
-  echo   To give OmniGrab to a friend, send them release\OmniGrab-Setup.exe
-  start "" "%~dp0release\OmniGrab-Setup.exe"
+  echo   To give GrabHawk to a friend, send them release\GrabHawk-Setup.exe
+  start "" "%~dp0release\GrabHawk-Setup.exe"
 ) else (
-  echo   Opening OmniGrab now. Next time, open dist\OmniGrab\OmniGrab.exe
-  start "" "%~dp0dist\OmniGrab\OmniGrab.exe"
+  echo   Opening GrabHawk now. Next time, open dist\GrabHawk\GrabHawk.exe
+  start "" "%~dp0dist\GrabHawk\GrabHawk.exe"
 )
 echo.
 echo   If Windows says "Windows protected your PC": More info, then Run anyway.

@@ -1,8 +1,8 @@
 #!/bin/bash
 # ================================================================
-#   OmniGrab for macOS
+#   GrabHawk for macOS
 #   Double-click this file in Finder. It sets everything up, puts
-#   OmniGrab in Applications and opens it.
+#   GrabHawk in Applications and opens it.
 #   First time only: if macOS won't open it, right-click it > Open.
 #   On Windows use "Install on Windows.bat", on Linux "Install on Linux.sh".
 # ================================================================
@@ -11,7 +11,7 @@ clear
 B=$'\e[1m'; O=$'\e[38;5;208m'; G=$'\e[32m'; N=$'\e[0m'
 echo
 echo "  ${O}==================================================${N}"
-echo "  ${B}   OmniGrab for Mac${N}"
+echo "  ${B}   GrabHawk for Mac${N}"
 echo "     Download, convert, subtitles and clips"
 echo "  ${O}==================================================${N}"
 echo
@@ -28,7 +28,7 @@ find_py() { for c in python3.13 python3.12 python3.11 python3.10 python3; do
 find_py
 if [ -z "$PY" ] && command -v brew >/dev/null 2>&1; then step 1 "Installing Python..."; brew install python@3.12 >/dev/null && find_py; fi
 if [ -z "$PY" ]; then
-  echo "  OmniGrab needs Python 3.10 or newer. The download page opens now:"
+  echo "  GrabHawk needs Python 3.10 or newer. The download page opens now:"
   echo "  install it, then double-click \"Install on Mac\" again."
   open "https://www.python.org/downloads/macos/" 2>/dev/null
   read -r -p "  Press Enter to close." _; exit 1
@@ -37,33 +37,34 @@ step 1 "Python is ready ($("$PY" --version))."
 
 # 2. FFmpeg, needed for HD video and clips
 if command -v ffmpeg >/dev/null 2>&1; then step 2 "FFmpeg is ready."
-elif command -v brew >/dev/null 2>&1; then step 2 "Installing FFmpeg..."; brew install ffmpeg >/dev/null || echo "  FFmpeg did not install; OmniGrab can fetch it later from Settings."
-else step 2 "FFmpeg is missing; OmniGrab will offer to fetch it (Settings > Check my setup)."; fi
+elif command -v brew >/dev/null 2>&1; then step 2 "Installing FFmpeg..."; brew install ffmpeg >/dev/null || echo "  FFmpeg did not install; GrabHawk can fetch it later from Settings."
+else step 2 "FFmpeg is missing; GrabHawk will offer to fetch it (Settings > Check my setup)."; fi
 
 # 3. Parts, in a private folder so the Mac's own Python is not touched
-step 3 "Getting OmniGrab's parts. This is the long step..."
+step 3 "Getting GrabHawk's parts. This is the long step..."
 "$PY" -m venv .build-venv || fail "could not make the build folder (.build-venv)"
 VPY=".build-venv/bin/python"
 "$VPY" -m pip install -U -q --disable-pip-version-check pip >/dev/null
 "$VPY" -m pip install -U -q --disable-pip-version-check -r requirements.txt pyinstaller || fail "the parts did not download"
 
 # 4. Build
-step 4 "Putting OmniGrab together..."
+step 4 "Putting GrabHawk together..."
 "$VPY" packaging/stamp_build.py >/dev/null
-"$VPY" -m PyInstaller --noconfirm --clean --log-level WARN packaging/OmniGrab.spec || fail "the build stopped"
-mkdir -p release && rm -f release/OmniGrab-macOS.zip
-ditto -c -k --keepParent dist/OmniGrab.app release/OmniGrab-macOS.zip || fail "could not make the zip"
+"$VPY" -m PyInstaller --noconfirm --clean --log-level WARN packaging/GrabHawk.spec || fail "the build stopped"
+mkdir -p release && rm -f release/GrabHawk-macOS.zip
+ditto -c -k --keepParent dist/GrabHawk.app release/GrabHawk-macOS.zip || fail "could not make the zip"
 
 # 5. Install into Applications and open
-step 5 "Putting OmniGrab in Applications..."
+step 5 "Putting GrabHawk in Applications..."
 DEST="/Applications"; [ -w "$DEST" ] || DEST="$HOME/Applications"; mkdir -p "$DEST"
-rm -rf "$DEST/OmniGrab.app" && cp -R dist/OmniGrab.app "$DEST/" || fail "could not copy OmniGrab to $DEST"
+rm -rf "$DEST/OmniGrab.app" 2>/dev/null   # the copy from before the rename
+rm -rf "$DEST/GrabHawk.app" && cp -R dist/GrabHawk.app "$DEST/" || fail "could not copy GrabHawk to $DEST"
 
 echo
-echo "  ${G}${B}Done. OmniGrab is in $DEST and opens now.${N}"
+echo "  ${G}${B}Done. GrabHawk is in $DEST and opens now.${N}"
 echo "  Find it later in Launchpad or Applications."
-echo "  To give it to a friend, send release/OmniGrab-macOS.zip"
-echo "  (they right-click OmniGrab > Open the first time, as it is not signed yet)."
-open "$DEST/OmniGrab.app"
+echo "  To give it to a friend, send release/GrabHawk-macOS.zip"
+echo "  (they right-click GrabHawk > Open the first time, as it is not signed yet)."
+open "$DEST/GrabHawk.app"
 echo
 read -r -p "  Press Enter to close this window." _

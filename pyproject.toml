@@ -2,9 +2,9 @@
 [tool.bandit]
 # app/clipping/engine is the clip studio, copied as it is from its author (it has its own test suite of 300+ checks).
 # Its notices were reviewed once (Nov 2026): empty except blocks, ffmpeg/ffprobe by name, an MD5 used only as a page
-# ETag, and asr_worker.py's 0.0.0.0 default (a separate tool OmniGrab never starts). OmniGrab starts it on 127.0.0.1 only.
+# ETag, and asr_worker.py's 0.0.0.0 default (a separate tool GrabHawk never starts). GrabHawk starts it on 127.0.0.1 only.
 exclude_dirs = ["website", "tests", "app/clipping/engine"]
-# B404, B603, B606: OmniGrab is a video app, so it must start FFmpeg, yt-dlp and system dialogs.
+# B404, B603, B606: GrabHawk is a video app, so it must start FFmpeg, yt-dlp and system dialogs.
 # Every call uses an argument list (never a shell), full program paths for system tools, and only
 # paths that passed og_security checks. These three notices fire on every such call, so they are
 # reviewed by hand instead (see docs/SECURITY.md, "Programs it starts").

@@ -1,4 +1,4 @@
-# Everything OmniGrab needs when it runs with Python (the "Install on ..." files in the main folder install these by themselves).
+# Everything GrabHawk needs when it runs with Python (the "Install on ..." files in the main folder install these by themselves).
 # Lowest versions that are known to work; newer ones are fine, so this installs on Python 3.10 to 3.14.
 # Downloading
 yt-dlp[default]
