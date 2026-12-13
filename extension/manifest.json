@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "OmniGrab",
+  "name": "GrabHawk",
   "version": "1.0",
-  "description": "Adds a Download with OmniGrab button to YouTube and to the right-click menu. The OmniGrab app on your computer does the download.",
+  "description": "Adds a Download with GrabHawk button to YouTube and to the right-click menu. The GrabHawk app on your computer does the download.",
   "icons": {"16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png"},
-  "action": {"default_title": "Send this page to OmniGrab", "default_icon": {"16": "icons/icon16.png", "32": "icons/icon32.png"}},
+  "action": {"default_title": "Send this page to GrabHawk", "default_icon": {"16": "icons/icon16.png", "32": "icons/icon32.png"}},
   "background": {"service_worker": "background.js"},
   "permissions": ["contextMenus", "activeTab", "scripting"],
   "content_scripts": [{

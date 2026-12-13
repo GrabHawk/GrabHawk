@@ -1,6 +1,6 @@
-// OmniGrab browser button: hands a link to the OmniGrab app through the omnigrab:// link, which the OmniGrab
-// installer registers. The browser asks once whether it may open OmniGrab. Nothing is sent anywhere else.
-const PAGE_KINDS = [["og-video", "Download with OmniGrab", "video"], ["og-audio", "Save as MP3 with OmniGrab", "audio"]];
+// GrabHawk browser button: hands a link to the GrabHawk app through the grabhawk:// link, which the GrabHawk
+// installer registers. The browser asks once whether it may open GrabHawk. Nothing is sent anywhere else.
+const PAGE_KINDS = [["og-video", "Download with GrabHawk", "video"], ["og-audio", "Save as MP3 with GrabHawk", "audio"]];
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -12,7 +12,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 function ogLink(url, kind) {
-  return "omnigrab://download?" + new URLSearchParams({ url, kind }).toString();
+  return "grabhawk://download?" + new URLSearchParams({ url, kind }).toString();
 }
 
 function send(tabId, url, kind) {

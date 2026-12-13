@@ -1,9 +1,9 @@
 // Puts a "Download" button next to Like and Share on YouTube videos and Shorts.
 (() => {
-  const ID = "omnigrab-btn";
+  const ID = "grabhawk-btn";
   const og = (url, kind) => {
     const a = document.createElement("a");
-    a.href = "omnigrab://download?" + new URLSearchParams({ url, kind }).toString();
+    a.href = "grabhawk://download?" + new URLSearchParams({ url, kind }).toString();
     document.body.appendChild(a); a.click(); a.remove();
   };
   const cleanUrl = () => {
@@ -17,7 +17,7 @@
   function build() {
     const wrap = document.createElement("div");
     wrap.id = ID;
-    wrap.innerHTML = `<button class="og-main" title="Download with OmniGrab">${icon}<span>Download</span></button>` +
+    wrap.innerHTML = `<button class="og-main" title="Download with GrabHawk">${icon}<span>Download</span></button>` +
       `<button class="og-more" aria-label="More download choices" aria-expanded="false"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>` +
       `<div class="og-menu" hidden><button data-k="video">Video (best quality)</button><button data-k="audio">Only the sound (MP3)</button></div>`;
     const menu = wrap.querySelector(".og-menu"), more = wrap.querySelector(".og-more");
