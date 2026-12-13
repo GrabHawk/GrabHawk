@@ -1,4 +1,4 @@
-"""OmniGrab web server. Run with:  python -m studio.server
+"""GrabHawk web server. Run with:  python -m studio.server
 
 Public pages:  /  /login  /signup          The app:  /app  (signed-in users only)
 Everything under /api, /media and /oauth needs a session, except /api/auth/* and /api/public."""
@@ -34,7 +34,7 @@ def _quiet(fn):
         print(f"  {e}", flush=True)
 
 
-app = FastAPI(title="OmniGrab", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="GrabHawk", docs_url=None, redoc_url=None, openapi_url=None)
 WEB = config.ROOT / "web"
 OPEN = ("/api/auth/", "/pub/", "/api/public", "/auth/google/", "/auth/verify", "/brand/", "/assets/", "/healthz", "/favicon.ico", "/robots.txt", "/sitemap.xml")
 # On an Earn-only website these are the only addresses people other than admins may change things through.
@@ -47,12 +47,12 @@ CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
        "frame-src https://player.twitch.tv https://www.youtube-nocookie.com https://player.kick.com; "
        "frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://accounts.google.com")
-# OmniGrab shows this app inside its own window (an iframe on its own 127.0.0.1 address): that one page may frame it.
-FRAME_BY = config.env("OMNICLIP_FRAME_ANCESTORS", "").strip()
+# GrabHawk shows this app inside its own window (an iframe on its own 127.0.0.1 address): that one page may frame it.
+FRAME_BY = config.env("GRABCLIP_FRAME_ANCESTORS", "").strip()
 if FRAME_BY:
     import re as _re
     if not _re.fullmatch(r"http://127\.0\.0\.1:\d{1,5}", FRAME_BY):
-        raise SystemExit("OMNICLIP_FRAME_ANCESTORS must be http://127.0.0.1:<port>")
+        raise SystemExit("GRABCLIP_FRAME_ANCESTORS must be http://127.0.0.1:<port>")
     CSP = CSP.replace("frame-ancestors 'none'", f"frame-ancestors {FRAME_BY}")
 
 
@@ -62,7 +62,7 @@ BOOT = f"{int(time.time()) % 100000:x}"     # part of every sync token, so pages
 @app.on_event("startup")
 async def _more_threads():
     import anyio.to_thread
-    anyio.to_thread.current_default_thread_limiter().total_tokens = int(config.env("OMNICLIP_REQUEST_THREADS", "64"))
+    anyio.to_thread.current_default_thread_limiter().total_tokens = int(config.env("GRABCLIP_REQUEST_THREADS", "64"))
 
 
 @app.on_event("startup")
@@ -76,7 +76,7 @@ def _startup():
     render.install_fonts()
     if _tools.missing():
         print("\n  " + _tools.HELP + "\n", flush=True)
-    if not transcribe.REMOTE and config.env("OMNICLIP_FETCH_MODEL", "1") != "0":     # the speech model: fetched now, in the background, if it was never downloaded
+    if not transcribe.REMOTE and config.env("GRABCLIP_FETCH_MODEL", "1") != "0":     # the speech model: fetched now, in the background, if it was never downloaded
         from . import fetch_model
         threading.Thread(target=lambda: _quiet(fetch_model.ensure), daemon=True).start()
     jobs.start()
@@ -141,7 +141,7 @@ class Gate:
             # must have been asked for by its real address (a number, "localhost", or the address in settings),
             # so another website cannot reach it through a made-up name that points at this machine.
             if not _own_address(req.headers.get("host", "")):
-                return await deny(403, "Open OmniGrab by its own address.")
+                return await deny(403, "Open GrabHawk by its own address.")
             if path == "/" or path == "/reset" or path.startswith("/auth/"):
                 return await deny(303, "", redirect="/app")
             if path.startswith("/api/auth/") and path != "/api/auth/me":
@@ -165,7 +165,7 @@ class Gate:
         # (creators, settings and alerts would otherwise make this computer fetch channels or send messages for anyone).
         if (config.EARN_ONLY and user and not user.is_admin and method not in ("GET", "HEAD")
                 and path.startswith("/api/") and not path.startswith(EARN_ONLY_WRITES)):
-            return await deny(403, "Clip-making runs on your own computer here. Download the free OmniGrab clip studio from the Earn page, make your clips, then send the links back to earn.")
+            return await deny(403, "Clip-making runs on your own computer here. Download the free GrabHawk clip studio from the Earn page, make your clips, then send the links back to earn.")
         scope.setdefault("state", {})["user"] = user
         if user and path in ("/api/upload", "/api/upload/start") and method == "POST":
             # decided before a single byte of the file is accepted: verified, has a free slot, has disk space
@@ -242,7 +242,7 @@ class Compress:
 app.add_middleware(Compress)
 
 
-# Cloudflare's published address ranges (cloudflare.com/ips). OMNICLIP_CDN_RANGES replaces them if they ever change.
+# Cloudflare's published address ranges (cloudflare.com/ips). GRABCLIP_CDN_RANGES replaces them if they ever change.
 _CDN_RANGES = None
 
 
@@ -250,7 +250,7 @@ def _from_cdn(addr: str) -> bool:
     global _CDN_RANGES
     import ipaddress
     if _CDN_RANGES is None:
-        ranges = config.env("OMNICLIP_CDN_RANGES") or (
+        ranges = config.env("GRABCLIP_CDN_RANGES") or (
             "173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 "
             "190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 "
             "104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 "
@@ -265,18 +265,18 @@ def _from_cdn(addr: str) -> bool:
 
 def _ip(request: Request) -> str:
     """The visitor's address, used for rate limits. The connection's own address, or the one the proxy in front
-    reports (OMNICLIP_TRUST_PROXY). If that connection comes from the CDN, the CDN's header names the real visitor
-    (OMNICLIP_CLIENT_IP_HEADER). The header is believed only when the CDN really sent the request, so nobody can
+    reports (GRABCLIP_TRUST_PROXY). If that connection comes from the CDN, the CDN's header names the real visitor
+    (GRABCLIP_CLIENT_IP_HEADER). The header is believed only when the CDN really sent the request, so nobody can
     pick their own address by sending it themselves.
 
     The proxy adds the address it saw at the END of X-Forwarded-For. Everything before that was written by the
     visitor, so only the last entry is believed."""
     fwd = request.headers.get("x-forwarded-for", "")
-    peer = (fwd.split(",")[-1].strip() if fwd and config.env("OMNICLIP_TRUST_PROXY") else "") or (request.client.host if request.client else "")
-    named = config.env("OMNICLIP_CLIENT_IP_HEADER")
+    peer = (fwd.split(",")[-1].strip() if fwd and config.env("GRABCLIP_TRUST_PROXY") else "") or (request.client.host if request.client else "")
+    named = config.env("GRABCLIP_CLIENT_IP_HEADER")
     # Behind a Cloudflare Tunnel, every request arrives from cloudflared on this same machine, so the header is
-    # believed when the connection comes from this machine itself and OMNICLIP_TUNNEL=1 says a tunnel is in use.
-    local = config.env("OMNICLIP_TUNNEL") == "1" and peer in ("127.0.0.1", "::1")
+    # believed when the connection comes from this machine itself and GRABCLIP_TUNNEL=1 says a tunnel is in use.
+    local = config.env("GRABCLIP_TUNNEL") == "1" and peer in ("127.0.0.1", "::1")
     if named and request.headers.get(named) and (local or _from_cdn(peer)):
         return request.headers[named].split(",")[0].strip()[:64]
     return peer
@@ -298,8 +298,8 @@ def _from_here(req, must_say=False) -> bool:
 
 
 def _own_address(host: str) -> bool:
-    """Is this the address OmniGrab is really reached by? A number (127.0.0.1, 192.168.1.20), "localhost", or the
-    host in OMNICLIP_PUBLIC_URL."""
+    """Is this the address GrabHawk is really reached by? A number (127.0.0.1, 192.168.1.20), "localhost", or the
+    host in GRABCLIP_PUBLIC_URL."""
     import ipaddress
     name = host.strip().lower()
     name = name[1:name.index("]")] if name.startswith("[") and "]" in name else name.rsplit(":", 1)[0] if ":" in name else name
@@ -388,9 +388,9 @@ def reset_page():
 
 
 LEGAL = {
-    "privacy": ("Privacy Policy", "How OmniGrab collects, uses and protects your data, including Google user data, cookies and your privacy rights."),
-    "terms": ("Terms of Service", "The terms for using OmniGrab, the AI clipping tool for streams and videos: accounts, availability and liability."),
-    "acceptable-use": ("Acceptable Use Policy", "What you may and may not do with OmniGrab, the AI stream clipping tool."),
+    "privacy": ("Privacy Policy", "How GrabHawk collects, uses and protects your data, including Google user data, cookies and your privacy rights."),
+    "terms": ("Terms of Service", "The terms for using GrabHawk, the AI clipping tool for streams and videos: accounts, availability and liability."),
+    "acceptable-use": ("Acceptable Use Policy", "What you may and may not do with GrabHawk, the AI stream clipping tool."),
 }
 
 
@@ -405,9 +405,9 @@ def legal_page(request: Request):
     contact = config.CONTACT_EMAIL
     who = (f'<a href="mailto:{_h.escape(contact)}">{_h.escape(contact)}</a>' if contact
            else "the contact details on our website")
-    name = _h.escape(config.LEGAL_NAME or "OmniGrab")
+    name = _h.escape(config.LEGAL_NAME or "GrabHawk")
     law = (f"the laws of {_h.escape(config.LEGAL_COUNTRY)}" if config.LEGAL_COUNTRY
-           else "the laws of the country where OmniGrab's operator is established")
+           else "the laws of the country where GrabHawk's operator is established")
     out = (_LEGAL_HTML or (WEB / "legal.html").read_text(encoding="utf-8"))
     for k, v in {"{{CONTACT}}": who, "{{PAGE}}": page, "{{PAGE_PATH}}": page, "{{SITE}}": _h.escape(config.PUBLIC_URL),
                  "{{NAME}}": name, "{{LAW}}": law, "{{TITLE}}": title, "{{DESC}}": desc}.items():
@@ -1033,7 +1033,7 @@ def clips_zip(ids: str = ""):
     except ValueError as e:
         raise HTTPException(400, str(e))
     from starlette.background import BackgroundTask
-    return FileResponse(f, filename=f"omnigrab-clips-{len(pairs)}.zip", media_type="application/zip",
+    return FileResponse(f, filename=f"grabhawk-clips-{len(pairs)}.zip", media_type="application/zip",
                         headers={"Cache-Control": "private, no-store"}, background=BackgroundTask(lambda: f.unlink(missing_ok=True)))
 
 
@@ -1097,7 +1097,7 @@ def email_preview(request: Request, kind: str = "verify"):
     from . import mailer
     _admin(request)
     if kind == "reset":
-        page = mailer.preview("Reset your password", "Someone asked to reset the password for this OmniGrab account. If that was you, choose a new one below.",
+        page = mailer.preview("Reset your password", "Someone asked to reset the password for this GrabHawk account. If that was you, choose a new one below.",
                               "Choose a new password", config.PUBLIC_URL + "/reset?t=example",
                               "The link works for one hour. If you didn't ask for this, ignore this email and your password stays the same.")
     else:
@@ -1111,10 +1111,10 @@ def test_email(request: Request):
     from . import mailer
     me_ = _admin(request)
     if not mailer.ready():
-        raise HTTPException(400, "No email service is set up yet. Add the OMNICLIP_SMTP settings to .env first.")
-    mailer.send(me_.email, "OmniGrab test email", "Your emails are working",
-                "This is a test from your OmniGrab server. Account emails like this one will now reach people.",
-                "Open OmniGrab", config.PUBLIC_URL + "/app", "You can ignore this message.")
+        raise HTTPException(400, "No email service is set up yet. Add the GRABCLIP_SMTP settings to .env first.")
+    mailer.send(me_.email, "GrabHawk test email", "Your emails are working",
+                "This is a test from your GrabHawk server. Account emails like this one will now reach people.",
+                "Open GrabHawk", config.PUBLIC_URL + "/app", "You can ignore this message.")
     return {"sent_to": me_.email}
 
 
@@ -1448,13 +1448,13 @@ def public_clip(token: str):
 
 # ---------------------------------------------------------------- where the clip studio keeps everything (Settings, Storage)
 def _on_this_computer(request: Request) -> bool:
-    """Is the person sitting at the computer OmniGrab runs on? Only then can a folder window be opened for them."""
+    """Is the person sitting at the computer GrabHawk runs on? Only then can a folder window be opened for them."""
     host = request.client.host if request.client else ""
-    if host not in ("127.0.0.1", "::1", "localhost") or config.env("OMNICLIP_TRUST_PROXY"):
+    if host not in ("127.0.0.1", "::1", "localhost") or config.env("GRABCLIP_TRUST_PROXY"):
         return False
     # A tunnel (Cloudflare) running on this same computer also connects from 127.0.0.1, so a request from anywhere on
     # the internet would look local. The tunnel always adds its own headers, which a browser here never sends.
-    named = (config.env("OMNICLIP_CLIENT_IP_HEADER") or "").strip().lower()
+    named = (config.env("GRABCLIP_CLIENT_IP_HEADER") or "").strip().lower()
     proxied = ("cf-connecting-ip", "cf-ray", "x-forwarded-for", "x-real-ip", "forwarded") + ((named,) if named else ())
     return not any(request.headers.get(h) for h in proxied)
 
@@ -1471,7 +1471,7 @@ def storage_open(request: Request):
     from . import storage
     _admin(request)
     if not _on_this_computer(request):
-        raise HTTPException(400, "The folder can only be opened on the computer OmniGrab runs on.")
+        raise HTTPException(400, "The folder can only be opened on the computer GrabHawk runs on.")
     try:
         storage.open_folder()
     except OSError as e:
@@ -1484,7 +1484,7 @@ def storage_pick(request: Request):
     from . import storage
     _admin(request)
     if not _on_this_computer(request):
-        raise HTTPException(400, "Type the folder's path instead: a folder window can only be shown on the computer OmniGrab runs on.")
+        raise HTTPException(400, "Type the folder's path instead: a folder window can only be shown on the computer GrabHawk runs on.")
     return {"path": storage.pick_folder()}
 
 
@@ -1551,7 +1551,7 @@ def test_alert():
         auth_problem = str(e)
     if auth_problem:
         raise HTTPException(429, auth_problem)
-    problems = alerts.send("OmniGrab: test message. Alerts are working.")
+    problems = alerts.send("GrabHawk: test message. Alerts are working.")
     if problems:
         raise HTTPException(400, "; ".join(problems))
     return {"ok": True}
@@ -1625,20 +1625,20 @@ def _open_browser_when_ready():
 
 
 def main():
-    print(f"\n  OmniGrab is running:  {config.PUBLIC_URL}\n")
+    print(f"\n  GrabHawk is running:  {config.PUBLIC_URL}\n")
     if not config.ACCOUNTS and (config.HTTPS or config.HOST not in ("127.0.0.1", "localhost", "::1")):
-        print("  Sign-in is off, so anyone who can reach this address can use OmniGrab and its AI key.\n"
-              "  On a server other people can reach, set OMNICLIP_ACCOUNTS=1 in .env.\n", flush=True)
-    if config.env("OMNICLIP_OPEN_BROWSER") == "1":
+        print("  Sign-in is off, so anyone who can reach this address can use GrabHawk and its AI key.\n"
+              "  On a server other people can reach, set GRABCLIP_ACCOUNTS=1 in .env.\n", flush=True)
+    if config.env("GRABCLIP_OPEN_BROWSER") == "1":
         _open_browser_when_ready()
-    if config.env("OMNICLIP_AUTO_RELOAD") == "1":
+    if config.env("GRABCLIP_AUTO_RELOAD") == "1":
         # restart by itself whenever the server code changes (pages in web/ never need a restart)
         uvicorn.run("studio.server:app", host=config.HOST, port=config.PORT, log_level="warning", backlog=4096, reload=True,
                     reload_dirs=[str(config.ROOT / "studio")], reload_includes=["*.py"],
-                    proxy_headers=bool(config.env("OMNICLIP_TRUST_PROXY")), forwarded_allow_ips="*")
+                    proxy_headers=bool(config.env("GRABCLIP_TRUST_PROXY")), forwarded_allow_ips="*")
         return
     uvicorn.run(app, host=config.HOST, port=config.PORT, log_level="warning", backlog=4096,
-                proxy_headers=bool(config.env("OMNICLIP_TRUST_PROXY")), forwarded_allow_ips="*")
+                proxy_headers=bool(config.env("GRABCLIP_TRUST_PROXY")), forwarded_allow_ips="*")
 
 
 if __name__ == "__main__":

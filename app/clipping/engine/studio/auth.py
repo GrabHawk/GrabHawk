@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 from . import config, db
 
-COOKIE = "omniclip_session"
+COOKIE = "grabclip_session"
 # No commas, semicolons, quotes, brackets or backslashes: in an email header those turn one address into several.
 EMAIL_RE = re.compile(r"^[^@\s,;:<>\"()\[\]\\]{1,64}@[^@\s,;:<>\"()\[\]\\]{1,180}\.[A-Za-z]{2,24}$")
 _SCRYPT = {"n": 2 ** 15, "r": 8, "p": 1}
@@ -174,8 +174,8 @@ def send_verify(u) -> bool:
     from . import mailer
     link = f"{config.PUBLIC_URL}/auth/verify?t={_make_link(u.id, 'verify', 3 * 86400)}"
     code = _make_code(u.id)
-    return mailer.send(u.email, f"{code} is your OmniGrab code", "Confirm your email",
-                       "Thanks for joining OmniGrab. Enter this code on the website to confirm your email address. It works for 15 minutes.",
+    return mailer.send(u.email, f"{code} is your GrabHawk code", "Confirm your email",
+                       "Thanks for joining GrabHawk. Enter this code on the website to confirm your email address. It works for 15 minutes.",
                        "Or confirm with one click", link,
                        "The button works for 3 days. If you didn't sign up, you can ignore this email.", code=code)
 
@@ -194,8 +194,8 @@ def forgot(email: str):
     if not u or u.disabled:
         return
     link = f"{config.PUBLIC_URL}/reset?t={_make_link(u.id, 'reset', 3600)}"
-    mailer.send(u.email, "Reset your OmniGrab password", "Reset your password",
-                "Someone asked to reset the password for this OmniGrab account. If that was you, choose a new one below.",
+    mailer.send(u.email, "Reset your GrabHawk password", "Reset your password",
+                "Someone asked to reset the password for this GrabHawk account. If that was you, choose a new one below.",
                 "Choose a new password", link, "The link works for one hour. If you didn't ask for this, ignore this email and your password stays the same.")
 
 

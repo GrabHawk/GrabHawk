@@ -1,10 +1,10 @@
 """Talking to the AI service. You bring your own key, and choose the service and model in the dashboard
 (Settings, AI) or in .env. What is saved from the dashboard is kept in ai.json in the data folder and wins.
 
-    OMNICLIP_AI_PROVIDER   gemini | openai | xai | groq | openrouter | anthropic | ollama | custom
-    OMNICLIP_AI_MODELS     one or more model ids, comma separated, tried in this order
-    OMNICLIP_AI_KEY        your key (or OMNICLIP_AI_KEY_FILE, a file holding it)
-    OMNICLIP_AI_BASE_URL   only for "custom" (any service that speaks the OpenAI chat format), or to override
+    GRABCLIP_AI_PROVIDER   gemini | openai | xai | groq | openrouter | anthropic | ollama | custom
+    GRABCLIP_AI_MODELS     one or more model ids, comma separated, tried in this order
+    GRABCLIP_AI_KEY        your key (or GRABCLIP_AI_KEY_FILE, a file holding it)
+    GRABCLIP_AI_BASE_URL   only for "custom" (any service that speaks the OpenAI chat format), or to override
 
 Every service is asked for the same thing: JSON that follows a small schema. Gemini takes the schema directly.
 The others are told the schema in the prompt and asked for a JSON object, which works with any chat model.
@@ -200,7 +200,7 @@ def explain(e) -> str:
     if "429" in text or "quota" in low or "rate limit" in low or "exhausted" in low:
         return f"{label()} says the key has hit its limit or has no credit left. Check the account with {label()}, or try again later."
     if "connect" in low or "timed out" in low or "timeout" in low or "getaddrinfo" in low or "refused" in low or "nodename" in low or "servname" in low or "nameresolutionerror" in low or "name resolution" in low:
-        return f"OmniGrab couldn't reach {label()}. Check the internet connection" + (" and that Ollama is running." if provider() == "ollama" else ".")
+        return f"GrabHawk couldn't reach {label()}. Check the internet connection" + (" and that Ollama is running." if provider() == "ollama" else ".")
     return ""
 
 
@@ -458,7 +458,7 @@ def _claude_bin() -> str:
 
 
 def _claude_code(model, prompt, schema, timeout=None):
-    """Ask through the Claude Code command line, with the login of whoever runs OmniGrab (their own plan and limits).
+    """Ask through the Claude Code command line, with the login of whoever runs GrabHawk (their own plan and limits).
     The prompt goes in on stdin, so nothing of it shows in the process list."""
     import subprocess as _sp
     cmd = [_claude_bin(), "-p", "--output-format", "json", "--model", model]

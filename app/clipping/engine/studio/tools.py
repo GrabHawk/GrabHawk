@@ -1,7 +1,7 @@
-"""The two programs OmniGrab runs to work on video: ffmpeg and ffprobe.
+"""The two programs GrabHawk runs to work on video: ffmpeg and ffprobe.
 
-They are not part of OmniGrab and have to be on the computer. On Windows a missing one shows up as the bare
-"[WinError 2] The system cannot find the file specified", which tells nobody what to do. So OmniGrab looks for them
+They are not part of GrabHawk and have to be on the computer. On Windows a missing one shows up as the bare
+"[WinError 2] The system cannot find the file specified", which tells nobody what to do. So GrabHawk looks for them
 itself (also in the places installers put them before Windows has told running programs), uses them from there,
 and when they really are missing says so in plain words, before any video is started."""
 import os
@@ -11,10 +11,10 @@ import time
 from pathlib import Path
 
 NEEDED = ("ffmpeg", "ffprobe")
-HELP = ("OmniGrab needs ffmpeg to work on video, and it isn't installed on this computer yet. "
+HELP = ("GrabHawk needs ffmpeg to work on video, and it isn't installed on this computer yet. "
         + ("Open a terminal and run:  winget install Gyan.FFmpeg" if sys.platform == "win32" else
            "Run:  brew install ffmpeg" if sys.platform == "darwin" else "Run:  sudo apt install ffmpeg")
-        + "  Then close OmniGrab and start it again.")
+        + "  Then close GrabHawk and start it again.")
 _seen = {"at": 0.0, "missing": list(NEEDED)}
 
 
@@ -23,8 +23,8 @@ def _places() -> list:
     root = Path(__file__).resolve().parent.parent
     out = [root / "ffmpeg" / "bin", root / "bin", root]
     env = os.environ.get
-    if env("OMNICLIP_FFMPEG_DIR"):                    # the folder that holds ffmpeg, if it lives somewhere unusual
-        out.insert(0, Path(env("OMNICLIP_FFMPEG_DIR")))
+    if env("GRABCLIP_FFMPEG_DIR"):                    # the folder that holds ffmpeg, if it lives somewhere unusual
+        out.insert(0, Path(env("GRABCLIP_FFMPEG_DIR")))
     if sys.platform == "win32":
         local = Path(env("LOCALAPPDATA") or "")
         if str(local) not in ("", "."):
@@ -46,7 +46,7 @@ def _places() -> list:
 
 
 def setup() -> list:
-    """Make ffmpeg and ffprobe reachable for everything OmniGrab runs. Returns the ones that could not be found."""
+    """Make ffmpeg and ffprobe reachable for everything GrabHawk runs. Returns the ones that could not be found."""
     exe = ".exe" if sys.platform == "win32" else ""
     missing = []
     for name in NEEDED:

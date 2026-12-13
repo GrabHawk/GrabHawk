@@ -1,7 +1,7 @@
 """Trend titles: what Shorts in a creator's niche are doing well this week, from the official YouTube Data API.
 
 Optional. With a YouTube Data API key of your own (Google Cloud console, "YouTube Data API v3", free daily
-quota), OmniGrab looks once a day per niche at the most viewed Shorts of the last 7 days and hands their
+quota), GrabHawk looks once a day per niche at the most viewed Shorts of the last 7 days and hands their
 titles to the AI as a tone guide (niches.rules). Without a key nothing is fetched and nothing changes.
 
 Cost: one search (100 quota units) per niche per day. The key is stored in this user's data folder and is

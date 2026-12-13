@@ -1,14 +1,14 @@
-"""Is there a newer OmniGrab? Compares the version running here with the latest on GitHub, once a minute.
+"""Is there a newer GrabHawk? Compares the version running here with the latest on GitHub, once a minute.
 
-The version here is the git commit this folder was on when OmniGrab started (read straight from .git, no git
-program needed). Each minute, in the background, OmniGrab asks GitHub which commit the project is on now: one small
+The version here is the git commit this folder was on when GrabHawk started (read straight from .git, no git
+program needed). Each minute, in the background, GrabHawk asks GitHub which commit the project is on now: one small
 request to the same address `git` itself uses, which has no hourly allowance to run out of. Only when that commit
 changes does it ask GitHub's API what was added, to show the list. Nothing about this computer or its users is
 sent. The owner sees a notice in the dashboard within a minute or two, with no restart.
 
-    OMNICLIP_UPDATE_REPO     where to look (default: the project's own repository; a fork points at itself)
-    OMNICLIP_UPDATE_BRANCH   which branch (default: main)
-    OMNICLIP_UPDATE_CHECK=0  never look"""
+    GRABCLIP_UPDATE_REPO     where to look (default: the project's own repository; a fork points at itself)
+    GRABCLIP_UPDATE_BRANCH   which branch (default: main)
+    GRABCLIP_UPDATE_CHECK=0  never look"""
 import re
 import threading
 import time
@@ -17,11 +17,11 @@ import httpx
 
 from . import config
 
-REPO = (config.env("OMNICLIP_UPDATE_REPO") or "").strip().strip("/")
-BRANCH = (config.env("OMNICLIP_UPDATE_BRANCH") or "main").strip()
-ON = config.env("OMNICLIP_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
+REPO = (config.env("GRABCLIP_UPDATE_REPO") or "").strip().strip("/")
+BRANCH = (config.env("GRABCLIP_UPDATE_BRANCH") or "main").strip()
+ON = config.env("GRABCLIP_UPDATE_CHECK", "1") != "0" and bool(re.fullmatch(r"[\w.\-]+/[\w.\-]+", REPO))
 EVERY = 60
-UA = {"User-Agent": "OmniGrab-update-check"}
+UA = {"User-Agent": "GrabHawk-update-check"}
 _state = {"checked": 0.0, "result": None, "seen": "", "notes": None}
 _lock = threading.Lock()
 _started = False
@@ -118,7 +118,7 @@ def latest():
 
 
 def start():
-    """Look every minute, in the background, for as long as OmniGrab runs."""
+    """Look every minute, in the background, for as long as GrabHawk runs."""
     global _started
     if not ON or _started:
         return

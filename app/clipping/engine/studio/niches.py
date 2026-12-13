@@ -2,7 +2,7 @@
 
 A creator picks a niche (or leaves it on Auto). The pack adds a short brief to every AI prompt for that
 creator: what to look for, how the hook should sound, and hashtags that are always added. "custom" uses the
-creator's own words. Written for OmniGrab; edit the text here to tune the AI for a niche.
+creator's own words. Written for GrabHawk; edit the text here to tune the AI for a niche.
 """
 import re
 
