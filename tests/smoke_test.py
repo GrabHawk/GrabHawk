@@ -48,7 +48,8 @@ try:
 except urllib.error.HTTPError as e_:
     ok(e_.code == 404, f"Earn page is gone ({e_.code})")
 _c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=30); _c.request("GET", "/", headers=H); _r = _c.getresponse(); _r.read()
-ok(f"frame-src http://127.0.0.1:{clipping.state['port']}" in (_r.getheader("Content-Security-Policy") or ""), "OmniGrab's page may show the clip studio")
+_fs = [p.strip() for p in (_r.getheader("Content-Security-Policy") or "").split(";") if p.strip().startswith("frame-src")]
+ok(bool(_fs) and f"http://127.0.0.1:{clipping.state['port']}" in _fs[0].split(), "OmniGrab's page may show the clip studio")
 # 5 convert task thumb
 og.engine.add_convert([src], {"fmt": "MP3"}); time.sleep(3); ct_ = [x for x in og.engine.tasks if x.job == "convert"][-1]
 ok(ct_.thumb.startswith("og:"), f"convert thumb {ct_.thumb}"); ok(ct_.to_dict()["post"] is None, "no post kit on converts")
