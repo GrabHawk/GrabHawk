@@ -1,14 +1,14 @@
 // Where the Download buttons point.
 // After the first GitHub release, put "your-name/your-repo" in GITHUB_REPO and publish the site again.
-// Windows visitors then get the ready installer (OmniGrab-Setup.exe, made by the GitHub workflow) in one click,
+// Windows visitors then get the ready installer (GrabHawk-Setup.exe, made by the GitHub workflow) in one click,
 // and the Windows install steps switch to "open it and press Next". Mac and Linux keep the zip with their installer.
 const GITHUB_REPO = "OmniGrab/OmniGrab";
-const DOWNLOAD_URL = "downloads/OmniGrab.zip";
+const DOWNLOAD_URL = "downloads/GrabHawk.zip";
 
 document.documentElement.classList.add("js");
 const ua = navigator.userAgent || "", plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
 const os = /Mac|iPhone|iPad/.test(plat + ua) ? "mac" : /Linux|X11/.test(plat + ua) && !/Android/.test(ua) ? "lin" : /Win/.test(plat + ua) ? "win" : "";
-const setup = GITHUB_REPO && /^[\w.-]+\/[\w.-]+$/.test(GITHUB_REPO) ? `https://github.com/${GITHUB_REPO}/releases/latest/download/OmniGrab-Setup.exe` : "";
+const setup = GITHUB_REPO && /^[\w.-]+\/[\w.-]+$/.test(GITHUB_REPO) ? `https://github.com/${GITHUB_REPO}/releases/latest/download/GrabHawk-Setup.exe` : "";
 if (setup) document.documentElement.classList.add("rel");
 document.querySelectorAll("[data-dl]").forEach(a => {
   if (setup && (os === "win" || os === "")) { a.href = setup; a.removeAttribute("download"); }
