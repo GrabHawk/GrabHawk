@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>OmniGrab</title>
+<meta name="theme-color" content="#0d0e10">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e5501b'/%3E%3Cpath d='M16 7v12m0 0l-5-5m5 5l5-5M9 24h14' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -730,7 +731,8 @@ body.reduce .page.on{animation:none!important}
 /* queue and history: same look as the rest */
 .lp2 .item{border-radius:14px}
 .main[data-page=clips]{overflow:hidden}
-.ck-wrap{height:calc(100vh - var(--tb) - 84px)!important;min-height:480px}
+.ck-wrap{height:calc(100vh - var(--tb))!important;min-height:480px}
+.ck-sub .sh{display:none!important}
 #toasts{bottom:96px!important}
 /* the clip studio menu in the top bar on smaller windows */
 @media (max-width:1280px){.topbar:has(#ck_sub:not([hidden])) #modeLbl{display:none}.topbar:has(#ck_sub:not([hidden])) #modeBtn{width:34px;padding:0;justify-content:center}.ck-sub .sh{display:none}}
@@ -744,9 +746,191 @@ body.reduce .page.on{animation:none!important}
   .topbar .brand,.topbar #quitBtn{display:flex!important}.topbar .status:not(.hidden){display:flex!important;padding:7px;min-width:0}.topbar .status span{display:none}
   .dock .nav{flex-direction:row;font-size:inherit}
 }
+/* ================= motion: one feel for the whole app ================= */
+:root{--spring:linear(0,.008,.032 2.6%,.126 5.6%,.29 9.1%,.533 14.4%,.731 19.8%,.862 25.2%,.94 30.6%,.985 36.2%,1.009 42.3%,1.018 49.3%,1.015 57.6%,1.004 70.6%,1);
+  --spring-pop:linear(0,.013,.052 3%,.208 6.6%,.47 11%,.909 18.2%,1.071 22.3%,1.137 26.2%,1.148 29.2%,1.13 32.6%,1.034 41.2%,.99 47.6%,.978 52.8%,.983 59.4%,1.002 72.2%,1)}
+
+/* the dock: every icon melts into its own dot, the open page becomes the long one */
+.dock{transition:width .66s var(--spring),height .66s var(--spring),border-radius .5s var(--ease),bottom .5s var(--ease),
+  background-color .4s var(--ease),box-shadow .5s var(--ease),translate .8s var(--spring),opacity .45s var(--ease);overflow:hidden}
+.dock-in{transition:gap .6s var(--spring),padding .6s var(--spring)}
+.dock .nav{transition:width .56s var(--spring),height .56s var(--spring),border-radius .45s var(--ease),background .35s var(--ease),
+  color .2s var(--ease),box-shadow .35s var(--ease),transform .18s var(--ease);transition-delay:calc(var(--d,0) * 24ms)}
+.dock .nav .ic{transition:opacity .2s var(--ease),transform .5s var(--spring-pop);transition-delay:calc(var(--d,0) * 24ms + 40ms)}
+.dock .dsep{transition:height .5s var(--spring),margin .5s var(--spring),opacity .3s}
+.dock.min{border-radius:999px;bottom:12px;overflow:hidden}
+.dock.min .dock-in{opacity:1;transform:none;visibility:visible;pointer-events:none;gap:7px;padding:11px 15px}
+.dock.min .nav{width:7px;height:7px;border-radius:99px;background:var(--faint);box-shadow:none}
+.dock.min .nav.on{width:22px;background:linear-gradient(90deg,var(--accent2),var(--btn))}
+.dock.min .nav.busy{background:var(--acc-ink);animation:dotbusy 1.4s var(--ease) infinite}
+.dock.min .nav .ic{opacity:0;transform:scale(.15);transition-delay:0s}
+.dock.min .nav .badge{opacity:0;transform:scale(.4)}
+.dock .nav .badge{transition:opacity .2s,transform .4s var(--spring-pop)}
+.dock.min .dsep{height:9px;margin:0 2px}
+.dock.min:hover .nav{background:var(--muted)}
+.dock.min:hover .nav.on{background:linear-gradient(90deg,var(--accent2),var(--btn))}
+.dock .dock-dots{display:block;opacity:0!important;pointer-events:none}
+.dock.measure,.dock.measure *{transition:none!important}
+.dock.min .dock-dots{pointer-events:auto}
+@keyframes dotbusy{0%,100%{opacity:1}50%{opacity:.35}}
+.dock .nav.on::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 var(--accent);animation:navring .6s var(--ease)}
+.dock.min .nav.on::after{display:none}
+@keyframes navring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 10px transparent}}
+
+/* opening: the start-up screen hands over to the app */
+body.booting .topbar{translate:0 -16px;opacity:0}
+body.booting .dock{translate:0 46px;opacity:0}
+body.booting .main .page.on{opacity:0;translate:0 14px}
+.topbar{transition:translate .7s var(--spring),opacity .45s var(--ease)}
+.main .page{transition:translate .75s var(--spring) .08s,opacity .5s var(--ease) .08s}
+.boot{transition:opacity .6s var(--ease) .1s,visibility .6s .1s}
+.boot.done .boot-in{transform:scale(.86) translateY(-10px);opacity:0;filter:blur(4px)}
+.boot-in{transition:transform .7s var(--spring),opacity .45s var(--ease),filter .45s var(--ease)}
+.boot-in>*{animation:bootin .7s var(--spring) both}
+.boot-in>:nth-child(2){animation-delay:.06s}.boot-in>:nth-child(3){animation-delay:.12s}.boot-in>:nth-child(4){animation-delay:.18s}
+@keyframes bootin{from{opacity:0;transform:translateY(8px)}}
+
+/* page content arrives in a short wave */
+.page.on.in-r>*,.page.on.in-l>*,.page.on.in-f>*{animation:wave .55s var(--spring) both}
+.page.on>*:nth-child(2){animation-delay:.04s}.page.on>*:nth-child(3){animation-delay:.08s}.page.on>*:nth-child(4){animation-delay:.12s}
+.page.on>*:nth-child(5){animation-delay:.16s}.page.on>*:nth-child(n+6){animation-delay:.2s}
+@keyframes wave{from{opacity:0;transform:translateY(10px)}}
+.tiles6>*,.kinds>*,.stgrid>*,.sbfeat>*{animation:wave .6s var(--spring) both}
+.tiles6>:nth-child(2),.kinds>:nth-child(2),.stgrid>:nth-child(2),.sbfeat>:nth-child(2){animation-delay:.05s}
+.tiles6>:nth-child(3),.kinds>:nth-child(3),.stgrid>:nth-child(3),.sbfeat>:nth-child(3){animation-delay:.1s}
+.tiles6>:nth-child(4),.kinds>:nth-child(4),.stgrid>:nth-child(4){animation-delay:.15s}
+.tiles6>:nth-child(5),.kinds>:nth-child(5),.stgrid>:nth-child(5){animation-delay:.2s}
+.tiles6>:nth-child(n+6),.stgrid>:nth-child(n+6){animation-delay:.25s}
+
+/* touch feedback everywhere */
+button,.btn{transition:transform .16s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .25s var(--ease),opacity .2s}
+button:active:not(:disabled):not(.nav){transform:scale(.97)}
+.bigtile,.fmtb,.stbtn,.kind,.sbfeat>div,.kpi,.rcard{transition:transform .35s var(--spring),border-color .25s var(--ease),box-shadow .35s var(--ease),background-color .25s}
+.bigtile:hover,.stbtn:hover,.kind:hover{transform:translateY(-3px);box-shadow:0 14px 34px -18px color-mix(in srgb,var(--accent) 60%,transparent)}
+.bigtile:hover .tileic{animation:icwiggle .6s var(--spring-pop)}
+@keyframes icwiggle{30%{transform:rotate(-8deg) scale(1.08)}60%{transform:rotate(5deg) scale(1.04)}}
+.fmtb:hover{transform:translateY(-2px)}
+.fmtb.on{animation:pick .45s var(--spring-pop)}
+@keyframes pick{40%{transform:scale(1.05)}}
+input:focus-visible,select:focus-visible,textarea:focus-visible{transition:box-shadow .3s var(--ease),border-color .2s}
+.toast{animation:toastin .5s var(--spring-pop) both}
+@keyframes toastin{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.modal:not(.hidden)>*,.dialog:not(.hidden)>*{animation:popin .45s var(--spring-pop) both}
+@keyframes popin{from{opacity:0;transform:scale(.94) translateY(8px)}}
+.bar i,.updp .bar i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent),linear-gradient(90deg,var(--accent2),var(--btn));
+  background-size:60px 100%,100% 100%;background-repeat:no-repeat;animation:shimmer 1.3s linear infinite}
+@keyframes shimmer{from{background-position:-60px 0,0 0}to{background-position:calc(100% + 60px) 0,0 0}}
+
+/* job finished: a check that draws itself, a small burst, and quick buttons */
+.donefx{position:fixed;left:50%;bottom:92px;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:18px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid color-mix(in srgb,var(--ok) 45%,var(--line2));box-shadow:0 24px 60px -18px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;
+  translate:-50% 0;min-width:300px;max-width:min(560px,calc(100vw - 24px));animation:donein .7s var(--spring-pop) both}
+.donefx.out{animation:doneout .35s var(--ease) both}
+@keyframes donein{from{opacity:0;transform:translateY(26px) scale(.9)}}
+@keyframes doneout{to{opacity:0;transform:translateY(16px) scale(.96)}}
+.donefx .dck{position:relative;width:38px;height:38px;flex:none}
+.donefx .dck svg{width:38px;height:38px}
+.donefx .dck circle{fill:color-mix(in srgb,var(--ok) 18%,transparent);stroke:var(--ok);stroke-width:2;stroke-dasharray:110;stroke-dashoffset:110;animation:draw .55s var(--ease) .1s forwards}
+.donefx .dck path{fill:none;stroke:var(--ok);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;animation:draw .4s var(--ease) .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.donefx .dck i{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:9px;background:var(--c);opacity:0;animation:spark .8s var(--ease) .45s both}
+@keyframes spark{0%{opacity:1;transform:translate(-50%,-50%) rotate(var(--r)) translateY(0) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) translateY(-30px) scale(.4)}}
+.donefx .dtx{display:flex;flex-direction:column;min-width:0;flex:1}
+.donefx .dtx b{font-size:14px}
+.donefx .dtx span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.donefx .btn{margin:0;padding:8px 12px;font-size:13px;flex:none;width:auto}
+.donefx .dx{width:30px;height:30px;padding:0;border:0;background:none;color:var(--faint);display:grid;place-items:center;flex:none;border-radius:9px}
+.donefx .dx:hover{background:var(--raise);color:var(--text)}
+[data-id].justdone{animation:flashok 1.4s var(--ease)}
+@keyframes flashok{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent);background-color:color-mix(in srgb,var(--ok) 12%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+
+/* activity chart: slim bars that grow in */
+.actchart .col{align-items:center}
+.actchart .col i{width:min(100%,22px);border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent2) 92%,#fff),var(--btn));
+  box-shadow:0 6px 16px -8px var(--accent);transform-origin:bottom;animation:barup .8s var(--spring) both;animation-delay:calc(var(--k,0) * 30ms)}
+.actchart .col i.z{width:min(100%,22px);box-shadow:none;animation:none}
+.actchart .col:hover i:not(.z){filter:brightness(1.12)}
+@keyframes barup{from{transform:scaleY(0)}}
+/* light theme: softer art, crisper edges */
+[data-theme=light] .tileart i{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 38%,#fff),color-mix(in srgb,var(--accent) 18%,#fff));border-color:color-mix(in srgb,var(--accent) 30%,#fff);box-shadow:0 14px 26px -16px color-mix(in srgb,var(--accent) 70%,transparent)}
+[data-theme=light] .card,[data-theme=light] .bigtile,[data-theme=light] .kpi{border-color:#e9e5dc}
+[data-theme=light] .topbar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+[data-theme=light] .dock{background:color-mix(in srgb,#fff 84%,transparent);border-color:#e3ded3}
+[data-theme=light] .dock .nav:hover{background:#f1eee7}
+[data-theme=light] .donefx{background:color-mix(in srgb,#fff 94%,transparent);box-shadow:0 24px 60px -22px rgba(40,30,10,.35)}
+[data-theme=light] .boot{background:radial-gradient(60% 50% at 50% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),var(--bg)}
+
+/* first-time tours */
+.tour{position:fixed;inset:0;z-index:200;animation:tourin .35s var(--ease) both}
+.tour.out{animation:tourout .3s var(--ease) both}
+@keyframes tourin{from{opacity:0}}@keyframes tourout{to{opacity:0}}
+.tour-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(6,7,9,.62),0 0 0 2px color-mix(in srgb,var(--accent) 80%,#fff) inset;
+  transition:left .55s var(--spring),top .55s var(--spring),width .55s var(--spring),height .55s var(--spring);pointer-events:none}
+.tour-hole::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:2px solid var(--accent);opacity:.0;animation:tourring 1.8s var(--ease) infinite}
+@keyframes tourring{0%{opacity:.7;transform:scale(.98)}100%{opacity:0;transform:scale(1.05)}}
+[data-theme=light] .tour-hole{box-shadow:0 0 0 9999px rgba(30,26,18,.45),0 0 0 2px var(--accent) inset}
+.tour-card{position:fixed;padding:16px 18px 14px;border-radius:18px;background:var(--panel);border:1px solid var(--line2);box-shadow:0 30px 70px -20px rgba(0,0,0,.65);
+  transition:left .55s var(--spring),top .55s var(--spring)}
+.tour-card.pop{animation:popin .45s var(--spring-pop) both}
+.tour-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.tour-n{font-size:12px;font-weight:650;color:var(--acc-ink);letter-spacing:.02em}
+.tour-x{width:28px;height:28px;padding:0;border:0;background:none;color:var(--faint);display:grid;place-items:center;border-radius:8px}
+.tour-x:hover{background:var(--raise);color:var(--text)}
+.tour-card b{display:block;font-size:17px;letter-spacing:-.01em;margin-bottom:4px}
+.tour-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.tour-dots{display:flex;gap:5px;margin:14px 0 12px}
+.tour-dots i{width:6px;height:6px;border-radius:9px;background:var(--line2);transition:width .4s var(--spring),background-color .3s}
+.tour-dots i.on{width:20px;background:linear-gradient(90deg,var(--accent2),var(--btn))}
+.tour-btns{display:flex;justify-content:space-between;gap:8px}
+.tour-btns .btn{margin:0;width:auto}
+
+/* convert list: real previews, a length on videos, the file type on the rest */
+.cvf .thw{position:relative;flex:none;display:block;border-radius:10px;overflow:hidden}
+.cvf .thw img.th{display:block;transition:transform .5s var(--spring)}
+.cvf:hover .thw img.th{transform:scale(1.06)}
+.cvf .thw em{position:absolute;right:4px;bottom:4px;padding:1px 5px;border-radius:5px;background:rgba(0,0,0,.72);color:#fff;font-style:normal;font-size:10.5px;font-weight:650}
+.cvf .th{position:relative}.cvf span.th .ic{margin-bottom:9px}
+.cvf .th em{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-style:normal;font-size:9px;font-weight:750;letter-spacing:.04em;color:var(--acc-ink)}
+.cvf .th-audio{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--raise)),var(--raise))}
+.cvf .th-doc,.cvf .th-subs{background:linear-gradient(135deg,color-mix(in srgb,var(--text) 8%,var(--raise)),var(--raise))}
+.cvf{animation:wave .45s var(--spring) both}
+
+/* a copied link: a small offer above the menu */
+.cliptip{position:fixed;left:50%;bottom:92px;z-index:58;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:16px;
+  background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid var(--line2);box-shadow:0 22px 56px -18px rgba(0,0,0,.6);translate:-50% 0;max-width:min(560px,calc(100vw - 24px));animation:donein .6s var(--spring-pop) both}
+.cliptip.hidden{display:none}
+.cliptip .ct-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--acc-ink)}
+.cliptip .ct-tx{display:flex;flex-direction:column;min-width:0;flex:1}
+.cliptip .ct-tx b{font-size:13px}
+.cliptip .ct-tx span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:330px}
+.cliptip .btn{margin:0;width:auto;flex:none}
+.cliptip .dx{width:30px;height:30px;padding:0;border:0;background:none;color:var(--faint);display:grid;place-items:center;border-radius:9px;flex:none}
+.cliptip .dx:hover{background:var(--raise);color:var(--text)}
+.donefx~.cliptip,.cliptip.up{bottom:160px}
+/* the problem report */
+.repm{width:min(560px,100%)}
+.repm textarea{width:100%;margin:6px 0 12px;resize:vertical}
+.repd{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
+.repd summary{cursor:pointer;font-weight:600;font-size:13px}
+.repd pre{max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.repm .actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast .tlink{margin-left:10px;padding:2px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.5);background:none;color:inherit;font-weight:650;font-size:12px;cursor:pointer}
+
+/* the start-up screen matches the start-up picture of the Windows app, so one turns into the other */
+.boot-logo svg{width:76px;height:76px;border-radius:20px}
+.boot b{font-size:40px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.boot-in{gap:16px}
+.boot-bar{width:140px;height:4px;margin-top:10px}
 </style>
 </head>
-<body>
+<body class="booting">
 <a class="skip" href="#main-content" data-i18n="skip">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></symbol>
@@ -808,6 +992,7 @@ body.reduce .page.on{animation:none!important}
       <button class="tbb icon" id="quitBtn" aria-label="Quit" data-i18n-aria="nav.quit" title="Quit"><svg class="ic"><use href="#i-power"/></svg></button>
     </div>
   </header>
+  <div class="cliptip hidden" id="cliptip" role="status" aria-live="polite"><span class="ct-ic"><svg class="ic"><use href="#i-link"/></svg></span><span class="ct-tx"><b>Copied link</b><span id="cliptip_u"></span></span><button class="btn primary sm" id="cliptip_go"><svg class="ic"><use href="#i-download"/></svg><span>Download</span></button><button class="dx" id="cliptip_x" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
   <nav class="dock" id="dock" aria-label="Main menu">
     <div class="dock-in" id="dock_in"><button class="nav" data-page="home"><svg class="ic"><use href="#i-home"/></svg><span class="tip" data-i18n="nav.home">Home</span></button><button class="nav on" data-page="download"><svg class="ic"><use href="#i-download"/></svg><span class="tip" data-i18n="nav.download">Download</span></button><button class="nav" data-page="clips"><svg class="ic"><use href="#i-scissors"/></svg><span class="tip" data-i18n="nav.clips">Clips</span></button><button class="nav" data-page="convert"><svg class="ic"><use href="#i-convert"/></svg><span class="tip" data-i18n="nav.convert">Convert</span></button><button class="nav" data-page="subtitles"><svg class="ic"><use href="#i-caption"/></svg><span class="tip" data-i18n="nav.subtitles">Subtitles</span></button><i class="dsep" aria-hidden="true"></i><button class="nav" data-page="queue"><svg class="ic"><use href="#i-list"/></svg><span class="tip" data-i18n="nav.queue">Queue</span><em class="badge" id="qbadge">0</em></button><button class="nav" data-page="history"><svg class="ic"><use href="#i-clock"/></svg><span class="tip" data-i18n="nav.history">History</span></button><button class="nav" data-page="settings"><svg class="ic"><use href="#i-settings"/></svg><span class="tip" data-i18n="nav.settings">Settings</span></button></div>
     <button class="dock-dots" id="dock_dots" tabindex="-1" aria-hidden="true"></button>
@@ -1122,6 +1307,10 @@ body.reduce .page.on{animation:none!important}
         <div class="srow"><div><b data-i18n="s.lang">Language</b></div><div class="ctl"><select id="s_lang" aria-label="Interface language"></select></div></div>
         <div class="srow"><div><b data-i18n="s.simple">Simple view (recommended)</b><p data-i18n="s.simple.d">Hides the harder choices so the app is easy to use.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_easy" checked><span class="knob"></span></label></div></div>
         <div class="srow"><div><b data-i18n="s.voice">Read messages aloud</b><p data-i18n="s.voice.d">Helpful if you cannot see well or cannot read.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_voice"><span class="knob"></span></label></div></div>
+        <div class="srow"><div><b>Notice copied links</b><p>When you copy a link, OmniGrab offers to download it. Only links are looked at.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_clipw" checked><span class="knob"></span></label></div></div>
+        <div class="srow"><div><b>Browser button</b><p>Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.</p></div><div class="ctl auto"><button class="btn sm" id="s_ext" type="button">How to add</button></div></div>
+        <div class="srow"><div><b>Report a problem</b><p>Send the details of an error so it can be fixed.</p></div><div class="ctl auto"><button class="btn sm" id="s_report" type="button">Report</button></div></div>
+        <div class="srow"><div><b>Show the tours again</b><p>Each section explains itself the next time you open it.</p></div><div class="ctl auto"><button class="btn sm" id="s_tours" type="button">Show again</button></div></div>
       </div>
       <div class="card" style="margin-bottom:16px" id="lg_card">
         <div class="sec" style="margin-bottom:8px"><b data-i18n="lg.make.h">Another language</b></div>
@@ -1226,6 +1415,15 @@ body.reduce .page.on{animation:none!important}
   <div class="updn hidden" id="upd_notes" dir="auto"></div>
   <div class="updp hidden" id="upd_prog"><div class="bar"><i id="upd_bar"></i></div><p class="muted" id="upd_msg" role="status"></p></div>
   <div class="actions" id="upd_acts"><button class="btn quiet" id="upd_skip">Skip this version</button><span style="flex:1"></span><button class="btn" id="upd_later">Later</button><button class="btn primary" id="upd_go"><svg class="ic"><use href="#i-download"/></svg><span>Update now</span></button></div>
+</div></div>
+<div class="scrim hidden" id="rep" role="dialog" aria-modal="true" aria-labelledby="rep_t"><div class="modal repm">
+  <h2 id="rep_t">Report a problem</h2>
+  <p class="muted">Tell us what went wrong. OmniGrab adds a few details about this computer so the problem can be found. Nothing secret is added, and you can read all of it below before sending.</p>
+  <label class="lbl" for="rep_note">What happened?</label>
+  <textarea id="rep_note" rows="3" placeholder="For example: the YouTube link stopped at 40% with an error."></textarea>
+  <details class="repd"><summary>What will be sent</summary><pre id="rep_text"></pre></details>
+  <p class="muted small">Sending opens GitHub in your browser. You need a free GitHub account there. Or copy the text and send it any way you like.</p>
+  <div class="actions"><button class="btn" id="rep_cancel">Cancel</button><button class="btn" id="rep_copy"><svg class="ic"><use href="#i-copy"/></svg><span>Copy text</span></button><button class="btn primary" id="rep_send"><svg class="ic"><use href="#i-send"/></svg><span>Open GitHub to send</span></button></div>
 </div></div>
 <div class="scrim hidden" id="help" role="dialog" aria-modal="true" aria-labelledby="help_t"><div class="modal">
   <h2 id="help_t"></h2><ol class="bighelp" id="help_steps"></ol><p class="muted" id="help_txt" style="font-size:15px"></p>
@@ -1602,6 +1800,8 @@ function tr(k){var d=I18N[LANG]||I18N.en;return d[k]!==undefined?d[k]:(I18N.en[k
 
 
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["Paste a link to download it…", "Paste a link to download it…", "Download karne ke liye link paste karein…", "ڈاؤن لوڈ کے لیے لنک پیسٹ کریں…"], ["Good morning", "Good morning", "Subah bakhair", "صبح بخیر"], ["Good afternoon", "Good afternoon", "Salam", "سلام"], ["Good evening", "Good evening", "Shaam bakhair", "شام بخیر"], ["Recent", "Recent", "Haal hi mein", "حال ہی میں"], ["So far", "So far", "Ab tak", "اب تک"], ["Activity", "Activity", "Kaam", "سرگرمی"], ["Last 14 days", "Last 14 days", "Pichle 14 din", "پچھلے 14 دن"], ["Converted and made", "Converted and made", "Convert aur banayi gayi", "تبدیل اور تیار شدہ"], ["Today", "Today", "Aaj", "آج"], ["Your downloads show up here", "Your downloads show up here", "Aap ki downloads yahan nazar aayengi", "آپ کی ڈاؤن لوڈز یہاں نظر آئیں گی"], ["Paste a link above. Videos, music, reels, playlists and whole channels all work.", "Paste a link above. Videos, music, reels, playlists and whole channels all work.", "Upar link paste karein. Videos, music, reels, playlists aur poore channels sab chalte hain.", "اوپر لنک پیسٹ کریں۔ ویڈیوز، موسیقی، ریلز، پلے لسٹس اور پورے چینل سب چلتے ہیں۔"], ["Turn any video, song, picture, caption file or document into another type.", "Turn any video, song, picture, caption file or document into another type.", "Kisi bhi video, gaane, tasveer, caption file ya document ki type badlein.", "کسی بھی ویڈیو، گانے، تصویر، کیپشن فائل یا دستاویز کی قسم بدلیں۔"], ["Choose a file to convert", "Choose a file to convert", "Convert karne ke liye file chunein", "تبدیل کرنے کے لیے فائل چنیں"], ["Add another file", "Add another file", "Aur file dalein", "ایک اور فائل ڈالیں"], ["Video, music, pictures, captions and documents. Your files never leave this computer.", "Video, music, pictures, captions and documents. Your files never leave this computer.", "Video, music, tasveerein, captions aur documents. Aap ki files is computer se bahar nahi jatin.", "ویڈیو، موسیقی، تصاویر، کیپشن اور دستاویزات۔ آپ کی فائلیں اس کمپیوٹر سے باہر نہیں جاتیں۔"], ["Videos", "Videos", "Videos", "ویڈیوز"], ["MP4, MKV, MOV, WEBM, AVI, GIF, or just the sound as MP3", "MP4, MKV, MOV, WEBM, AVI, GIF, or just the sound as MP3", "MP4, MKV, MOV, WEBM, AVI, GIF, ya sirf awaaz MP3 mein", "MP4، MKV، MOV، WEBM، AVI، GIF، یا صرف آواز MP3 میں"], ["Music and sound", "Music and sound", "Music aur awaaz", "موسیقی اور آواز"], ["MP3, M4A, WAV, FLAC, OGG, AAC and more", "MP3, M4A, WAV, FLAC, OGG, AAC and more", "MP3, M4A, WAV, FLAC, OGG, AAC aur mazeed", "MP3، M4A، WAV، FLAC، OGG، AAC اور مزید"], ["Pictures", "Pictures", "Tasveerein", "تصاویر"], ["JPG, PNG, WEBP, BMP, TIFF, ICO, or a PDF", "JPG, PNG, WEBP, BMP, TIFF, ICO, or a PDF", "JPG, PNG, WEBP, BMP, TIFF, ICO, ya PDF", "JPG، PNG، WEBP، BMP، TIFF، ICO، یا PDF"], ["Documents", "Documents", "Documents", "دستاویزات"], ["Word, Excel, PowerPoint, PDF and text", "Word, Excel, PowerPoint, PDF and text", "Word, Excel, PowerPoint, PDF aur text", "ورڈ، ایکسل، پاور پوائنٹ، PDF اور ٹیکسٹ"], ["SRT, VTT, ASS and plain text", "SRT, VTT, ASS and plain text", "SRT, VTT, ASS aur saada text", "SRT، VTT، ASS اور سادہ ٹیکسٹ"], ["Tip: in File Explorer, right-click any of these files and choose OmniGrab to convert it without opening the app.", "Tip: in File Explorer, right-click any of these files and choose OmniGrab to convert it without opening the app.", "Tip: File Explorer mein in mein se kisi file par right-click karein aur OmniGrab chunein, app khole baghair convert ho jayegi.", "مشورہ: فائل ایکسپلورر میں ان میں سے کسی فائل پر رائٹ کلک کریں اور OmniGrab چنیں، ایپ کھولے بغیر تبدیل ہو جائے گی۔"], ["Your file", "Your file", "Aap ki file", "آپ کی فائل"], ["Add more", "Add more", "Aur dalein", "مزید ڈالیں"], ["Options", "Options", "Options", "آپشنز"], ["Save to", "Save to", "Kahan save karein", "کہاں محفوظ کریں"], ["Next to the original", "Next to the original", "Asal file ke saath", "اصل فائل کے ساتھ"], ["My OmniGrab folder", "My OmniGrab folder", "Mera OmniGrab folder", "میرا OmniGrab فولڈر"], ["Choose a folder…", "Choose a folder…", "Folder chunein…", "فولڈر چنیں…"], ["Best choice", "Best choice", "Behtareen", "بہترین"], ["{n} files", "{n} files", "{n} files", "{n} فائلیں"], ["{n} types", "{n} types", "{n} types", "{n} اقسام"], ["Size of the picture", "Size of the picture", "Tasveer ka size", "تصویر کا سائز"], ["Make it fit under a size", "Make it fit under a size", "Is size se chhota banayein", "اس سائز سے چھوٹا بنائیں"], ["No limit", "No limit", "Koi had nahi", "کوئی حد نہیں"], ["Email", "Email", "Email", "ای میل"], ["Remove the sound", "Remove the sound", "Awaaz hata dein", "آواز ہٹا دیں"], ["A GIF keeps the first 30 seconds, without sound.", "A GIF keeps the first 30 seconds, without sound.", "GIF mein pehle 30 second rehte hain, awaaz ke baghair.", "GIF میں پہلے 30 سیکنڈ رہتے ہیں، آواز کے بغیر۔"], ["Sound quality", "Sound quality", "Awaaz ki quality", "آواز کی کوالٹی"], ["Nothing to set for this type. Just press Convert.", "Nothing to set for this type. Just press Convert.", "Is type mein kuch set nahi karna. Bas Convert dabayein.", "اس قسم میں کچھ سیٹ نہیں کرنا۔ بس تبدیل کریں دبائیں۔"], ["Pick a type first.", "Pick a type first.", "Pehle type chunein.", "پہلے قسم چنیں۔"], ["These files are different kinds. Convert them in separate batches.", "These files are different kinds. Convert them in separate batches.", "Ye files alag alag qism ki hain. Inhein alag alag convert karein.", "یہ فائلیں مختلف قسم کی ہیں۔ انہیں الگ الگ تبدیل کریں۔"], ["FFmpeg is missing, so videos and sound cannot be converted yet.", "FFmpeg is missing, so videos and sound cannot be converted yet.", "FFmpeg nahi hai, is liye video aur awaaz abhi convert nahi ho sakti.", "FFmpeg موجود نہیں، اس لیے ویڈیو اور آواز ابھی تبدیل نہیں ہو سکتی۔"], ["Documents need LibreOffice, a free office app. OmniGrab uses it in the background.", "Documents need LibreOffice, a free office app. OmniGrab uses it in the background.", "Documents ke liye LibreOffice chahiye, ek muft office app. OmniGrab isay peeche chalata hai.", "دستاویزات کے لیے LibreOffice چاہیے، ایک مفت آفس ایپ۔ OmniGrab اسے پیچھے چلاتا ہے۔"], ["Install LibreOffice", "Install LibreOffice", "LibreOffice install karein", "LibreOffice انسٹال کریں"], ["The new file goes in the same folder as the old one.", "The new file goes in the same folder as the old one.", "Nayi file purani file wale folder mein jayegi.", "نئی فائل پرانی فائل والے فولڈر میں جائے گی۔"], ["You will choose the folder when you press Convert.", "You will choose the folder when you press Convert.", "Convert dabane par aap folder chunenge.", "تبدیل کریں دبانے پر آپ فولڈر چنیں گے۔"], ["No downloads yet.", "No downloads yet.", "Abhi koi download nahi.", "ابھی کوئی ڈاؤن لوڈ نہیں۔"], ["under {n} MB", "under {n} MB", "{n} MB se kam", "{n} ایم بی سے کم"], ["no sound", "no sound", "awaaz nahi", "آواز نہیں"], ["{n} px wide at most", "{n} px wide at most", "zyada se zyada {n} px", "زیادہ سے زیادہ {n} پکسل"], ["Sound only", "Sound only", "Sirf awaaz", "صرف آواز"], ["One picture from the video", "One picture from the video", "Video se ek tasveer", "ویڈیو سے ایک تصویر"], ["Picture", "Picture", "Tasveer", "تصویر"], ["Captions", "Captions", "Captions", "کیپشن"], ["Document", "Document", "Document", "دستاویز"], ["Spreadsheet", "Spreadsheet", "Spreadsheet", "اسپریڈ شیٹ"], ["Slides", "Slides", "Slides", "سلائیڈز"], ["Sound", "Sound", "Awaaz", "آواز"], ["WhatsApp size", "WhatsApp size", "WhatsApp size", "واٹس ایپ سائز"], ["Plays on every phone and computer", "Plays on every phone and computer", "Har phone aur computer par chalti hai", "ہر فون اور کمپیوٹر پر چلتی ہے"], ["Small enough for WhatsApp (under 16 MB)", "Small enough for WhatsApp (under 16 MB)", "WhatsApp ke liye chhoti (16 MB se kam)", "واٹس ایپ کے لیے چھوٹی (16 ایم بی سے کم)"], ["Keep only the sound", "Keep only the sound", "Sirf awaaz rakhein", "صرف آواز رکھیں"], ["Short moving picture, first 30 seconds", "Short moving picture, first 30 seconds", "Chhoti chalti tasveer, pehle 30 second", "چھوٹی چلتی تصویر، پہلے 30 سیکنڈ"], ["A photo of the first second", "A photo of the first second", "Pehle second ki photo", "پہلے سیکنڈ کی تصویر"], ["A sharp still of the first second", "A sharp still of the first second", "Pehle second ki saaf tasveer", "پہلے سیکنڈ کی صاف تصویر"], ["Plays almost everywhere", "Plays almost everywhere", "Lagbhag har jagah chalti hai", "تقریباً ہر جگہ چلتی ہے"], ["Keeps every track", "Keeps every track", "Har track rakhti hai", "ہر ٹریک رکھتی ہے"], ["For the web", "For the web", "Web ke liye", "ویب کے لیے"], ["Apple and editing apps", "Apple and editing apps", "Apple aur editing apps", "ایپل اور ایڈیٹنگ ایپس"], ["Older players", "Older players", "Purane players", "پرانے پلیئرز"], ["Older Windows players", "Older Windows players", "Purane Windows players", "پرانے ونڈوز پلیئرز"], ["Apple TV and iTunes", "Apple TV and iTunes", "Apple TV aur iTunes", "ایپل ٹی وی اور آئی ٹیونز"], ["Old Flash video", "Old Flash video", "Purani Flash video", "پرانی فلیش ویڈیو"], ["TV and streaming", "TV and streaming", "TV aur streaming", "ٹی وی اور اسٹریمنگ"], ["Very old phones", "Very old phones", "Bohat purane phones", "بہت پرانے فون"], ["Short moving picture, no sound", "Short moving picture, no sound", "Chhoti chalti tasveer, awaaz nahi", "چھوٹی چلتی تصویر، آواز نہیں"], ["Music, plays everywhere", "Music, plays everywhere", "Music, har jagah chalta hai", "موسیقی، ہر جگہ چلتی ہے"], ["Small, good sound", "Small, good sound", "Chhoti, achi awaaz", "چھوٹی، اچھی آواز"], ["Full quality, big file", "Full quality, big file", "Poori quality, bari file", "پوری کوالٹی، بڑی فائل"], ["Full quality, smaller than WAV", "Full quality, smaller than WAV", "Poori quality, WAV se chhoti", "پوری کوالٹی، WAV سے چھوٹی"], ["Smallest for voice", "Smallest for voice", "Awaaz ke liye sab se chhoti", "آواز کے لیے سب سے چھوٹی"], ["Open format", "Open format", "Khula format", "کھلا فارمیٹ"], ["Phones and cars", "Phones and cars", "Phones aur gaariyan", "فون اور گاڑیاں"], ["Full quality, Apple", "Full quality, Apple", "Poori quality, Apple", "پوری کوالٹی، ایپل"], ["Home cinema sound", "Home cinema sound", "Home cinema ki awaaz", "ہوم سنیما کی آواز"], ["Photo, small file", "Photo, small file", "Photo, chhoti file", "تصویر، چھوٹی فائل"], ["Sharp, keeps see-through parts", "Sharp, keeps see-through parts", "Saaf, transparent hissay rakhti hai", "صاف، شفاف حصے رکھتی ہے"], ["Small, for websites", "Small, for websites", "Chhoti, websites ke liye", "چھوٹی، ویب سائٹس کے لیے"], ["Plain picture, big file", "Plain picture, big file", "Saada tasveer, bari file", "سادہ تصویر، بڑی فائل"], ["For printing", "For printing", "Print ke liye", "پرنٹ کے لیے"], ["Icon for apps and websites", "Icon for apps and websites", "Apps aur websites ka icon", "ایپس اور ویب سائٹس کا آئیکن"], ["Opens on every computer and phone", "Opens on every computer and phone", "Har computer aur phone par khulti hai", "ہر کمپیوٹر اور فون پر کھلتی ہے"], ["Works with almost every player", "Works with almost every player", "Lagbhag har player mein chalti hai", "تقریباً ہر پلیئر میں چلتی ہے"], ["For websites and YouTube", "For websites and YouTube", "Websites aur YouTube ke liye", "ویب سائٹس اور یوٹیوب کے لیے"], ["With the caption style", "With the caption style", "Caption ke style ke saath", "کیپشن کے انداز کے ساتھ"], ["Just the words", "Just the words", "Sirf alfaaz", "صرف الفاظ"], ["Microsoft Word", "Microsoft Word", "Microsoft Word", "مائیکروسافٹ ورڈ"], ["LibreOffice Writer", "LibreOffice Writer", "LibreOffice Writer", "لبرے آفس رائٹر"], ["Opens in any word app", "Opens in any word app", "Har word app mein khulti hai", "ہر ورڈ ایپ میں کھلتی ہے"], ["A web page", "A web page", "Web page", "ویب صفحہ"], ["Microsoft Excel", "Microsoft Excel", "Microsoft Excel", "مائیکروسافٹ ایکسل"], ["LibreOffice Calc", "LibreOffice Calc", "LibreOffice Calc", "لبرے آفس کیلک"], ["Plain table, for any app", "Plain table, for any app", "Saada table, har app ke liye", "سادہ ٹیبل، ہر ایپ کے لیے"], ["Microsoft PowerPoint", "Microsoft PowerPoint", "Microsoft PowerPoint", "مائیکروسافٹ پاور پوائنٹ"], ["LibreOffice Impress", "LibreOffice Impress", "LibreOffice Impress", "لبرے آفس امپریس"], ["Another video", "Another video", "Doosri video", "دوسری ویڈیو"], ["Upload your video", "Upload your video", "Apni video upload karein", "اپنی ویڈیو اپ لوڈ کریں"], ["MP4, MOV, MKV, MP3 and more. It stays on your computer.", "MP4, MOV, MKV, MP3 and more. It stays on your computer.", "MP4, MOV, MKV, MP3 aur mazeed. Ye aap ke computer par hi rehti hai.", "MP4، MOV، MKV، MP3 اور مزید۔ یہ آپ کے کمپیوٹر پر ہی رہتی ہے۔"], ["Choose a video…", "Choose a video…", "Video chunein…", "ویڈیو چنیں…"], ["Already have subtitles? Open an .srt or .vtt file", "Already have subtitles? Open an .srt or .vtt file", "Subtitles pehle se hain? .srt ya .vtt file kholein", "سب ٹائٹلز پہلے سے ہیں؟ .srt یا .vtt فائل کھولیں"], ["99 languages", "99 languages", "99 zubaanein", "99 زبانیں"], ["Urdu and Hindi in Roman letters too", "Urdu and Hindi in Roman letters too", "Urdu aur Hindi Roman haroof mein bhi", "اردو اور ہندی رومن حروف میں بھی"], ["Fix any word", "Fix any word", "Koi bhi lafz theek karein", "کوئی بھی لفظ درست کریں"], ["Edit the text and the timing", "Edit the text and the timing", "Text aur waqt dono badlein", "متن اور وقت دونوں بدلیں"], ["Four looks, your colours and font", "Four looks, your colours and font", "Chaar andaaz, aap ke rang aur font", "چار انداز، آپ کے رنگ اور فونٹ"], ["Export", "Export", "Save", "محفوظ کریں"], ["What language is being spoken?", "What language is being spoken?", "Kaun si zubaan boli ja rahi hai?", "کون سی زبان بولی جا رہی ہے؟"], ["Add translation", "Add translation", "Tarjuma bhi", "ترجمہ بھی"], ["Also write the words in another language", "Also write the words in another language", "Alfaaz doosri zubaan mein bhi likhein", "الفاظ دوسری زبان میں بھی لکھیں"], ["Translate into", "Translate into", "Is zubaan mein tarjuma", "اس زبان میں ترجمہ"], ["Use AI for better results", "Use AI for better results", "Behtar natije ke liye AI istemal karein", "بہتر نتائج کے لیے اے آئی استعمال کریں"], ["Fixes wrongly heard words, names and spelling", "Fixes wrongly heard words, names and spelling", "Ghalat sune gaye alfaaz, naam aur spelling theek karta hai", "غلط سنے گئے الفاظ، نام اور ہجے درست کرتا ہے"], ["Needs an AI key. Add one in Clips > Clip settings > AI.", "Needs an AI key. Add one in Clips > Clip settings > AI.", "AI key chahiye. Clips > Clip settings > AI mein dalein.", "اے آئی کی چاہیے۔ کلپس > کلپ سیٹنگز > اے آئی میں ڈالیں۔"], ["More settings", "More settings", "Mazeed settings", "مزید سیٹنگز"], ["Names or special words in the video (optional)", "Names or special words in the video (optional)", "Video mein naam ya khaas alfaaz (marzi)", "ویڈیو میں نام یا خاص الفاظ (اختیاری)"], ["Auto-subtitle", "Auto-subtitle", "Khud subtitles banayein", "خودکار سب ٹائٹلز"], ["Auto-subtitle in {l}", "Auto-subtitle in {l}", "{l} mein khud subtitles banayein", "{l} میں خودکار سب ٹائٹلز"], ["Write them myself", "Write them myself", "Khud likhein", "خود لکھیں"], ["Upload a subtitle file", "Upload a subtitle file", "Subtitle file upload karein", "سب ٹائٹل فائل اپ لوڈ کریں"], ["{n} captions", "{n} captions", "{n} captions", "{n} کیپشن"], ["AI fix", "AI fix", "AI se theek", "اے آئی سے درست"], ["Redo", "Redo", "Dobara", "دوبارہ"], ["Look", "Look", "Andaaz", "انداز"], ["Where on the screen?", "Where on the screen?", "Screen par kahan?", "اسکرین پر کہاں؟"], ["Subtitle file", "Subtitle file", "Subtitle file", "سب ٹائٹل فائل"], ["For YouTube, players and editing apps", "For YouTube, players and editing apps", "YouTube, players aur editing apps ke liye", "یوٹیوب، پلیئرز اور ایڈیٹنگ ایپس کے لیے"], ["Save subtitle file", "Save subtitle file", "Subtitle file save karein", "سب ٹائٹل فائل محفوظ کریں"], ["Video with captions", "Video with captions", "Captions wali video", "کیپشن والی ویڈیو"], ["The captions are drawn into the video, ready to post", "The captions are drawn into the video, ready to post", "Captions video ke andar ban jate hain, post karne ke liye tayyar", "کیپشن ویڈیو کے اندر بن جاتے ہیں، پوسٹ کرنے کے لیے تیار"], ["Make the video", "Make the video", "Video banayein", "ویڈیو بنائیں"], ["Next to the video", "Next to the video", "Video ke saath", "ویڈیو کے ساتھ"], ["Saved in the same folder as the video.", "Saved in the same folder as the video.", "Video wale folder mein save hoga.", "ویڈیو والے فولڈر میں محفوظ ہوگا۔"], ["OmniGrab writes the English translation itself.", "OmniGrab writes the English translation itself.", "OmniGrab English tarjuma khud likhta hai.", "OmniGrab انگریزی ترجمہ خود لکھتا ہے۔"], ["Translating into other languages needs an AI key. Add one in Clips > Clip settings > AI.", "Translating into other languages needs an AI key. Add one in Clips > Clip settings > AI.", "Doosri zubaanon mein tarjume ke liye AI key chahiye. Clips > Clip settings > AI mein dalein.", "دوسری زبانوں میں ترجمے کے لیے اے آئی کی چاہیے۔ کلپس > کلپ سیٹنگز > اے آئی میں ڈالیں۔"], ["Your AI helper translates the captions after they are made.", "Your AI helper translates the captions after they are made.", "Captions banne ke baad aap ka AI helper tarjuma karta hai.", "کیپشن بننے کے بعد آپ کا اے آئی مددگار ترجمہ کرتا ہے۔"], ["Detect automatically", "Detect automatically", "Khud pehchanein", "خود پہچانیں"], ["sound only", "sound only", "sirf awaaz", "صرف آواز"], ["Open the video too, to see the captions on it.", "Open the video too, to see the captions on it.", "Captions dekhne ke liye video bhi kholein.", "کیپشن دیکھنے کے لیے ویڈیو بھی کھولیں۔"], ["Sound only. The captions show here while it plays.", "Sound only. The captions show here while it plays.", "Sirf awaaz. Chalne par captions yahan nazar aayenge.", "صرف آواز۔ چلنے پر کیپشن یہاں نظر آئیں گے۔"], ["This file type cannot play here. The picture shows how the captions will look.", "This file type cannot play here. The picture shows how the captions will look.", "Ye file yahan nahi chal sakti. Tasveer dikhati hai ke captions kaise lagenge.", "یہ فائل یہاں نہیں چل سکتی۔ تصویر دکھاتی ہے کہ کیپشن کیسے لگیں گے۔"], ["Open another video? The captions you have now will be closed.", "Open another video? The captions you have now will be closed.", "Doosri video kholein? Abhi wale captions band ho jayenge.", "دوسری ویڈیو کھولیں؟ ابھی والے کیپشن بند ہو جائیں گے۔"], ["{n} captions opened", "{n} captions opened", "{n} captions khul gaye", "{n} کیپشن کھل گئے"], ["New caption", "New caption", "Naya caption", "نیا کیپشن"], ["Your AI helper is checking the words…", "Your AI helper is checking the words…", "Aap ka AI helper alfaaz check kar raha hai…", "آپ کا اے آئی مددگار الفاظ چیک کر رہا ہے…"], ["Your AI helper is translating…", "Your AI helper is translating…", "Aap ka AI helper tarjuma kar raha hai…", "آپ کا اے آئی مددگار ترجمہ کر رہا ہے…"], ["{n} captions ready", "{n} captions ready", "{n} captions tayyar", "{n} کیپشن تیار"], ["Captions checked by your AI helper", "Captions checked by your AI helper", "Aap ke AI helper ne captions check kar liye", "آپ کے اے آئی مددگار نے کیپشن چیک کر لیے"], ["Make the subtitles again? Your changes to the words will be lost.", "Make the subtitles again? Your changes to the words will be lost.", "Subtitles dobara banayein? Alfaaz mein ki gayi tabdeeliyan khatam ho jayengi.", "سب ٹائٹلز دوبارہ بنائیں؟ الفاظ میں کی گئی تبدیلیاں ختم ہو جائیں گی۔"], ["Delete", "Delete", "Mitayein", "مٹائیں"], ["Saved {n} files", "Saved {n} files", "{n} files save ho gayin", "{n} فائلیں محفوظ ہو گئیں"], ["Saved 1 file", "Saved 1 file", "1 file save ho gayi", "1 فائل محفوظ ہو گئی"], ["Adding captions to the video", "Adding captions to the video", "Video mein captions lag rahe hain", "ویڈیو میں کیپشن لگ رہے ہیں"], ["sb.firstdl", "The first time, OmniGrab downloads the {m} speech model (about {mb}) from the internet. After that it works offline.\n\nContinue?", "Pehli dafa OmniGrab internet se {m} speech model (taqreeban {mb}) download karega. Us ke baad baghair internet ke chalega.\n\nJari rakhein?", "پہلی دفعہ OmniGrab انٹرنیٹ سے {m} اسپیچ ماڈل (تقریباً {mb}) ڈاؤن لوڈ کرے گا۔ اس کے بعد بغیر انٹرنیٹ کے چلے گا۔\n\nجاری رکھیں؟"], ["Everything in one place. Pick a group.", "Everything in one place. Pick a group.", "Sab kuch ek jagah. Ek group chunein.", "سب کچھ ایک جگہ۔ ایک گروپ چنیں۔"], ["All settings", "All settings", "Tamam settings", "تمام سیٹنگز"], ["Saved", "Saved", "Save ho gaya", "محفوظ ہو گیا"], ["General", "General", "Aam", "عام"], ["Language, simple view and reading aloud", "Language, simple view and reading aloud", "Zubaan, aasan view aur awaaz mein parhna", "زبان، آسان منظر اور آواز میں پڑھنا"], ["Look", "Look", "Andaaz", "انداز"], ["Theme, colour, animations and the menu", "Theme, colour, animations and the menu", "Theme, rang, animations aur menu", "تھیم، رنگ، اینیمیشن اور مینو"], ["Where files go, names and speed", "Where files go, names and speed", "Files kahan jayen, naam aur raftaar", "فائلیں کہاں جائیں، نام اور رفتار"], ["Clips and AI", "Clips and AI", "Clips aur AI", "کلپس اور اے آئی"], ["AI key, connected accounts, clip folders", "AI key, connected accounts, clip folders", "AI key, jure accounts, clip folders", "اے آئی کی، جڑے اکاؤنٹس، کلپ فولڈرز"], ["Notifications", "Notifications", "Ittilaat", "اطلاعات"], ["A sound and the folder when done", "A sound and the folder when done", "Kaam khatam hone par awaaz aur folder", "کام ختم ہونے پر آواز اور فولڈر"], ["Updates and tools", "Updates and tools", "Updates aur tools", "اپڈیٹس اور ٹولز"], ["New OmniGrab versions, yt-dlp, FFmpeg", "New OmniGrab versions, yt-dlp, FFmpeg", "OmniGrab ke naye version, yt-dlp, FFmpeg", "OmniGrab کے نئے ورژن، yt-dlp، FFmpeg"], ["Privacy and data", "Privacy and data", "Privacy aur data", "پرائیویسی اور ڈیٹا"], ["History and erasing your data", "History and erasing your data", "History aur data mitana", "ہسٹری اور ڈیٹا مٹانا"], ["Advanced", "Advanced", "Advanced", "ایڈوانسڈ"], ["Browser cookies, proxy and YouTube helpers", "Browser cookies, proxy and YouTube helpers", "Browser cookies, proxy aur YouTube helpers", "براؤزر کوکیز، پراکسی اور یوٹیوب مددگار"], ["Finds and fixes the usual problems", "Finds and fixes the usual problems", "Aam masle dhoond kar theek karta hai", "عام مسائل ڈھونڈ کر ٹھیک کرتا ہے"], ["Hide the menu while I work", "Hide the menu while I work", "Kaam ke dauran menu chhupayein", "کام کے دوران مینو چھپائیں"], ["The menu at the bottom shrinks to small dots. Move the mouse down to bring it back.", "The menu at the bottom shrinks to small dots. Move the mouse down to bring it back.", "Neeche wala menu chhote dots ban jata hai. Wapas lane ke liye mouse neeche le jayein.", "نیچے والا مینو چھوٹے نقطے بن جاتا ہے۔ واپس لانے کے لیے ماؤس نیچے لے جائیں۔"], ["Starting OmniGrab…", "Starting OmniGrab…", "OmniGrab shuru ho raha hai…", "OmniGrab شروع ہو رہا ہے…"], ["Getting your downloads ready…", "Getting your downloads ready…", "Aap ki downloads tayyar ho rahi hain…", "آپ کی ڈاؤن لوڈز تیار ہو رہی ہیں…"], ["Almost there…", "Almost there…", "Bas thora sa aur…", "بس تھوڑا سا اور…"], ["Still starting. The first start can take a little longer.", "Still starting. The first start can take a little longer.", "Abhi shuru ho raha hai. Pehli dafa thora zyada waqt lagta hai.", "ابھی شروع ہو رہا ہے۔ پہلی دفعہ تھوڑا زیادہ وقت لگتا ہے۔"], ["Paste a link that starts with http.", "Paste a link that starts with http.", "Aisa link paste karein jo http se shuru ho.", "ایسا لنک پیسٹ کریں جو http سے شروع ہو۔"], ["Converting {n} to {f}", "Converting {n} to {f}", "{n} ko {f} mein badal rahe hain", "{n} کو {f} میں تبدیل کر رہے ہیں"]]);
+
+(function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["tour.step", "Step {a} of {b}", "Qadam {a} / {b}", "قدم {a} / {b}"], ["Skip the tour", "Skip the tour", "Tour chhorein", "ٹور چھوڑیں"], ["Back", "Back", "Wapas", "واپس"], ["Next", "Next", "Aagay", "آگے"], ["Got it", "Got it", "Samajh gaya", "سمجھ گیا"], ["Paste and go", "Paste and go", "Paste karein aur chalein", "پیسٹ کریں اور چلیں"], ["Paste any link here and press Download. That is all it takes.", "Paste any link here and press Download. That is all it takes.", "Yahan koi bhi link paste karein aur Download dabayein. Bas itna hi.", "یہاں کوئی بھی لنک پیسٹ کریں اور ڈاؤن لوڈ دبائیں۔ بس اتنا ہی۔"], ["Pick a job", "Pick a job", "Kaam chunein", "کام چنیں"], ["Each big button opens the right page for what you want to do.", "Each big button opens the right page for what you want to do.", "Har bara button us kaam ka sahi page kholta hai.", "ہر بڑا بٹن اس کام کا صحیح صفحہ کھولتا ہے۔"], ["Your menu", "Your menu", "Aap ka menu", "آپ کا مینو"], ["Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.", "Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.", "Har section yahan neeche hai. Kaam ke dauran ye chhote dots ban jata hai. Dobara kholne ke liye mouse neeche le jayein.", "ہر حصہ یہاں نیچے ہے۔ کام کے دوران یہ چھوٹے نقطے بن جاتا ہے۔ دوبارہ کھولنے کے لیے ماؤس نیچے لے جائیں۔"], ["Simple or full", "Simple or full", "Aasan ya poora", "آسان یا پورا"], ["The simple view hides the extras. Press here when you want every option.", "The simple view hides the extras. Press here when you want every option.", "Aasan view izafi cheezein chhupata hai. Har option chahiye ho to yahan dabayein.", "آسان منظر اضافی چیزیں چھپاتا ہے۔ ہر آپشن چاہیے ہو تو یہاں دبائیں۔"], ["Paste one link or many", "Paste one link or many", "Ek link ya kai links", "ایک لنک یا کئی لنکس"], ["Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.", "Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.", "Videos, reels, gaane, playlists ya poore channels. Har line par ek link dalein to sab line mein lag jayenge.", "ویڈیوز، ریلز، گانے، پلے لسٹس یا پورے چینل۔ ہر لائن پر ایک لنک ڈالیں تو سب قطار میں لگ جائیں گے۔"], ["Choose what to save", "Choose what to save", "Chunein kya save karna hai", "چنیں کیا محفوظ کرنا ہے"], ["Best video, a smaller video, only the sound as MP3, the thumbnail or the subtitles.", "Best video, a smaller video, only the sound as MP3, the thumbnail or the subtitles.", "Behtareen video, chhoti video, sirf awaaz MP3 mein, thumbnail ya subtitles.", "بہترین ویڈیو، چھوٹی ویڈیو، صرف آواز MP3 میں، تھمب نیل یا سب ٹائٹلز۔"], ["Press Download", "Press Download", "Download dabayein", "ڈاؤن لوڈ دبائیں"], ["OmniGrab asks where to save, then starts. You can keep working while it downloads.", "OmniGrab asks where to save, then starts. You can keep working while it downloads.", "OmniGrab poochta hai kahan save karna hai, phir shuru karta hai. Download ke dauran aap kaam karte reh sakte hain.", "OmniGrab پوچھتا ہے کہاں محفوظ کرنا ہے، پھر شروع کرتا ہے۔ ڈاؤن لوڈ کے دوران آپ کام کرتے رہ سکتے ہیں۔"], ["Your downloads at a glance", "Your downloads at a glance", "Aap ki downloads ek nazar mein", "آپ کی ڈاؤن لوڈز ایک نظر میں"], ["How much you saved, today and in total.", "How much you saved, today and in total.", "Aaj aur kul kitna save kiya.", "آج اور کل کتنا محفوظ کیا۔"], ["Any file in", "Any file in", "Koi bhi file dalein", "کوئی بھی فائل ڈالیں"], ["Video, music, a picture, a caption file or a document. Press here or drop it in.", "Video, music, a picture, a caption file or a document. Press here or drop it in.", "Video, music, tasveer, caption file ya document. Yahan dabayein ya file chhor dein.", "ویڈیو، موسیقی، تصویر، کیپشن فائل یا دستاویز۔ یہاں دبائیں یا فائل چھوڑ دیں۔"], ["Every type it can become", "Every type it can become", "Ye kis kis type mein badal sakti hai", "یہ کس کس قسم میں بدل سکتی ہے"], ["After you choose a file, OmniGrab shows only the types that work for it, the best one first.", "After you choose a file, OmniGrab shows only the types that work for it, the best one first.", "File chunne ke baad OmniGrab sirf wo types dikhata hai jo us ke liye chalti hain, behtareen pehle.", "فائل چننے کے بعد OmniGrab صرف وہ اقسام دکھاتا ہے جو اس کے لیے چلتی ہیں، بہترین پہلے۔"], ["Even faster", "Even faster", "Aur bhi tez", "اور بھی تیز"], ["In File Explorer, right-click a file and choose OmniGrab. It converts without opening the app.", "In File Explorer, right-click a file and choose OmniGrab. It converts without opening the app.", "File Explorer mein file par right-click kar ke OmniGrab chunein. App khole baghair convert ho jati hai.", "فائل ایکسپلورر میں فائل پر رائٹ کلک کر کے OmniGrab چنیں۔ ایپ کھولے بغیر تبدیل ہو جاتی ہے۔"], ["Start with your video", "Start with your video", "Apni video se shuru karein", "اپنی ویڈیو سے شروع کریں"], ["Choose a video and OmniGrab writes what is said, in 99 languages.", "Choose a video and OmniGrab writes what is said, in 99 languages.", "Video chunein aur OmniGrab jo bola gaya wo likh deta hai, 99 zubaanon mein.", "ویڈیو چنیں اور OmniGrab جو بولا گیا وہ لکھ دیتا ہے، 99 زبانوں میں۔"], ["Then make it yours", "Then make it yours", "Phir apne hisaab se banayein", "پھر اپنے حساب سے بنائیں"], ["Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.", "Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.", "Chalte hue koi bhi lafz theek karein, caption ka andaaz chunein aur subtitle file ya captions wali video save karein.", "چلتے ہوئے کوئی بھی لفظ درست کریں، کیپشن کا انداز چنیں اور سب ٹائٹل فائل یا کیپشن والی ویڈیو محفوظ کریں۔"], ["Everything that is running", "Everything that is running", "Jo kuch chal raha hai", "جو کچھ چل رہا ہے"], ["Downloads and conversions wait here in line. Pause, cancel or open them when they are done.", "Downloads and conversions wait here in line. Pause, cancel or open them when they are done.", "Downloads aur conversions yahan line mein intezar karti hain. Rokein, cancel karein ya khatam hone par kholein.", "ڈاؤن لوڈز اور تبدیلیاں یہاں قطار میں انتظار کرتی ہیں۔ روکیں، منسوخ کریں یا ختم ہونے پر کھولیں۔"], ["Watch it from anywhere", "Watch it from anywhere", "Kahin se bhi dekhein", "کہیں سے بھی دیکھیں"], ["While something runs, this section blinks in the menu, so you can do other things meanwhile.", "While something runs, this section blinks in the menu, so you can do other things meanwhile.", "Jab kuch chal raha ho to ye section menu mein chamakta hai, is dauran aap doosre kaam kar sakte hain.", "جب کچھ چل رہا ہو تو یہ حصہ مینو میں چمکتا ہے، اس دوران آپ دوسرے کام کر سکتے ہیں۔"], ["Find anything you saved", "Find anything you saved", "Jo save kiya wo dhoondein", "جو محفوظ کیا وہ ڈھونڈیں"], ["Type a few letters of a name or a site.", "Type a few letters of a name or a site.", "Naam ya site ke kuch haroof likhein.", "نام یا سائٹ کے کچھ حروف لکھیں۔"], ["Open it again", "Open it again", "Dobara kholein", "دوبارہ کھولیں"], ["Open a file or its folder from here, even weeks later.", "Open a file or its folder from here, even weeks later.", "Yahan se file ya us ka folder kholein, hafton baad bhi.", "یہاں سے فائل یا اس کا فولڈر کھولیں، ہفتوں بعد بھی۔"], ["Every setting in one place", "Every setting in one place", "Har setting ek jagah", "ہر سیٹنگ ایک جگہ"], ["Pick a group to see its options. Changes save by themselves.", "Pick a group to see its options. Changes save by themselves.", "Options dekhne ke liye group chunein. Tabdeeliyan khud save hoti hain.", "آپشنز دیکھنے کے لیے گروپ چنیں۔ تبدیلیاں خود محفوظ ہوتی ہیں۔"], ["If something is wrong", "If something is wrong", "Agar kuch ghalat ho", "اگر کچھ غلط ہو"], ["This turns orange when OmniGrab needs something. Press it and it finds and fixes the usual problems.", "This turns orange when OmniGrab needs something. Press it and it finds and fixes the usual problems.", "Jab OmniGrab ko kuch chahiye ho to ye orange ho jata hai. Dabayein, ye aam masle dhoond kar theek karta hai.", "جب OmniGrab کو کچھ چاہیے ہو تو یہ نارنجی ہو جاتا ہے۔ دبائیں، یہ عام مسائل ڈھونڈ کر ٹھیک کرتا ہے۔"], ["Downloaded", "Downloaded", "Download ho gaya", "ڈاؤن لوڈ ہو گیا"], ["Converted", "Converted", "Convert ho gaya", "تبدیل ہو گیا"], ["Show in folder", "Show in folder", "Folder mein dikhayein", "فولڈر میں دکھائیں"], ["Close", "Close", "Band karein", "بند کریں"], ["Copied link", "Copied link", "Copy kiya hua link", "کاپی کیا ہوا لنک"], ["From your browser", "From your browser", "Aap ke browser se", "آپ کے براؤزر سے"], ["Report a problem", "Report a problem", "Masla batayein", "مسئلہ بتائیں"], ["Tell us what went wrong. OmniGrab adds a few details about this computer so the problem can be found. Nothing secret is added, and you can read all of it below before sending.", "Tell us what went wrong. OmniGrab adds a few details about this computer so the problem can be found. Nothing secret is added, and you can read all of it below before sending.", "Batayein kya ghalat hua. OmniGrab is computer ki kuch tafseel saath lagata hai taa ke masla mil sake. Koi raaz ki baat nahi lagti, aur bhejne se pehle aap neeche sab parh sakte hain.", "بتائیں کیا غلط ہوا۔ OmniGrab اس کمپیوٹر کی کچھ تفصیل ساتھ لگاتا ہے تاکہ مسئلہ مل سکے۔ کوئی راز کی بات نہیں لگتی، اور بھیجنے سے پہلے آپ نیچے سب پڑھ سکتے ہیں۔"], ["What happened?", "What happened?", "Kya hua?", "کیا ہوا؟"], ["For example: the YouTube link stopped at 40% with an error.", "For example: the YouTube link stopped at 40% with an error.", "Misaal: YouTube link 40% par error de kar ruk gaya.", "مثال: یوٹیوب لنک 40% پر ایرر دے کر رک گیا۔"], ["What will be sent", "What will be sent", "Kya bheja jayega", "کیا بھیجا جائے گا"], ["Sending opens GitHub in your browser. You need a free GitHub account there. Or copy the text and send it any way you like.", "Sending opens GitHub in your browser. You need a free GitHub account there. Or copy the text and send it any way you like.", "Bhejne par browser mein GitHub khulta hai, wahan muft GitHub account chahiye. Ya text copy kar ke jaise chahein bhej dein.", "بھیجنے پر براؤزر میں GitHub کھلتا ہے، وہاں مفت GitHub اکاؤنٹ چاہیے۔ یا متن کاپی کر کے جیسے چاہیں بھیج دیں۔"], ["Copy text", "Copy text", "Text copy karein", "متن کاپی کریں"], ["Open GitHub to send", "Open GitHub to send", "Bhejne ke liye GitHub kholein", "بھیجنے کے لیے GitHub کھولیں"], ["Getting the details…", "Getting the details…", "Tafseel le rahe hain…", "تفصیل لے رہے ہیں…"], ["GitHub is opening in your browser.", "GitHub is opening in your browser.", "Browser mein GitHub khul raha hai.", "براؤزر میں GitHub کھل رہا ہے۔"], ["Report", "Report", "Batayein", "بتائیں"], ["Notice copied links", "Notice copied links", "Copy kiye links pehchanein", "کاپی کیے لنکس پہچانیں"], ["When you copy a link, OmniGrab offers to download it. Only links are looked at.", "When you copy a link, OmniGrab offers to download it. Only links are looked at.", "Jab aap link copy karte hain, OmniGrab use download karne ki pesh-kash karta hai. Sirf links dekhe jate hain.", "جب آپ لنک کاپی کرتے ہیں، OmniGrab اسے ڈاؤن لوڈ کرنے کی پیشکش کرتا ہے۔ صرف لنکس دیکھے جاتے ہیں۔"], ["Send the details of an error so it can be fixed.", "Send the details of an error so it can be fixed.", "Error ki tafseel bhejein taa ke theek ho sake.", "ایرر کی تفصیل بھیجیں تاکہ ٹھیک ہو سکے۔"], ["Browser button", "Browser button", "Browser button", "براؤزر بٹن"], ["Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.", "Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.", "Chrome ya Edge mein YouTube videos ke neeche aur right-click menu mein Download button lagata hai.", "کروم یا ایج میں یوٹیوب ویڈیوز کے نیچے اور رائٹ کلک مینو میں ڈاؤن لوڈ بٹن لگاتا ہے۔"], ["How to add", "How to add", "Kaise lagayein", "کیسے لگائیں"], ["Show the tours again", "Show the tours again", "Tours dobara dikhayein", "ٹور دوبارہ دکھائیں"], ["Each section explains itself the next time you open it.", "Each section explains itself the next time you open it.", "Agli dafa kholne par har section khud samjhayega.", "اگلی دفعہ کھولنے پر ہر حصہ خود سمجھائے گا۔"], ["Show again", "Show again", "Dobara dikhayein", "دوبارہ دکھائیں"], ["The tours will show again.", "The tours will show again.", "Tours dobara dikhenge.", "ٹور دوبارہ دکھیں گے۔"], ["Add the OmniGrab browser button", "Add the OmniGrab browser button", "OmniGrab browser button lagayein", "OmniGrab براؤزر بٹن لگائیں"], ["Open chrome://extensions in Chrome, or edge://extensions in Edge.", "Open chrome://extensions in Chrome, or edge://extensions in Edge.", "Chrome mein chrome://extensions ya Edge mein edge://extensions kholein.", "کروم میں chrome://extensions یا ایج میں edge://extensions کھولیں۔"], ["Turn on Developer mode.", "Turn on Developer mode.", "Developer mode on karein.", "ڈیولپر موڈ آن کریں۔"], ["Press Load unpacked and choose the browser-extension folder. OmniGrab just opened it for you.", "Press Load unpacked and choose the browser-extension folder. OmniGrab just opened it for you.", "Load unpacked dabayein aur browser-extension folder chunein. OmniGrab ne abhi ye folder khol diya hai.", "Load unpacked دبائیں اور browser-extension فولڈر چنیں۔ OmniGrab نے ابھی یہ فولڈر کھول دیا ہے۔"], ["The first time you press the button, tick Always allow and press Open OmniGrab.", "The first time you press the button, tick Always allow and press Open OmniGrab.", "Pehli dafa button dabane par Always allow tick karein aur Open OmniGrab dabayein.", "پہلی دفعہ بٹن دبانے پر Always allow ٹک کریں اور Open OmniGrab دبائیں۔"], ["The folder", "The folder", "Folder", "فولڈر"], ["yt-dlp is already the newest version.", "yt-dlp is already the newest version.", "yt-dlp pehle se naya hai.", "yt-dlp پہلے سے نیا ہے۔"], ["The update failed. Check your internet connection.", "The update failed. Check your internet connection.", "Update nahi hua. Internet check karein.", "اپڈیٹ نہیں ہوا۔ انٹرنیٹ چیک کریں۔"]]);
 /* Translates every text line (and placeholder/title) that exactly matches a phrase. Keeps the English to switch back. */
 const ORIG=new WeakMap();
 function trNode(n){const raw=ORIG.has(n)?ORIG.get(n):n.nodeValue;const k=raw.trim();if(!k||k.length>260)return;
@@ -1620,7 +1820,7 @@ const PH='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 async function api(p,b){const r=await fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'X-Token':TOKEN,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
   const j=await r.json().catch(()=>({}));if(!r.ok){const er=new Error(j.error||('Error '+r.status));er.fix=j.fix||'';er.raw=j.raw||'';throw er}return j}
-function toast(m,t=''){m=tr(String(m));const e=document.createElement('div');e.className='toast '+t;e.textContent=m;e.setAttribute('role',t==='err'?'alert':'status');$('toasts').appendChild(e);if(typeof speakMsg==='function')speakMsg(m);setTimeout(()=>{e.style.transition='.3s';e.style.opacity=0;setTimeout(()=>e.remove(),300)},t==='err'?7000:3800)}
+function toast(m,t=''){m=tr(String(m));const e=document.createElement('div');e.className='toast '+t;e.textContent=m;if(t==='err'){const b=document.createElement('button');b.className='tlink';b.textContent=tr('Report');b.onclick=()=>{e.remove();repOpen(m)};e.appendChild(b)}e.setAttribute('role',t==='err'?'alert':'status');$('toasts').appendChild(e);if(typeof speakMsg==='function')speakMsg(m);setTimeout(()=>{e.style.transition='.3s';e.style.opacity=0;setTimeout(()=>e.remove(),300)},t==='err'?7000:3800)}
 const fmtDur=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 // sizes are wrapped as left-to-right so "1.6 MB" never flips inside Urdu or Arabic text
 const fmtSize=n=>{n=+n||0;for(const u of['B','KB','MB','GB']){if(n<1024)return '\u2066'+n.toFixed(u==='B'||n>=100?0:1)+' '+u+'\u2069';n/=1024}return '\u2066'+n.toFixed(1)+' TB\u2069'};
@@ -1638,6 +1838,7 @@ function applyTheme(){
   $$('[data-themeset]').forEach(b=>b.classList.toggle('on',b.dataset.themeset===m));
   $$('.swa').forEach(b=>b.classList.toggle('on',b.dataset.acc===document.documentElement.dataset.accent));
   document.body.classList.toggle('reduce',(S&&S.settings.fx)!=='full'&&(S&&S.settings.fx)!=='high');
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0d0e10';
   if(typeof ckTheme==='function')ckTheme();
 }
 mq.addEventListener('change',applyTheme);
@@ -1811,7 +2012,7 @@ function loadSettings(){
   $('s_template').innerHTML=S.templates.map(t=>`<option value="${esc(t)}" ${t===s.template?'selected':''}>${esc(t)}</option>`).join('');
   $('verline').textContent=`OmniGrab · yt-dlp ${S.ytdlp}`;
 
-  $('s_dockmin').checked=s.dock_min!==false;DOCK.on=s.dock_min!==false;
+  $('s_dockmin').checked=s.dock_min!==false;$('s_clipw').checked=s.clip_watch!==false;DOCK.on=s.dock_min!==false;
   syncAsk();initUi(s);
 }
 $('onb_install').onclick=()=>$('t_ffmpeg').click();
@@ -1828,7 +2029,7 @@ async function refresh(){
   renderQueue();sbTick();
   const sig=S.history.length+'|'+(S.history[0]?S.history[0].time+S.history[0].title:'');if(sig!==histSig){histSig=sig;renderHistory();renderHome()}
   S.tasks.forEach(t=>{
-    if(t.status==='Done'&&!seen.has(t.id)){seen.add(t.id);if(t.job==='analyze')return;toast(tf('q.finished',{t:t.title.slice(0,60)}));if(S.settings.sound){beep();if('Notification' in window&&Notification.permission==='granted')new Notification('Download finished',{body:t.title,silent:true})}}
+    if(t.status==='Done'&&!seen.has(t.id)){seen.add(t.id);if(t.job==='analyze')return;doneFx(t);if(S.settings.sound){beep();if('Notification' in window&&Notification.permission==='granted')new Notification('Download finished',{body:t.title,silent:true})}}
     if(t.status==='Error'&&!seen.has('e'+t.id)){seen.add('e'+t.id);toast('Download failed','err')}});
 }
 setInterval(refresh,800);refresh();
@@ -2001,7 +2202,8 @@ function cvRender(){
   const ok=new Set(cvAllowed()),first=CVX.files[0];
   $('cv_files_h').textContent=CVX.files.length>1?tf('{n} files',{n:CVX.files.length}):tr('Your file');
   $('cv_files').innerHTML=CVX.files.map((x,i)=>{const meta=[x.duration?fmtDur(x.duration):'',x.width?`${x.width}×${x.height}`:'',fmtSize(x.size)].filter(Boolean).join(' · ');
-    const th=x.thumb?`<img class="th" src="${thumbUrl(x.thumb)}" alt="">`:`<span class="th">${ic(KIND_IC[x.kind]||'doc')}</span>`;
+    const ext=(x.name.split('.').pop()||'').toUpperCase().slice(0,5);
+    const th=x.thumb?`<span class="thw"><img class="th" src="${thumbUrl(x.thumb)}" alt="">${x.duration?`<em>${fmtDur(x.duration)}</em>`:''}</span>`:`<span class="th th-${esc(x.kind)}">${ic(KIND_IC[x.kind]||'doc')}<em>${esc(ext)}</em></span>`;
     return `<div class="cvf">${th}<div style="min-width:0"><b title="${esc(x.path)}">${esc(x.name)}</b><span><i class="kind">${esc(tr(KIND_N[x.kind]||''))}</i>${esc(meta)}</span></div><button class="btn icon sm quiet" data-i="${i}" title="${esc(tr('Remove'))}" aria-label="${esc(tr('Remove'))} ${esc(x.name)}">${ic('x')}</button></div>`}).join('');
   if(!ok.size){$('cv_pop').innerHTML='';$('cv_groups').innerHTML=`<p class="cvnone">${tr('These files are different kinds. Convert them in separate batches.')}</p>`}
   else{
@@ -2053,7 +2255,7 @@ const SB={path:'',info:null,segs:[],task:null,sel:-1,lang:'auto',model:'base',wo
   style:{style:'highlight',font:'Arial',size:6,pos:'bottom',color:'#ffffff',hl:'#ffd400',outline:'#000000',upper:false,bold:true}};
 const LANGN={"auto": "Detect automatically", "en": "English", "ur": "Urdu", "hi": "Hindi", "ar": "Arabic", "bn": "Bengali", "pa": "Punjabi", "ps": "Pashto", "sd": "Sindhi", "fa": "Persian", "af": "Afrikaans", "sq": "Albanian", "am": "Amharic", "hy": "Armenian", "as": "Assamese", "az": "Azerbaijani", "ba": "Bashkir", "eu": "Basque", "be": "Belarusian", "bs": "Bosnian", "br": "Breton", "bg": "Bulgarian", "my": "Burmese", "ca": "Catalan", "zh": "Chinese", "hr": "Croatian", "cs": "Czech", "da": "Danish", "nl": "Dutch", "et": "Estonian", "fo": "Faroese", "fi": "Finnish", "fr": "French", "gl": "Galician", "ka": "Georgian", "de": "German", "el": "Greek", "gu": "Gujarati", "ht": "Haitian Creole", "ha": "Hausa", "haw": "Hawaiian", "he": "Hebrew", "hu": "Hungarian", "is": "Icelandic", "id": "Indonesian", "it": "Italian", "ja": "Japanese", "jw": "Javanese", "kn": "Kannada", "kk": "Kazakh", "km": "Khmer", "ko": "Korean", "lo": "Lao", "la": "Latin", "lv": "Latvian", "ln": "Lingala", "lt": "Lithuanian", "lb": "Luxembourgish", "mk": "Macedonian", "mg": "Malagasy", "ms": "Malay", "ml": "Malayalam", "mt": "Maltese", "mi": "Maori", "mr": "Marathi", "mn": "Mongolian", "ne": "Nepali", "no": "Norwegian", "nn": "Nynorsk", "oc": "Occitan", "pl": "Polish", "pt": "Portuguese", "ro": "Romanian", "ru": "Russian", "sa": "Sanskrit", "sr": "Serbian", "sn": "Shona", "si": "Sinhala", "sk": "Slovak", "sl": "Slovenian", "so": "Somali", "es": "Spanish", "su": "Sundanese", "sw": "Swahili", "sv": "Swedish", "tl": "Tagalog", "tg": "Tajik", "ta": "Tamil", "tt": "Tatar", "te": "Telugu", "th": "Thai", "bo": "Tibetan", "tr": "Turkish", "tk": "Turkmen", "uk": "Ukrainian", "uz": "Uzbek", "vi": "Vietnamese", "cy": "Welsh", "yi": "Yiddish", "yo": "Yoruba"};
 const TRL=['English','Urdu','Roman Urdu','Hindi','Arabic','Bengali','Persian','Turkish','Spanish','French','German','Portuguese','Russian','Chinese','Japanese','Korean','Indonesian','Italian'];
-const MODELN={tiny:'Fast',base:'Balanced',small:'Accurate'},MODELSZ={tiny:'75 MB',base:'145 MB',small:'480 MB'};
+const MODELN={tiny:'Fast',base:'Balanced',small:'Accurate'},MODELSZ={tiny:'116 MB',base:'210 MB',small:'640 MB'};
 const SB_STYLES=[['classic','sb.s.classic','THE <em>WORDS</em>'],['highlight','sb.s.highlight','THE <em>WORDS</em>'],['pop','sb.s.pop','<em>WORDS</em>'],['karaoke','sb.s.karaoke','<em>THE</em> WORDS']];
 $('sb_lang').innerHTML=Object.entries(LANGN).map(([k,v])=>`<option value="${k}">${esc(tr(v))}</option>`).join('');
 $('sb_trlang').innerHTML=TRL.map(v=>`<option>${esc(v)}</option>`).join('');
@@ -2208,11 +2410,14 @@ sbRender();
 /* ---------- the dock: the main menu at the bottom; it shrinks to dots while you work ---------- */
 const DOCK={min:false,t:null,on:true,hover:false};
 const PAGES=['home','download','clips','convert','subtitles','queue','history','settings'];
-function dockDots(){const box=$('dock_dots');box.innerHTML=[...$('dock_in').children].map(c=>c.classList.contains('dsep')?'<i class="sep"></i>':`<i data-p="${c.dataset.page}"></i>`).join('');dockMark()}
+function dockDots(){$('dock_dots').innerHTML='';dockMark()}
 function dockMark(){const pg=document.querySelector('.main').dataset.page,busy=S&&S.tasks&&S.tasks.some(t=>['Starting','Downloading','Processing','Queued'].includes(t.status));
-  $$('#dock_dots i[data-p]').forEach(i=>{i.classList.toggle('on',i.dataset.p===pg);i.classList.toggle('busy',i.dataset.p==='queue'&&!!busy&&pg!=='queue')})}
-function dockSize(){const d=$('dock');if(DOCK.min){const n=$$('#dock_dots i[data-p]').length,seps=$$('#dock_dots i.sep').length;d.style.width=(28+n*7+(n+seps-1)*7+15+seps*7)+'px';d.style.height='30px'}
-  else{const r=$('dock_in');d.style.width=r.offsetWidth+2+'px';d.style.height=r.offsetHeight+2+'px'}}
+  const navs=$$('#dock_in .nav'),k=navs.findIndex(n=>n.dataset.page===pg);
+  navs.forEach((n,i)=>{n.style.setProperty('--d',Math.abs(i-(k<0?0:k)));n.classList.toggle('busy',n.dataset.page==='queue'&&!!busy&&pg!=='queue')})}
+function dockSize(){const d=$('dock');if(DOCK.min){const n=$$('#dock_in .nav').length,seps=$$('#dock_in .dsep').length;d.style.width=(30+n*7+15+seps*5+(n+seps-1)*7+2)+'px';d.style.height='31px'}
+  else{if(!DOCK.full)dockMeasure();if(DOCK.full){d.style.width=DOCK.full[0]+'px';d.style.height=DOCK.full[1]+'px'}}}
+function dockMeasure(){const d=$('dock');if(DOCK.min){DOCK.full=null;return}const w=d.style.width,h=d.style.height;d.style.width='auto';d.style.height='auto';d.classList.add('measure');
+  const r=$('dock_in');DOCK.full=[r.offsetWidth+2,r.offsetHeight+2];d.classList.remove('measure');d.style.width=w;d.style.height=h}
 function dockSet(min){min=!!min&&DOCK.on;if(min===DOCK.min)return;DOCK.min=min;$('dock').classList.toggle('min',min);dockSize()}
 function dockLater(ms){clearTimeout(DOCK.t);if(!DOCK.on)return;DOCK.t=setTimeout(()=>{if(!DOCK.hover&&!$('dock').contains(document.activeElement))dockSet(true)},ms)}
 $('dock').addEventListener('pointerenter',()=>{DOCK.hover=true;clearTimeout(DOCK.t);dockSet(false)});
@@ -2221,20 +2426,149 @@ $('dock').addEventListener('focusin',()=>{clearTimeout(DOCK.t);dockSet(false)});
 $('dock').addEventListener('focusout',()=>dockLater(1400));
 $('dock_dots').addEventListener('click',()=>{dockSet(false);dockLater(4000)});
 document.addEventListener('pointermove',e=>{if(!DOCK.min)return;if(e.clientY>innerHeight-70&&Math.abs(e.clientX-innerWidth/2)<300){dockSet(false);dockLater(2200)}},{passive:true});
-addEventListener('resize',dockSize);
+let DOCK_RT=0;addEventListener('resize',()=>{clearTimeout(DOCK_RT);DOCK_RT=setTimeout(()=>{if(!DOCK.min){dockMeasure();dockSize()}else DOCK.full=null},120)});
 dockDots();requestAnimationFrame(dockSize);
 
 /* ---------- pages slide in from the side you are going to ---------- */
 let PREV_PAGE='';
 function pageAnim(n){const p=$('p-'+n);if(!p)return;const a=PAGES.indexOf(PREV_PAGE),b=PAGES.indexOf(n),cls=!PREV_PAGE||a<0?'in-f':b>a?'in-r':'in-l';
-  p.classList.remove('in-r','in-l','in-f');void p.offsetWidth;p.classList.add(cls);PREV_PAGE=n;dockMark();dockSize();$('main-content').scrollTop=0;dockLater(2600)}
+  p.classList.remove('in-r','in-l','in-f');void p.offsetWidth;p.classList.add(cls);PREV_PAGE=n;if(TOUR.on&&TOUR.page!==n)tourEnd(true);tourMaybe(n);dockMark();dockSize();$('main-content').scrollTop=0;dockLater(2600)}
 $$('.page').forEach(p=>p.addEventListener('animationend',()=>p.classList.remove('in-r','in-l','in-f')));
+
+/* ---------- a finished job: a check that draws itself, a small burst and the two buttons you want next ---------- */
+let DONEFX=null;
+function doneFx(t){
+  const title=String(t.title||'').slice(0,80),kind=t.job==='convert'||t.job==='convert_img'||t.job==='convert_sub'||t.job==='convert_doc'?'Converted':'Downloaded';
+  if(typeof speakMsg==='function')speakMsg(tf('q.finished',{t:title.slice(0,60)}));
+  if(DONEFX){DONEFX.remove();DONEFX=null}
+  const cols=['var(--ok)','var(--accent2)','var(--warn)','var(--acc-ink)'];
+  const sparks=Array.from({length:10},(_,i)=>`<i style="--r:${i*36}deg;--c:${cols[i%4]}"></i>`).join('');
+  const e=document.createElement('div');e.className='donefx';e.setAttribute('role','status');
+  e.innerHTML=`<span class="dck">${sparks}<svg viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17"/><path d="M12 19.5l4.6 4.6L26 14.6"/></svg></span>
+    <span class="dtx"><b>${esc(tr(kind))}</b><span title="${esc(title)}">${esc(title)}</span></span>
+    ${t.file||t.folder?`<button class="btn primary" data-a="open">${esc(tr('Open'))}</button><button class="btn" data-a="dir" aria-label="${esc(tr('Show in folder'))}" title="${esc(tr('Show in folder'))}"><svg class="ic"><use href="#i-folder"/></svg></button>`:''}
+    <button class="dx" data-a="x" aria-label="${esc(tr('Close'))}"><svg class="ic"><use href="#i-x"/></svg></button>`;
+  document.body.appendChild(e);DONEFX=e;
+  let left=6500,last=Date.now(),hold=false;
+  const close=()=>{if(!e.isConnected)return;e.classList.add('out');setTimeout(()=>e.remove(),350);if(DONEFX===e)DONEFX=null};
+  e.onpointerenter=()=>{hold=true};e.onpointerleave=()=>{hold=false;last=Date.now()};
+  const tick=()=>{if(!e.isConnected)return;const n=Date.now();if(!hold)left-=n-last;last=n;if(left<=0)return close();setTimeout(tick,200)};setTimeout(tick,200);
+  e.onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;
+    if(b.dataset.a==='open')api('open',{path:t.file||t.folder}).catch(x=>toast(x.message,'err'));
+    if(b.dataset.a==='dir')api('open',{path:t.folder||t.file}).catch(x=>toast(x.message,'err'));
+    close()};
+  requestAnimationFrame(()=>{const row=document.querySelector(`[data-id="${CSS.escape(String(t.id))}"]`);if(row){row.classList.remove('justdone');void row.offsetWidth;row.classList.add('justdone')}});
+}
+
+/* ---------- first-time tours: each section shows its own short tour the first time you open it ---------- */
+var TOURS={
+  home:[
+    {el:'#qp_form',t:'Paste and go',d:'Paste any link here and press Download. That is all it takes.'},
+    {el:'#p-home .tiles6',t:'Pick a job',d:'Each big button opens the right page for what you want to do.'},
+    {el:'#dock',t:'Your menu',d:'Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.'},
+    {el:'#modeBtn',t:'Simple or full',d:'The simple view hides the extras. Press here when you want every option.'}],
+  download:[
+    {el:'#p-download .omni',t:'Paste one link or many',d:'Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.'},
+    {el:'#presets',t:'Choose what to save',d:'Best video, a smaller video, only the sound as MP3, the thumbnail or the subtitles.'},
+    {el:'#btnGo',t:'Press Download',d:'OmniGrab asks where to save, then starts. You can keep working while it downloads.'},
+    {el:'#homeStats',t:'Your downloads at a glance',d:'How much you saved, today and in total.'}],
+  convert:[
+    {el:'#cv_drop',t:'Any file in',d:'Video, music, a picture, a caption file or a document. Press here or drop it in.'},
+    {el:'#cv_intro',t:'Every type it can become',d:'After you choose a file, OmniGrab shows only the types that work for it, the best one first.'},
+    {el:'#cv_tip',t:'Even faster',d:'In File Explorer, right-click a file and choose OmniGrab. It converts without opening the app.'}],
+  subtitles:[
+    {el:'#sb_drop',t:'Start with your video',d:'Choose a video and OmniGrab writes what is said, in 99 languages.'},
+    {el:'#p-subtitles .sbfeat',t:'Then make it yours',d:'Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.'}],
+  queue:[
+    {el:'#qsum',t:'Everything that is running',d:'Downloads and conversions wait here in line. Pause, cancel or open them when they are done.'},
+    {el:'#dock',t:'Watch it from anywhere',d:'While something runs, this section blinks in the menu, so you can do other things meanwhile.'}],
+  history:[
+    {el:'#hsearch',t:'Find anything you saved',d:'Type a few letters of a name or a site.'},
+    {el:'#hlist',t:'Open it again',d:'Open a file or its folder from here, even weeks later.'}],
+  settings:[
+    {el:'#st_home',t:'Every setting in one place',d:'Pick a group to see its options. Changes save by themselves.'},
+    {el:'#diagchip',t:'If something is wrong',d:'This turns orange when OmniGrab needs something. Press it and it finds and fixes the usual problems.'}]
+};
+var TOUR={on:false,steps:[],i:0,page:'',el:null};
+function tourDone(){try{return JSON.parse(localStorage.getItem('og_tours')||'[]')}catch(e){return []}}
+function tourMark(p){try{const d=new Set(tourDone());d.add(p);localStorage.setItem('og_tours',JSON.stringify([...d]))}catch(e){}}
+function tourReset(){try{localStorage.removeItem('og_tours')}catch(e){}}
+function tourVisible(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width>4&&r.height>4&&getComputedStyle(e).visibility!=='hidden'?e:null}
+function tourMaybe(p){if(TOUR.on||!TOURS[p]||tourDone().includes(p))return;
+  setTimeout(()=>{if(TOUR.on||document.body.classList.contains('booting')||document.querySelector('.scrim:not(.hidden)'))return tourLater(p);
+    if(document.querySelector('.main').dataset.page!==p||tourDone().includes(p))return;tourStart(p)},900)}
+function tourLater(p){setTimeout(()=>tourMaybe(p),1500)}
+function tourStart(p){const steps=TOURS[p].filter(s=>tourVisible(s.el));if(!steps.length)return;
+  TOUR.on=true;TOUR.steps=steps;TOUR.i=0;TOUR.page=p;DOCK.hover=true;dockSet(false);
+  const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="tour-hole"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour_t"><div class="tour-top"><span class="tour-n"></span><button class="tour-x" aria-label="'+esc(tr('Skip the tour'))+'"><svg class="ic"><use href="#i-x"/></svg></button></div><b id="tour_t"></b><p></p><div class="tour-dots"></div><div class="tour-btns"><button class="btn tour-back">'+esc(tr('Back'))+'</button><button class="btn primary tour-next"></button></div></div>';
+  document.body.appendChild(ov);TOUR.el=ov;
+  ov.querySelector('.tour-x').onclick=()=>tourEnd();ov.querySelector('.tour-back').onclick=()=>tourGo(TOUR.i-1);ov.querySelector('.tour-next').onclick=()=>tourGo(TOUR.i+1);
+  ov.addEventListener('click',e=>{if(e.target===ov)tourGo(TOUR.i+1)});
+  tourGo(0)}
+function tourGo(i){if(i<0)return;if(i>=TOUR.steps.length)return tourEnd();TOUR.i=i;const st=TOUR.steps[i],e=tourVisible(st.el);if(!e)return tourGo(i+1);
+  e.scrollIntoView({block:'nearest',behavior:'smooth'});
+  setTimeout(()=>{if(!TOUR.on)return;const r=e.getBoundingClientRect(),pad=8,ov=TOUR.el,hole=ov.querySelector('.tour-hole'),card=ov.querySelector('.tour-card');
+    Object.assign(hole.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+    card.querySelector('#tour_t').textContent=tr(st.t);card.querySelector('p').textContent=tr(st.d);
+    card.querySelector('.tour-n').textContent=tf('tour.step',{a:i+1,b:TOUR.steps.length});
+    card.querySelector('.tour-dots').innerHTML=TOUR.steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('');
+    card.querySelector('.tour-back').style.visibility=i?'visible':'hidden';
+    card.querySelector('.tour-next').textContent=tr(i===TOUR.steps.length-1?'Got it':'Next');
+    const cw=Math.min(340,innerWidth-24),ch=card.offsetHeight||190,below=r.bottom+pad+14+ch<innerHeight-10,above=r.top-pad-14-ch>10;
+    let top=below?r.bottom+pad+14:above?r.top-pad-14-ch:Math.max(10,Math.min(innerHeight-ch-10,r.top+r.height/2-ch/2));
+    let left=(below||above)?r.left+r.width/2-cw/2:(r.right+pad+14+cw<innerWidth?r.right+pad+14:r.left-pad-14-cw);
+    left=Math.max(12,Math.min(innerWidth-cw-12,left));
+    Object.assign(card.style,{left:left+'px',top:top+'px',width:cw+'px'});card.classList.remove('pop');void card.offsetWidth;card.classList.add('pop');
+    card.querySelector('.tour-next').focus({preventScroll:true});
+    if(typeof speakMsg==='function'&&S&&S.settings&&S.settings.voice)speakMsg(tr(st.t)+'. '+tr(st.d));
+  },i===0?60:260)}
+function tourEnd(cancel){if(!TOUR.on)return;if(!cancel)tourMark(TOUR.page);TOUR.on=false;DOCK.hover=false;dockLater(2200);const ov=TOUR.el;TOUR.el=null;if(ov){ov.classList.add('out');setTimeout(()=>ov.remove(),320)}}
+document.addEventListener('keydown',e=>{if(!TOUR.on)return;if(e.key==='Escape'){e.preventDefault();tourEnd()}else if(e.key==='ArrowRight'){e.preventDefault();tourGo(TOUR.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tourGo(TOUR.i-1)}},true);
+addEventListener('resize',()=>{if(TOUR.on)tourGo(TOUR.i)});
+
+
+function openScrim(id){if(TOUR.on)tourEnd(true);const e=$(id);e.classList.remove('hidden');e.dataset.back=document.activeElement&&document.activeElement.id||''}
+function closeScrim(id){const e=$(id);e.classList.add('hidden');const b=e.dataset.back&&$(e.dataset.back);if(b)b.focus({preventScroll:true})}
+$('rep').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeScrim('rep')}});
+$('rep').addEventListener('click',e=>{if(e.target===$('rep'))closeScrim('rep')});
+/* ---------- copied links: OmniGrab offers to download a link you just copied ---------- */
+const CLIPW={seen:new Set(),busy:false,url:''};
+try{JSON.parse(sessionStorage.getItem('og_clip')||'[]').forEach(u=>CLIPW.seen.add(u))}catch(e){}
+async function clipCheck(){if(CLIPW.busy||document.hidden||!document.hasFocus()||!S||!S.settings||S.settings.clip_watch===false||document.body.classList.contains('booting')||TOUR.on)return;
+  CLIPW.busy=true;try{const r=await api('clipboard',{});const u=(r&&r.url)||'';
+    if(u&&!CLIPW.seen.has(u)&&!($('urls').value||'').includes(u)){CLIPW.seen.add(u);try{sessionStorage.setItem('og_clip',JSON.stringify([...CLIPW.seen].slice(-50)))}catch(e){}clipShow(u)}}
+  catch(e){}finally{CLIPW.busy=false}}
+function clipShow(u,from,kind){CLIPW.url=u;CLIPW.kind=kind||'';$('cliptip').querySelector('.ct-tx b').textContent=tr(from==='browser'?'From your browser':'Copied link');let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){}
+  $('cliptip_u').textContent=host?host+' · '+u.replace(/^https?:\/\/(www\.)?/,'').slice(host.length,host.length+60):u;$('cliptip_u').title=u;
+  const c=$('cliptip');c.classList.remove('hidden');c.classList.toggle('up',!!DONEFX);c.style.animation='none';void c.offsetWidth;c.style.animation='';
+  clearTimeout(CLIPW.t);CLIPW.t=setTimeout(()=>{if(!c.matches(':hover'))c.classList.add('hidden')},12000)}
+$('cliptip_x').onclick=()=>$('cliptip').classList.add('hidden');
+$('cliptip_go').onclick=()=>{const u=CLIPW.url;$('cliptip').classList.add('hidden');if(!u)return;showPage('download');
+  const ta=$('urls');ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+u;ta.dispatchEvent(new Event('input',{bubbles:true}));
+  const pb=CLIPW.kind&&document.querySelector(`#presets .preset[data-p="${CLIPW.kind}"]`);if(pb)pb.click();setTimeout(()=>$('btnGo').click(),250)};
+addEventListener('focus',()=>setTimeout(clipCheck,250));
+setInterval(clipCheck,2500);
+$('s_clipw').onchange=()=>{S.settings.clip_watch=$('s_clipw').checked;api('settings',{clip_watch:S.settings.clip_watch})};
+
+/* ---------- report a problem: the person reads everything before it is sent ---------- */
+async function repOpen(err){$('rep_note').value=err?String(err).slice(0,300):'';$('rep_text').textContent=tr('Getting the details…');openScrim('rep');
+  try{const r=await api('report',{note:$('rep_note').value});$('rep_text').textContent=r.text}catch(e){$('rep_text').textContent=e.message}
+  setTimeout(()=>$('rep_note').focus(),50)}
+async function repText(){try{const r=await api('report',{note:$('rep_note').value});$('rep_text').textContent=r.text;return r.text}catch(e){return $('rep_text').textContent}}
+$('s_report').onclick=()=>repOpen('');
+$('s_ext').onclick=async()=>{let r={};try{r=await api('ext_folder',{})}catch(e){}
+  $('help_t').textContent=tr('Add the OmniGrab browser button');
+  $('help_steps').innerHTML=['Open chrome://extensions in Chrome, or edge://extensions in Edge.','Turn on Developer mode.','Press Load unpacked and choose the browser-extension folder. OmniGrab just opened it for you.','The first time you press the button, tick Always allow and press Open OmniGrab.'].map(x=>`<li>${esc(tr(x))}</li>`).join('');
+  $('help_txt').textContent=r.path?tr('The folder')+': '+r.path:'';$('help').classList.remove('hidden');$('help_ok').focus()};
+$('rep_cancel').onclick=()=>closeScrim('rep');
+$('rep_copy').onclick=async()=>{const t=await repText();try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){const r=document.createRange();r.selectNodeContents($('rep_text'));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy');toast('Copied')}};
+$('rep_send').onclick=async()=>{const t=await repText();try{await api('report_send',{text:t});closeScrim('rep');toast('GitHub is opening in your browser.')}catch(e){toast(e.message,'err')}};
 
 /* ---------- the start-up screen, until the app has its first answer ---------- */
 const BOOT={t0:Date.now(),done:false};
 function bootMsg(){if(BOOT.done)return;const s=(Date.now()-BOOT.t0)/1000;$('boot_msg').textContent=tr(s>12?'Still starting. The first start can take a little longer.':s>5?'Almost there…':s>2?'Getting your downloads ready…':'Starting OmniGrab…');setTimeout(bootMsg,700)}
 bootMsg();
-function bootDone(){if(BOOT.done)return;BOOT.done=true;setTimeout(()=>{$('boot').classList.add('done');setTimeout(()=>$('boot').remove(),600)},180)}
+function bootDone(){if(BOOT.done)return;BOOT.done=true;setTimeout(()=>{$('boot').classList.add('done');requestAnimationFrame(()=>document.body.classList.remove('booting'));setTimeout(()=>tourMaybe(document.querySelector('.main').dataset.page),600);setTimeout(()=>$('boot').remove(),900);dockLater(3200)},260)}
 
 /* ---------- Home: greeting, quick paste, recent work ---------- */
 function homeHello(){const h=new Date().getHours();$('home_hello').textContent=tr(h<5?'Good evening':h<12?'Good morning':h<17?'Good afternoon':'Good evening')}
@@ -2248,7 +2582,7 @@ function renderHome(){
   $('homeStats').innerHTML=[['download','Downloads',dls.length],['zap','Today',todayN],['folder','Total size',total?fmtSize(total):'0 MB'],['link','Sites used',sites]].map(([i,k,v])=>`<div class="kpi"><i><svg class="ic"><use href="#i-${i}"/></svg></i><b>${v}</b><span>${esc(tr(k))}</span></div>`).join('');
   const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return day(d)});
   const a=days.map(d=>dls.filter(h=>(h.time||'').startsWith(d)).length),b=days.map(d=>made.filter(h=>(h.time||'').startsWith(d)).length),mx=Math.max(1,...a.map((x,i)=>x+b[i]));
-  $('actChart').innerHTML=days.map((d,i)=>{const z=!a[i]&&!b[i];return `<div class="col" title="${d}: ${a[i]} + ${b[i]}">${z?'<i class="z"></i>':`${b[i]?`<i class="b" style="height:${b[i]/mx*100}%"></i>`:''}${a[i]?`<i style="height:${a[i]/mx*100}%"></i>`:''}`}${i%2===1?`<em>${+d.slice(8)}</em>`:''}</div>`}).join('');
+  $('actChart').innerHTML=days.map((d,i)=>{const z=!a[i]&&!b[i];return `<div class="col" style="--k:${i}" title="${d}: ${a[i]} + ${b[i]}">${z?'<i class="z"></i>':`${b[i]?`<i class="b" style="height:${b[i]/mx*100}%"></i>`:''}${a[i]?`<i style="height:${a[i]/mx*100}%"></i>`:''}`}${i%2===1?`<em>${+d.slice(8)}</em>`:''}</div>`}).join('');
   $('actTot').innerHTML=`<div><b>${a.reduce((x,y)=>x+y,0)}</b><span>${esc(tr('Downloads'))}</span></div><div><b>${b.reduce((x,y)=>x+y,0)}</b><span>${esc(tr('Converted and made'))}</span></div>`;
   $('recentWrap').classList.toggle('hidden',!has);$('startWrap').classList.toggle('hidden',has);$('actCard').classList.toggle('hidden',!has);
   $('recent').innerHTML=H.slice(0,4).map(h=>`<div class="rc"><img src="${thumbUrl(h.thumb)}" alt=""><div class="rt" title="${esc(h.title)}">${esc(h.title)}</div><div class="sub2">${esc(tr(h.platform))} · ${esc(h.kind)} ${esc(h.fmt)}${h.size?' · '+fmtSize(h.size):''}</div><button class="btn sm" data-p="${esc(h.file||h.folder)}">${esc(tr('Open'))}</button></div>`).join('');
@@ -2267,13 +2601,14 @@ $$('.stbtn').forEach(b=>b.onclick=()=>stOpen(b.dataset.g));$('st_back').onclick=
 let stT=null;function stSaved(){const e=$('st_saved');e.classList.add('show');clearTimeout(stT);stT=setTimeout(()=>e.classList.remove('show'),1600)}
 ['s_folder','s_template','s_parallel','s_fragments','s_limit','s_cookies','s_proxy','s_auto_open','s_sound','s_auto_update','s_app_updates','s_hist','s_node','s_remote'].forEach(id=>{
   let t=null;$(id).addEventListener('change',()=>{clearTimeout(t);t=setTimeout(()=>$('s_save').click(),250)})});
+$('s_tours').onclick=()=>{tourReset();toast('The tours will show again.');};
 $('s_dockmin').onchange=()=>{DOCK.on=$('s_dockmin').checked;S.settings.dock_min=DOCK.on;api('settings',{dock_min:DOCK.on}).then(stSaved).catch(()=>{});if(!DOCK.on)dockSet(false)};
 
 /* ---------- the Windows right-click menu: "Convert with OmniGrab…" and "Convert to …" ---------- */
 let INBOX_SEEN=+(sessionStorage.getItem('og_inbox')||0);
 function inboxRun(){const ev=(S.inbox||[]).filter(e=>e.id>INBOX_SEEN);if(!ev.length)return;INBOX_SEEN=Math.max(...ev.map(e=>e.id));sessionStorage.setItem('og_inbox',INBOX_SEEN);
   const fresh=Date.now()-BOOT.t0<20000;let go='';
-  for(const e of ev){if(e.type==='open'){go='convert';cvAdd(e.paths)}else if(e.type==='queued'){toast(tf('Converting {n} to {f}',{n:e.name,f:e.fmt}));if(fresh&&!go)go='queue'}else if(e.type==='error')toast(e.name+': '+tr(e.msg),'err')}
+  for(const e of ev){if(e.type==='link'){clipShow(e.url,'browser',e.mode)}else if(e.type==='open'){go='convert';cvAdd(e.paths)}else if(e.type==='queued'){toast(tf('Converting {n} to {f}',{n:e.name,f:e.fmt}));if(fresh&&!go)go='queue'}else if(e.type==='error')toast(e.name+': '+tr(e.msg),'err')}
   if(go)showPage(go)}
 
 /* ---------- Easy view, voice, help, guides, accessibility ---------- */

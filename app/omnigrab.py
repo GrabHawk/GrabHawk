@@ -25,6 +25,33 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # the feature folders next to this file
 
 
+def _focus_window():
+    """Bring an open OmniGrab window to the front (Windows). The click that started this process allows it."""
+    if not sys.platform.startswith("win"):
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        found = []
+        proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def each(h, _):
+            n = u.GetWindowTextLengthW(h)
+            if n and u.IsWindowVisible(h):
+                b = ctypes.create_unicode_buffer(n + 1)
+                u.GetWindowTextW(h, b, n + 1)
+                if b.value == "OmniGrab":
+                    found.append(h)
+            return True
+        u.EnumWindows(proto(each), 0)
+        for h in found[:1]:
+            u.ShowWindow(h, 9)  # SW_RESTORE
+            u.SetForegroundWindow(h)
+    except Exception:  # noqa: BLE001 - only a nicety
+        return
+
+
 def _handoff():
     """The Windows right-click menu runs "OmniGrab.exe --convert MP3 <file>" or "OmniGrab.exe --open <file>".
     This runs before anything heavy loads: it leaves the job in ~/.omnigrab/inbox for OmniGrab to pick up.
@@ -37,6 +64,17 @@ def _handoff():
         job = {"action": "convert", "fmt": a[1][:8], "path": a[2][:1000]}
     elif len(a) >= 2 and a[0] == "--open":
         job = {"action": "open", "path": a[1][:1000]}
+    elif len(a) >= 2 and a[0] == "--link":
+        # omnigrab://download?url=<link>&kind=video|audio, from the OmniGrab browser button. It only offers the link
+        # in the app; nothing downloads until the person presses Download there.
+        import urllib.parse as _u
+        q = _u.parse_qs(_u.urlsplit(a[1][:4000]).query)
+        url = (q.get("url") or [""])[0].strip()
+        kind = (q.get("kind") or ["video"])[0]
+        if not (url.lower().startswith(("http://", "https://")) and len(url) < 2000 and not any(c.isspace() for c in url)):
+            return True
+        job = {"action": "link", "url": url, "kind": kind if kind in ("video", "audio") else "video", "path": ""}
+        _focus_window()
     else:
         return False
     box = os.path.join(os.path.expanduser("~"), ".omnigrab", "inbox")
@@ -78,6 +116,7 @@ from convert.jobs import ConvertJobs  # noqa: E402
 from convert import formats as convert_formats  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new OmniGrab versions from GitHub Releases
+from core import helpers  # noqa: E402 - copied links and the problem report
 import clipping  # noqa: E402 - The clip studio, the whole clip studio (clipping/engine)
 
 
@@ -105,7 +144,8 @@ STREAMS = {}          # random key -> a file the person chose (Subtitle Studio's
 STREAM_TYPES = {".mp4": "video/mp4", ".m4v": "video/mp4", ".mov": "video/quicktime", ".webm": "video/webm", ".mkv": "video/x-matroska",
                 ".ogv": "video/ogg", ".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".aac": "audio/aac", ".wav": "audio/wav", ".flac": "audio/flac",
                 ".ogg": "audio/ogg", ".opus": "audio/ogg", ".oga": "audio/ogg"}
-SEEN_UI = False       # the page asked for its first state: the start-up picture (Windows app) can close
+SEEN_UI = False       # the page asked for its first state
+SEEN_PAGE = 0.0       # when the window first got the page: its start-up screen matches the start-up picture, so that picture can close
 INBOX = os.path.join(APP_DIR, "inbox")
 INBOX_EVENTS = []     # what came in from the right-click menu, for the page (last 2 minutes)
 INBOX_N = [0]
@@ -158,6 +198,11 @@ def inbox_loop():
                 except OSError:
                     pass
                 if not isinstance(job, dict) or not isinstance(job.get("path"), str):
+                    continue
+                if job.get("action") == "link":
+                    u = str(job.get("url") or "")
+                    if re.fullmatch(r"https?://[^\s<>\"']{3,1990}", u, re.I):
+                        inbox_event("link", url=u, mode="audio" if job.get("kind") == "audio" else "video")
                     continue
                 if job.get("action") == "open":
                     opens.append(job["path"])
@@ -256,6 +301,8 @@ class Handler(BaseHTTPRequestHandler):
                        + "; frame-src " + " ".join(f"http://127.0.0.1:{p}" for p in clipping.PORTS))
                 self._send(200, html, "text/html; charset=utf-8", csp=csp,
                            cookie=f"og_session={SESSION}; HttpOnly; SameSite=Strict; Path=/")
+                global SEEN_PAGE
+                SEEN_PAGE = SEEN_PAGE or time.time()
             except Exception:
                 self._send(500, "The app files are incomplete. Please re-download OmniGrab.", "text/plain")
             return
@@ -395,6 +442,16 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             raise ValueError("Invalid request.")
 
+    def ytdlp_now(self):
+        try:
+            r = ytdlp_live.fetch(YTDLP_VERSION, log, force=True)
+        except Exception as ex:  # noqa: BLE001
+            log(f"yt-dlp update: {type(ex).__name__}: {ex}")
+            return {"ok": False, "msg": "The update failed. Check your internet connection."}
+        if r.get("restart"):
+            return {"ok": True, "msg": f"yt-dlp {r['version']} is ready. Restart OmniGrab to use it."}
+        return {"ok": r.get("ok", False), "msg": "yt-dlp is already the newest version." if r.get("ok") else r.get("msg", "The update failed.")}
+
     def route(self, path, d):
         global LAST_PING, BYE
         e = engine
@@ -426,6 +483,31 @@ class Handler(BaseHTTPRequestHandler):
                 return {"ok": False}
             import webbrowser
             return {"ok": bool(webbrowser.open(f"https://github.com/{info['repo']}/releases/latest"))}
+        elif path == "/api/ext_folder":
+            here = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            p = os.path.join(here, "browser-extension" if FROZEN else "extension")
+            return {"ok": open_path(p), "path": p}
+        elif path == "/api/clipboard":
+            if not e.settings.get("clip_watch", True):
+                return {"url": ""}
+            return {"url": helpers.clipboard_link()}
+        elif path == "/api/report":
+            tools = {"ffmpeg": bool(media.tool("ffmpeg")), "deno": bool(shutil.which("deno")),
+                     "office": bool(convert_formats.office())}
+            return {"text": helpers.problem_report(APP_VERSION, YTDLP_VERSION, LOG_FILE, e.settings, tools, str(d.get("note") or "")[:2000])}
+        elif path == "/api/report_send":
+            text = helpers.hide_secrets(str(d.get("text") or "")[:20000])
+            try:
+                with open(os.path.join(APP_DIR, "problem-report.txt"), "w", encoding="utf-8") as f:
+                    f.write(text)
+            except OSError:
+                pass
+            repo = appupdate.build_info().get("repo") or "OmniGrab/OmniGrab"
+            body = text if len(text) < 6000 else text[:6000] + "\n\n(cut short; the full text is in ~/.omnigrab/problem-report.txt)"
+            url = (f"https://github.com/{repo}/issues/new?" +
+                   urllib.parse.urlencode({"title": "Problem: " + (text.split("\n", 2)[1].strip()[:80] or "something went wrong"), "body": body}))
+            import webbrowser
+            return {"ok": bool(webbrowser.open(url))}
         elif path == "/api/clipping":
             return clipping.public()
         elif path == "/api/clipping_install":
@@ -620,7 +702,7 @@ class Handler(BaseHTTPRequestHandler):
                 run_in_console(["winget", "install", "-e", "--id", "DenoLand.Deno", "--accept-source-agreements", "--accept-package-agreements"])
         elif path == "/api/repair":
             if FROZEN:
-                return {"ok": False, "msg": "This is the built app. Turn on the GitHub helper option below, or make it again with the 'Install on ...' file for your computer."}
+                return self.ytdlp_now()
             ok = pip_install_ytdlp()
             return {"ok": ok, "msg": "Repaired. Restart OmniGrab." if ok else "The repair failed. Check your internet connection."}
         elif path == "/api/install_ffmpeg":
@@ -628,7 +710,7 @@ class Handler(BaseHTTPRequestHandler):
                 run_in_console(["winget", "install", "-e", "--id", "Gyan.FFmpeg", "--accept-source-agreements", "--accept-package-agreements"])
         elif path == "/api/update_ytdlp":
             if FROZEN:
-                return {"ok": False, "msg": "This is the built app. Make it again with the 'Install on ...' file for your computer to get the latest yt-dlp."}
+                return self.ytdlp_now()
             ok = pip_install_ytdlp()
             return {"ok": ok, "msg": "yt-dlp updated. Restart the app." if ok else "Update failed."}
         else:
@@ -663,6 +745,32 @@ def close_splash():
     return True
 
 
+def screen_center(w, h):
+    """Top-left corner that puts a w x h window in the middle of the main screen (Windows), or None."""
+    if not WIN:
+        return None
+    try:
+        import ctypes
+        sw, sh = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
+        if sw < w or sh < h + 40:
+            return None
+        return max(0, (sw - w) // 2), max(0, (sh - h - 40) // 2)
+    except Exception as ex:  # noqa: BLE001 - not critical, the browser picks a place
+        log(f"screen_center: {type(ex).__name__}")
+        return None
+
+
+def splash_closer(started):
+    """The start-up picture stays until the window has painted its own start-up screen (the same picture), then goes."""
+    while True:
+        time.sleep(0.1)
+        if SEEN_PAGE and time.time() - SEEN_PAGE > 0.6:
+            break
+        if SEEN_UI or time.time() - started > 25:
+            break
+    close_splash()
+
+
 def launch_ui(url):
     try:
         import webview  # optional: native window
@@ -678,8 +786,13 @@ def launch_ui(url):
     if exe:
         prof = os.path.join(APP_DIR, "profile")
         os.makedirs(prof, exist_ok=True)
-        subprocess.Popen([exe, f"--app={url}", "--window-size=1260,860", f"--user-data-dir={prof}",
-                          "--no-first-run", "--no-default-browser-check"])
+        w, h = 1260, 860
+        args = [exe, f"--app={url}", f"--window-size={w},{h}", f"--user-data-dir={prof}",
+                "--no-first-run", "--no-default-browser-check"]
+        pos = screen_center(w, h)  # same middle as the start-up picture, so one turns into the other
+        if pos:
+            args.insert(3, f"--window-position={pos[0]},{pos[1]}")
+        subprocess.Popen(args)
     else:
         import webbrowser
         webbrowser.open(url)
@@ -687,7 +800,13 @@ def launch_ui(url):
 
 def auto_update():
     s = engine.settings
-    if FROZEN or not s.get("auto_update", True):
+    if not s.get("auto_update", True):
+        return
+    if FROZEN:  # no pip inside the built app: fetch the official yt-dlp package instead (used from the next start)
+        try:
+            ytdlp_live.fetch(YTDLP_VERSION, log)
+        except Exception as ex:  # noqa: BLE001 - offline or GitHub busy: try again tomorrow
+            log(f"yt-dlp check: {type(ex).__name__}: {ex}")
         return
     if time.time() - float(s.get("last_update_check", 0)) < 20 * 3600:
         return
@@ -708,14 +827,10 @@ def main():
     clipping.start(APP_DIR, MODEL_DIR, f"http://127.0.0.1:{PORT}", media.tool("ffmpeg"), log, pick_folder)
     threading.Thread(target=auto_update, daemon=True).start()
     threading.Thread(target=inbox_loop, daemon=True).start()
-    started = time.time()
+    threading.Thread(target=splash_closer, args=(time.time(),), daemon=True).start()
     launch_ui(f"http://127.0.0.1:{PORT}/")
-    splash = True
     while True:  # exit automatically once the window is closed and nothing is downloading
         time.sleep(1)
-        if splash and (SEEN_UI or time.time() - started > 25):
-            close_splash()
-            splash = False
         idle = time.time() - LAST_PING
         if idle > (8 if BYE else 180) and not engine.active_count() and not clipping.busy():
             os._exit(0)
