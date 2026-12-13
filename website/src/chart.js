@@ -1,5 +1,5 @@
 // "Moments found" chart (Apache ECharts): how lively each minute of a 58 minute podcast is,
-// with the three moments OmniGrab cut out. Example data, drawn when the card comes into view.
+// with the three moments GrabHawk cut out. Example data, drawn when the card comes into view.
 import * as echarts from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent, MarkAreaComponent, MarkPointComponent } from "echarts/components";

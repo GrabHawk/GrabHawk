@@ -1,4 +1,4 @@
-// Motion layer for the OmniGrab website.
+// Motion layer for the GrabHawk website.
 // Lenis smooth scroll + GSAP ScrollTrigger/SplitText, and the Three.js hero scene (loaded on demand).
 // site.js still does the basics (download link, tabs, captions, lazy videos), so the page works without this file.
 // Nothing here runs for people who ask their system for reduced motion.
