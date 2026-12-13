@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3600 1024"><svg width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a32"/><stop offset="1" stop-color="#d63a0e"/></linearGradient>
+<radialGradient id="hl" cx=".28" cy=".18" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ffa31a"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="232" fill="url(#bg)"/>
+<rect width="1024" height="1024" rx="232" fill="url(#hl)"/>
+<g transform="translate(512 512) scale(1.08) translate(-595 -551)">
+<path fill="url(#bk)" d="M640 300 C790 290 888 380 890 512 C892 590 872 652 834 696 C840 646 830 606 804 586 C774 564 734 560 690 562 L640 562 Z"/>
+<path fill="#f0920f" d="M700 574 C742 574 774 582 790 600 C766 628 732 642 700 638 Z"/>
+<path fill="#fff" d="M300 830 C252 640 270 360 456 280 C584 224 700 250 742 302 C716 372 708 470 726 560 C734 604 718 640 690 650 C656 664 638 700 638 740 C638 776 640 806 646 840 L580 790 L532 850 L486 792 L432 852 L392 786 Z"/>
+<path fill="#d63a0e" d="M522 372 L736 380 C702 424 662 440 616 438 C574 434 542 410 522 372 Z"/>
+<circle cx="646" cy="398" r="32" fill="#ffc23d"/>
+<circle cx="652" cy="398" r="17" fill="#17181b"/>
+</g>
+</svg><text x="1210" y="700" font-family="Inter, Segoe UI, system-ui, sans-serif" font-size="560" font-weight="700" fill="#ffffff">GrabHawk</text></svg>
