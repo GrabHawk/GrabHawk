@@ -65,6 +65,11 @@ Convert and Subtitles
 - Right-click menu (Windows): when installing, keep "Add OmniGrab to the right-click menu" ticked. Then right-click
   a video, song, picture or document in File Explorer > OmniGrab > pick a type. The new file appears next to the old one.
   On Windows 11 it is under "Show more options".
+- Browser button: Settings > General > Browser button shows how to add the OmniGrab button to Chrome or Edge. Then a
+  Download button sits under YouTube videos, and right-clicking any link offers "Download with OmniGrab".
+- Copied links: copy a link anywhere and OmniGrab offers to download it when you come back to its window.
+- Tours: each section explains itself the first time you open it. Settings > General > Show the tours again.
+- Something wrong? Settings > General > Report a problem, or press Report on an error message.
 - Subtitles: upload a video, choose the language they speak (or leave it on Detect automatically), optionally add a
   translation or "Use AI for better results" (needs an AI key in Clips > Clip settings > AI), and press Auto-subtitle.
   Fix words in the list while the video plays, pick a look in Style, then in Export save SRT, VTT, ASS or TXT files,
