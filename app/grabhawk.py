@@ -505,7 +505,7 @@ class Handler(BaseHTTPRequestHandler):
                     f.write(text)
             except OSError:
                 pass
-            repo = appupdate.build_info().get("repo") or "OmniGrab/OmniGrab"
+            repo = appupdate.build_info().get("repo") or "OmniGrab/GrabHawk"
             body = text if len(text) < 6000 else text[:6000] + "\n\n(cut short; the full text is in ~/.grabhawk/problem-report.txt)"
             url = (f"https://github.com/{repo}/issues/new?" +
                    urllib.parse.urlencode({"title": "Problem: " + (text.split("\n", 2)[1].strip()[:80] or "something went wrong"), "body": body}))
