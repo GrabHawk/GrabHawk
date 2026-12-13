@@ -56,6 +56,7 @@ def start(app_dir, model_dir, frame_origin, ffmpeg="", log=print, pick_folder=No
         "OMNICLIP_MODELS": os.path.join(model_dir, "sherpa"),
         "OMNICLIP_UPDATE_CHECK": "0", "OMNICLIP_OPEN_BROWSER": "0", "OMNICLIP_AUTO_RELOAD": "0",
         "OMNICLIP_FRAME_ANCESTORS": frame_origin, "OMNICLIP_EARN_ONLY": "0",
+        "OMNICLIP_FETCH_MODEL": "0",  # the 480 MB speech model only when the first clips are made, never just for opening OmniGrab
     }
     if ffmpeg:
         env["OMNICLIP_FFMPEG_DIR"] = os.path.dirname(ffmpeg)
