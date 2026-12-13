@@ -21,7 +21,8 @@ datas += [
 binaries = []
 hidden = collect_submodules("studio") + collect_submodules("uvicorn") + collect_submodules("sqlalchemy.dialects.sqlite") + [
     "multipart", "python_multipart", "core", "download", "convert", "subtitles", "posting", "clipping"]
-for pkg in ("yt_dlp", "yt_dlp_ejs", "sherpa_onnx", "soundfile", "_soundfile_data", "fastapi", "starlette", "anyio", "httpx", "httpcore"):
+for pkg in ("yt_dlp", "yt_dlp_ejs", "sherpa_onnx", "soundfile", "_soundfile_data", "fastapi", "starlette", "anyio", "httpx", "httpcore",
+            "pypdfium2", "pypdfium2_raw", "pi_heif"):
     try:
         d, b, h = collect_all(pkg)
         datas += d; binaries += b; hidden += h

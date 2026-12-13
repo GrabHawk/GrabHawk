@@ -18,6 +18,9 @@ SUBS = ["srt", "vtt"]
 WORD = ["doc", "docx", "odt", "rtf"]
 SHEET = ["xls", "xlsx", "ods", "csv"]
 SLIDE = ["ppt", "pptx", "odp"]
+PDF = ["pdf"]
+HEIC = ["heic", "heif"]
+ARCHIVE = ["zip", "7z", "rar", "tar", "tgz"]
 QUICK = {   # the one-click choices under each kind (the full list is on the Convert page)
     "video": ["MP4", "MP3", "GIF", "MKV", "WEBM", "M4A"],
     "audio": ["MP3", "M4A", "WAV", "FLAC", "OGG"],
@@ -26,13 +29,16 @@ QUICK = {   # the one-click choices under each kind (the full list is on the Con
     "word": ["PDF", "DOCX", "TXT"],
     "sheet": ["PDF", "XLSX", "CSV"],
     "slide": ["PDF", "PPTX"],
+    "pdf": ["PNG", "JPG", "DOCX", "TXT"],
+    "heic": ["JPG", "PNG"],
+    "archive": ["FOLDER", "ZIP"],
 }
 
 
 def lines():
     out = ["; Right-click menu in File Explorer (made by packaging/make_context_menu.py)."]
     exe = '{app}\\{#MyAppExeName}'
-    for kind, exts in (("video", VIDEO), ("audio", AUDIO), ("image", IMAGE), ("subs", SUBS), ("word", WORD), ("sheet", SHEET), ("slide", SLIDE)):
+    for kind, exts in (("video", VIDEO), ("audio", AUDIO), ("image", IMAGE), ("subs", SUBS), ("word", WORD), ("sheet", SHEET), ("slide", SLIDE), ("pdf", PDF), ("heic", HEIC), ("archive", ARCHIVE)):
         for ext in exts:
             key = f"Software\\Classes\\SystemFileAssociations\\.{ext}\\shell\\OmniGrab"
             base = f'Root: HKA; Subkey: "{key}"; Tasks: contextmenu'
@@ -44,7 +50,7 @@ def lines():
             out.append(f'{sub}\\command"; Tasks: contextmenu; ValueType: string; ValueName: ""; ValueData: """{exe}"" --open ""%1"""')
             for i, fmt in enumerate(f for f in QUICK[kind] if f.lower() != ext and not (ext in ("jpg", "jpeg", "jfif") and f == "JPG") and not (ext in ("tif", "tiff") and f == "TIFF")):
                 sk = f'Root: HKA; Subkey: "{key}\\shell\\{i + 2:02d}{fmt.lower()}'
-                out.append(f'{sk}"; Tasks: contextmenu; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert to {fmt}"')
+                out.append(f'{sk}"; Tasks: contextmenu; ValueType: string; ValueName: "MUIVerb"; ValueData: "{"Unpack to a folder" if fmt == "FOLDER" else "Convert to " + fmt}"')
                 out.append(f'{sk}\\command"; Tasks: contextmenu; ValueType: string; ValueName: ""; ValueData: """{exe}"" --convert {fmt} ""%1"""')
     return out
 
