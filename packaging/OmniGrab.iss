@@ -43,6 +43,7 @@ Name: "contextmenu"; Description: "Add OmniGrab to the right-click menu of video
 
 [Files]
 Source: "dist\OmniGrab\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "extension\*"; DestDir: "{app}\browser-extension"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
 ; ---- CONTEXT MENU START
@@ -762,6 +763,11 @@ Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\OmniGrab\
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\OmniGrab\shell\03pptx"; Tasks: contextmenu; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert to PPTX"
 Root: HKA; Subkey: "Software\Classes\SystemFileAssociations\.odp\shell\OmniGrab\shell\03pptx\command"; Tasks: contextmenu; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --convert PPTX ""%1"""
 ; ---- CONTEXT MENU END
+; omnigrab:// links, used by the OmniGrab browser button (browser-extension folder). They only offer the link in the app.
+Root: HKA; Subkey: "Software\Classes\omnigrab"; ValueType: string; ValueName: ""; ValueData: "URL:OmniGrab link"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\omnigrab"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\omnigrab\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKA; Subkey: "Software\Classes\omnigrab\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" --link ""%1"""
 
 [Icons]
 Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

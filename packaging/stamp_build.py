@@ -6,6 +6,7 @@ repo:    the GitHub repository (owner/name), in this order:
          1. OMNIGRAB_REPO, if set   2. GITHUB_REPOSITORY (set by GitHub Actions)   3. the git "origin" remote
          4. OmniGrab's own repository (DEFAULT_REPO), so a copy built from the downloaded zip still gets updates.
          OMNIGRAB_REPO=none builds a copy that never checks.
+ytdlp:   the yt-dlp version built in, so a newer one downloaded later (core/ytdlp_live.py) is only used while it is newer.
 """
 import json
 import os
@@ -35,9 +36,17 @@ def repo():
     return DEFAULT_REPO
 
 
+def ytdlp_version():
+    try:
+        from yt_dlp.version import __version__
+        return __version__
+    except ImportError:
+        return ""
+
+
 def main():
     info = {"version": os.environ.get("OMNIGRAB_VERSION") or datetime.now(timezone.utc).strftime("%Y.%m.%d.%H%M"),
-            "repo": repo()}
+            "repo": repo(), "ytdlp": ytdlp_version()}
     with open(os.path.join(ROOT, "app", "core", "build_info.json"), "w", encoding="utf-8") as f:
         json.dump(info, f)
     print(f"OmniGrab build {info['version']}" + (f", updates from github.com/{info['repo']}" if info["repo"]

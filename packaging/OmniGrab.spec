@@ -40,7 +40,7 @@ splash = None
 if sys.platform == "win32":
     try:
         splash = Splash(os.path.join(HERE, "packaging", "splash.png"), binaries=a.binaries, datas=a.datas,
-                        text_pos=(236, 290), text_size=9, text_color="#8d929b", text_default="Starting OmniGrab...")
+                        text_pos=(224, 270), text_size=9, text_color="#8d929b", text_default="Starting OmniGrab...")
     except BaseException as ex:  # noqa: BLE001 - SystemExit too: PyInstaller stops with it when Tcl/Tk is missing
         print(f"OmniGrab.spec: no start-up picture ({ex})")
         splash = None
