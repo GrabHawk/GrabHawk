@@ -1,27 +1,27 @@
-OmniGrab - quick start
+GrabHawk - quick start
 ======================
 
 1. Extract the zip (Windows: right-click > Extract All).
 
-2. Double-click the file for your computer. It gets everything it needs and installs OmniGrab
+2. Double-click the file for your computer. It gets everything it needs and installs GrabHawk
    (5 to 15 minutes the first time):
    - Windows:  "Install on Windows"   The installer opens at the end: press Next a few times.
                                       If Windows says "Windows protected your PC": More info > Run anyway.
-   - Mac:      "Install on Mac"       First time: right-click it > Open. OmniGrab goes into Applications.
-   - Linux:    in a terminal:  bash "Install on Linux.sh"   OmniGrab appears in your apps menu.
+   - Mac:      "Install on Mac"       First time: right-click it > Open. GrabHawk goes into Applications.
+   - Linux:    in a terminal:  bash "Install on Linux.sh"   GrabHawk appears in your apps menu.
 
 3. Do not open ui.html directly. It is only the design; the app has to be running behind it.
 
-4. In OmniGrab open  Settings > Check my setup > Run check.
+4. In GrabHawk open  Settings > Check my setup > Run check.
    Press the button next to anything marked red:
    - Install Deno      (YouTube links need it)
    - Install FFmpeg    (HD video, MP3 and clips need it)
    - Fix it            (repairs the download engine)
-   Close OmniGrab and start it again once after installing.
+   Close GrabHawk and start it again once after installing.
 
 Easy for everyone (new)
 -----------------------
-- When you open OmniGrab you pick your language: English, Roman Urdu or Urdu.
+- When you open GrabHawk you pick your language: English, Roman Urdu or Urdu.
 - The Home screen has six big buttons. Press one and follow the three steps shown at the top of the page.
 - Press the question mark for help, or the speaker button to hear the instructions read aloud.
 - Simple view hides the harder choices. Press "Show all options" if you want every setting.
@@ -29,35 +29,35 @@ Easy for everyone (new)
 
 Clips
 -----
-- The Clips page is OmniGrab's clip studio. Its pages (Clips home, All videos, your creators, Clip settings) are
+- The Clips page is GrabHawk's clip studio. Its pages (Clips home, All videos, your creators, Clip settings) are
   under Clips in the sidebar. Paste a YouTube, Twitch or Kick link (or upload or drop a video file) and press Make
   clips. You get captioned 9:16 clips back, with a big hook title, a title, description and hashtags for each one.
 - Options: how many clips, shortest and longest, caption style (Bounce, Hype, Clean), layout (Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
-- Creators and live streams: add a creator's channel and OmniGrab can record their live streams and clip them.
+- Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them.
 - Clip settings (Clips > Clip settings, or Settings > Open Clip settings) hold everything for clips in one place:
   - AI: a free key takes 2 minutes. Choose Gemini and paste a key from https://aistudio.google.com/apikey .
-    Without a key, clips are picked by how loud the moments are. The same key also translates OmniGrab into a new
+    Without a key, clips are picked by how loud the moments are. The same key also translates GrabHawk into a new
     language (Settings > Another language).
   - Connected apps: YouTube, Instagram and TikTok, to post clips for you.
-  - Storage: where videos and clips are kept (.omnigrab\clipping in your user folder at first).
+  - Storage: where videos and clips are kept (.grabhawk\clipping in your user folder at first).
 - The first time, the speech model (about 480 MB) downloads once. Subtitle Studio uses the same one.
 - Links and sign-ins inside the clip studio open in your normal browser.
-- If you close OmniGrab while clips are still being made, it keeps working in the background until they are done.
+- If you close GrabHawk while clips are still being made, it keeps working in the background until they are done.
 - If the Clips page says a part is missing, press "Install the missing parts" and wait a few minutes.
 
 Speech engine
 -------------
 - English videos use NVIDIA Parakeet, which places every caption word at the exact moment it is said. Urdu, Hindi
   and other languages use Whisper. The model downloads once from GitHub and is checked against a fixed SHA-256.
-  The real error of any problem is written to .omnigrab\omnigrab.log in your user folder.
+  The real error of any problem is written to .grabhawk\grabhawk.log in your user folder.
 
 Convert and Subtitles
 ---------------------
-- Convert: press Choose files and pick any video, song, picture, caption file or document. OmniGrab shows
+- Convert: press Choose files and pick any video, song, picture, caption file or document. GrabHawk shows
   every type that file can become, with the best choice first. Pick one, choose where to save (next to the
-  original, your OmniGrab folder, or any folder) and press Convert.
+  original, your GrabHawk folder, or any folder) and press Convert.
   Videos: MP4, MKV, WEBM, MOV, AVI, WMV, M4V, FLV, TS, 3GP, GIF, or just the sound, or one picture from the video.
   Sound: MP3, M4A, WAV, FLAC, OPUS, OGG, AAC, WMA, AIFF, AC3. Pictures: JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, PDF.
   Captions: SRT, VTT, ASS, TXT. Documents (Word, Excel, PowerPoint, text): PDF, DOCX, ODT, XLSX, CSV, PPTX and more.
@@ -65,12 +65,12 @@ Convert and Subtitles
   PDF: every page as a PNG or JPG picture (many pages go into one folder), only the text, or an editable Word file.
   iPhone HEIC photos open like any picture. Archives (ZIP, TAR, 7Z, RAR) can be unpacked into a folder or changed to
   another archive type; 7Z and RAR need the free 7-Zip (the page offers to install it).
-- Right-click menu (Windows): when installing, keep "Add OmniGrab to the right-click menu" ticked. Then right-click
-  a video, song, picture or document in File Explorer > OmniGrab > pick a type. The new file appears next to the old one.
+- Right-click menu (Windows): when installing, keep "Add GrabHawk to the right-click menu" ticked. Then right-click
+  a video, song, picture or document in File Explorer > GrabHawk > pick a type. The new file appears next to the old one.
   On Windows 11 it is under "Show more options".
-- Browser button: Settings > General > Browser button shows how to add the OmniGrab button to Chrome or Edge. Then a
-  Download button sits under YouTube videos, and right-clicking any link offers "Download with OmniGrab".
-- Copied links: copy a link anywhere and OmniGrab offers to download it when you come back to its window.
+- Browser button: Settings > General > Browser button shows how to add the GrabHawk button to Chrome or Edge. Then a
+  Download button sits under YouTube videos, and right-clicking any link offers "Download with GrabHawk".
+- Copied links: copy a link anywhere and GrabHawk offers to download it when you come back to its window.
 - Tours: each section explains itself the first time you open it. Settings > General > Show the tours again.
 - Something wrong? Settings > General > Report a problem, or press Report on an error message.
 - Subtitles: upload a video, choose the language they speak (or leave it on Detect automatically), optionally add a
@@ -93,7 +93,7 @@ Good to know
 ------------
 - Windows may show "Windows protected your PC" because the files are not signed.
   Click "More info", then "Run anyway".
-- OmniGrab asks where to save every time. You can change that in Settings.
-- Read docs/SECURITY.md to see how OmniGrab protects your computer.
-- Use OmniGrab only for content you own, that is licensed for reuse (for example Creative Commons),
+- GrabHawk asks where to save every time. You can change that in Settings.
+- Read docs/SECURITY.md to see how GrabHawk protects your computer.
+- Use GrabHawk only for content you own, that is licensed for reuse (for example Creative Commons),
   or that you have permission to download.

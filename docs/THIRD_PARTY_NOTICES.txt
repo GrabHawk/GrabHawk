@@ -1,4 +1,4 @@
-OmniGrab uses these open-source projects:
+GrabHawk uses these open-source projects:
 
 - yt-dlp (https://github.com/yt-dlp/yt-dlp), released into the public domain (Unlicense).
 - yt-dlp-ejs, the YouTube helper scripts that come with yt-dlp[default].
@@ -21,9 +21,9 @@ OmniGrab uses these open-source projects:
   COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
   OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 - faster-whisper (https://github.com/SYSTRAN/faster-whisper), MIT license. Only used as a fallback on PCs that already
-  have it from an older OmniGrab.
+  have it from an older GrabHawk.
 - FFmpeg (https://ffmpeg.org), licensed under LGPL/GPL depending on the build.
-  OmniGrab does not include FFmpeg or Deno. It asks the user to install them.
+  GrabHawk does not include FFmpeg or Deno. It asks the user to install them.
 - PyInstaller (https://pyinstaller.org) is used to package the .exe (GPL with a bootloader exception).
 
 All other trademarks mentioned belong to their respective owners.
