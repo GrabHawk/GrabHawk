@@ -1,9 +1,9 @@
-"""Attack checks against the OmniGrab local server: tokens, cookies, DNS rebinding, cross-site requests,
+"""Attack checks against the GrabHawk local server: tokens, cookies, DNS rebinding, cross-site requests,
 path traversal, file opening, and local-network links. Run: python tests/security_test.py ."""
 import os, sys, json, threading, tempfile, time, http.client
-home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["OMNICLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
+home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["GRABCLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app")); sys.path.insert(0, APP); os.chdir(APP)
-import omnigrab as og
+import grabhawk as og
 from http.server import ThreadingHTTPServer
 srv = ThreadingHTTPServer(("127.0.0.1", 0), og.Handler); og.PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -29,7 +29,7 @@ st, _, _ = req("POST", "/api/sub_engine", {}, Origin="https://evil.example"); ch
 st, _, _ = req("POST", "/api/sub_engine", "x", Content_Type="text/plain"); check(f"non-JSON POST rejected ({st})", st in (400, 401, 403, 415))
 st, _, h = req("GET", "/"); csp = h.get("Content-Security-Policy", ""); check("page has strict CSP (no unsafe-eval, nonce scripts)", "unsafe-eval" not in csp and "nonce-" in csp and "frame-ancestors 'none'" in csp)
 check("X-Content-Type-Options nosniff", h.get("X-Content-Type-Options") == "nosniff")
-for p in ["/api/media?k=../../etc/passwd", "/api/media?k=" + "a" * 64, "/api/lthumb?id=../../../etc/passwd", "/../../etc/passwd", "/%2e%2e/%2e%2e/etc/passwd", "/ui.html/../omnigrab.py"]:
+for p in ["/api/media?k=../../etc/passwd", "/api/media?k=" + "a" * 64, "/api/lthumb?id=../../../etc/passwd", "/../../etc/passwd", "/%2e%2e/%2e%2e/etc/passwd", "/ui.html/../grabhawk.py"]:
     st, body, _ = req("GET", p); check(f"traversal blocked {p[:40]} ({st})", st in (400, 401, 403, 404) and b"root:" not in body)
 st, b, _ = req("POST", "/api/open", {"path": "/etc/passwd"}); check(f"open outside app folders refused ({b[:40]!r})", json.loads(b).get("ok") is False)
 st, b, _ = req("POST", "/api/open", {"path": "C:\\Windows\\System32\\cmd.exe"}); check("open cmd.exe refused", json.loads(b).get("ok") is False)
@@ -44,7 +44,7 @@ for u in ["javascript:alert(1)", "http://[::1]/", "http://0x7f000001/", "http://
     try: v = s.clean_url(u); ok = not v
     except Exception: ok = True
     check(f"clean_url refuses {u}", ok)
-# clip studio (the clip studio inside OmniGrab)
+# clip studio (the clip studio inside GrabHawk)
 def raw(path, body, **h):
     hh = dict(GOOD); hh.update(h)
     for k in [k for k, v in hh.items() if v is None]: hh.pop(k)
@@ -69,19 +69,19 @@ st, _, _r = ck("GET", "/app"); check(f"clip studio is up ({st})", st == 200 and 
 st, _, _ = ck("GET", "/api/status", Host="evil.example"); check(f"clip studio refuses other host names, no DNS rebinding ({st})", st == 403)
 st, _, _ = ck("POST", "/api/jobs", b'{"url":"https://youtu.be/x"}', Origin="https://evil.example"); check(f"clip studio refuses cross-site posts ({st})", st == 403)
 st, _, _ = ck("GET", "/api/earn/me"); check(f"Earn is not in the clip studio ({st})", st == 404)
-check("clip studio only answers on 127.0.0.1", clipping.state["port"] and os.environ.get("OMNICLIP_HOST") == "127.0.0.1")
+check("clip studio only answers on 127.0.0.1", clipping.state["port"] and os.environ.get("GRABCLIP_HOST") == "127.0.0.1")
 import webbrowser as _wb; _opened = []; _wb.open = lambda u: _opened.append(u) or True
 for bad in ("javascript:alert(1)", "file:///C:/Windows/System32/calc.exe", "http://evil.example/", f"http://127.0.0.1:{CK}/api/jobs",
             "https://ok.example/\r\nx", "ms-settings:", f"http://127.0.0.1:{CK}/oauth/youtube/start/../../api"):
     st, b, _ = req("POST", "/api/clipping_open", {"url": bad}); check(f"clip studio links: refuses {bad[:40]!r}", json.loads(b).get("ok") is False)
 st, b, _ = req("POST", "/api/clipping_open", {"url": f"http://127.0.0.1:{CK}/oauth/tiktok/start"}); st2, b2, _ = req("POST", "/api/clipping_open", {"url": "https://aistudio.google.com/apikey"})
 check("clip studio links: its own sign-in start and https pages open in the browser", json.loads(b).get("ok") and json.loads(b2).get("ok") and len(_opened) == 2)
-check("only OmniGrab's page may frame the clip studio", f"frame-ancestors http://127.0.0.1:{og.PORT}" in (_r.getheader("content-security-policy") or ""))
+check("only GrabHawk's page may frame the clip studio", f"frame-ancestors http://127.0.0.1:{og.PORT}" in (_r.getheader("content-security-policy") or ""))
 # the old second AI helper and accounts are gone (the clip studio has the only ones)
 for old in ("/api/social_post", "/api/social_connect", "/api/social_ig", "/api/ai_test", "/api/post_open"):
     st, b = raw(old, b"{}"); check(f"old route {old} is gone ({st})", st >= 400 or b"Unknown" in b)
 c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=20); c.request("GET", "/oauth/youtube/callback/?code=x&state=y", headers={"Host": f"127.0.0.1:{og.PORT}"}); r = c.getresponse(); r.read()
 check(f"the old sign-in return address is closed ({r.status})", r.status in (401, 403, 404))
-st, b, _ = ck("GET", "/app"); check("the clip studio's page is OmniGrab's", b"OmniGrab" in b)
+st, b, _ = ck("GET", "/app"); check("the clip studio's page is GrabHawk's", b"GrabHawk" in b)
 print(f"\n{sum(res)}/{len(res)} passed")
 sys.exit(0 if all(res) else 1)

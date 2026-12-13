@@ -1,9 +1,9 @@
-"""End-to-end checks with real FFmpeg: thumbnails, the clip studio starting inside OmniGrab, a convert.
+"""End-to-end checks with real FFmpeg: thumbnails, the clip studio starting inside GrabHawk, a convert.
 Needs FFmpeg on PATH. Run: python tests/smoke_test.py ."""
 import os, tempfile, sys, json, time, threading, tempfile, urllib.request, http.client
-home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["OMNICLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
+home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["GRABCLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app")); sys.path.insert(0, APP); os.chdir(APP)
-import omnigrab as og
+import grabhawk as og
 from http.server import ThreadingHTTPServer
 srv = ThreadingHTTPServer(("127.0.0.1", 0), og.Handler); og.PORT = srv.server_address[1]
 threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -31,7 +31,7 @@ c = http.client.HTTPConnection("127.0.0.1", og.PORT); c.request("GET", f"/api/lt
 # 2 media_info thumb
 og.EXTRA_FORBIDDEN = getattr(og, "EXTRA_FORBIDDEN", ())
 st, _, d = req("POST", "/api/media_info", {"path": src}); j = json.loads(d); ok(st == 200 and j.get("thumb") == th, f"media_info thumb {st} {j.get('thumb')}")
-# 4 the clip studio, started by OmniGrab, framed by its page only
+# 4 the clip studio, started by GrabHawk, framed by its page only
 import clipping
 clipping.start(home, os.path.join(home, "models"), f"http://127.0.0.1:{og.PORT}", og.media.tool("ffmpeg"), print)
 for _ in range(120):
@@ -40,7 +40,7 @@ for _ in range(120):
 st, _, d = req("POST", "/api/clipping", {}); cj = json.loads(d)
 ok(st == 200 and cj.get("ready") and cj.get("url", "").startswith("http://127.0.0.1:"), f"clip studio is up {cj}")
 r_ = urllib.request.urlopen(cj["url"]); csp_ = r_.headers.get("content-security-policy", "")
-ok(r_.status == 200 and f"frame-ancestors http://127.0.0.1:{og.PORT}" in csp_ and not r_.headers.get("x-frame-options"), "only OmniGrab's page may frame the clip studio")
+ok(r_.status == 200 and f"frame-ancestors http://127.0.0.1:{og.PORT}" in csp_ and not r_.headers.get("x-frame-options"), "only GrabHawk's page may frame the clip studio")
 stj = json.loads(urllib.request.urlopen(clipping.url("/api/status")).read())
 ok(stj.get("accounts") is False and stj["links"].get("earn") == "" and stj.get("update") is None, "one person, no Earn, no update notices")
 try:
@@ -49,7 +49,7 @@ except urllib.error.HTTPError as e_:
     ok(e_.code == 404, f"Earn page is gone ({e_.code})")
 _c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=30); _c.request("GET", "/", headers=H); _r = _c.getresponse(); _r.read()
 _fs = [p.strip() for p in (_r.getheader("Content-Security-Policy") or "").split(";") if p.strip().startswith("frame-src")]
-ok(bool(_fs) and f"http://127.0.0.1:{clipping.state['port']}" in _fs[0].split(), "OmniGrab's page may show the clip studio")
+ok(bool(_fs) and f"http://127.0.0.1:{clipping.state['port']}" in _fs[0].split(), "GrabHawk's page may show the clip studio")
 # 5 convert task thumb
 og.engine.add_convert([src], {"fmt": "MP3"}); time.sleep(3); ct_ = [x for x in og.engine.tasks if x.job == "convert"][-1]
 ok(ct_.thumb.startswith("og:"), f"convert thumb {ct_.thumb}"); ok(ct_.to_dict()["post"] is None, "no post kit on converts")
@@ -77,6 +77,6 @@ ok(og_hashtags.to_tag("don't") == "#Dont", "contraction hashtag")
 st, _, d = req("POST", "/api/lang_make", {"name": "Klingon"}); ok("Clip settings" in json.loads(d).get("msg", ""), "making a language points to Clips > Clip settings > AI")
 _c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=30); _c.request("GET", "/", headers=H); _pg = _c.getresponse().read().decode()
 ok('id="ck_settings"' in _pg and 'id="so_card"' not in _pg and 'id="as_prov"' not in _pg and 'id="postm"' not in _pg, "Settings: one Clip settings button, no second AI or accounts card")
-ok("OmniGrab" in _pg, "OmniGrab's page")
+ok("GrabHawk" in _pg, "GrabHawk's page")
 print(f"\n{RES.count(True)}/{len(RES)} passed")
 sys.exit(0 if all(RES) else 1)
