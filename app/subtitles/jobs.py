@@ -1,5 +1,5 @@
-"""Subtitle Studio: speech to text, editing, saving caption files and burning captions in. Part of OmniGrab's job queue."""
-from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of OmniGrab
+"""Subtitle Studio: speech to text, editing, saving caption files and burning captions in. Part of GrabHawk's job queue."""
+from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 
 
 class SubtitleJobs:
@@ -150,7 +150,7 @@ class SubtitleJobs:
         info = media.probe(t.src)
         if not info.get("has_audio"):
             raise ValueError("This file has no audio to listen to.")
-        tmp = tempfile.mkdtemp(prefix="omnigrab_")
+        tmp = tempfile.mkdtemp(prefix="grabhawk_")
         try:
             wav = os.path.join(tmp, "a.wav")
             media.extract_audio(ff, t.src, wav, info.get("duration") or 0, self._prog(t, "Preparing the audio", 0, 0.1), lambda: t.cancel)

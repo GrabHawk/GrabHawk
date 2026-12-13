@@ -84,7 +84,7 @@ def _load_sherpa():
         mod = load_from(buf.value)
         if mod:
             return mod
-    base = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "OmniGrab", "lib")
+    base = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "GrabHawk", "lib")
     stamp = os.path.join(base, "sherpa_onnx.from")
     want = f"{pkg}|{os.stat(os.path.join(pkg, '__init__.py')).st_mtime_ns}"
     try:
@@ -99,8 +99,8 @@ def _load_sherpa():
             return mod
     except OSError:
         pass
-    raise RuntimeError("SPEECH_DEEP_FOLDER: OmniGrab is in a folder too deep for Windows to load the speech engine from. Move the OmniGrab "
-                       "folder somewhere short, like C:\\OmniGrab, and start it again.") from first
+    raise RuntimeError("SPEECH_DEEP_FOLDER: GrabHawk is in a folder too deep for Windows to load the speech engine from. Move the GrabHawk "
+                       "folder somewhere short, like C:\\GrabHawk, and start it again.") from first
 
 
 def sherpa():
@@ -154,7 +154,7 @@ def ensure(model_dir, key, on_status=None, cancelled=None):
         tmp, part = os.path.join(root, name + ".tar.bz2.part"), os.path.join(root, name + ".unpacking")
         try:
             h = hashlib.sha256()
-            req = urllib.request.Request(RELEASES + name + ".tar.bz2", headers={"User-Agent": "OmniGrab"})
+            req = urllib.request.Request(RELEASES + name + ".tar.bz2", headers={"User-Agent": "GrabHawk"})
             # The address is a fixed https GitHub release link (see RELEASES), never user input.
             with urllib.request.urlopen(req, timeout=30) as r, open(tmp, "wb") as f:  # nosec B310
                 total = int(r.headers.get("Content-Length") or mb * 1e6)
