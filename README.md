@@ -67,7 +67,8 @@ Subtitle Studio, so the 480 MB model is downloaded once.
 
 ## Convert anything, and the right-click menu
 
-The Convert page takes video, sound, pictures, caption files and documents and lists every type the chosen file can become
+The Convert page takes video, sound, pictures (also iPhone HEIC, via pi-heif), caption files, documents, PDFs (pages to
+PNG/JPG or text via pypdfium2, to Word via LibreOffice) and archives (ZIP/TAR always, 7Z/RAR with 7-Zip) and lists every type the chosen file can become
 (`app/convert/formats.py`). Video and sound use FFmpeg, pictures use Pillow, documents use LibreOffice in the background
 (free; the page has an install button). The Windows installer adds an **OmniGrab** submenu to the File Explorer right-click
 menu of these files (`packaging/make_context_menu.py` writes it into `OmniGrab.iss`). A pick there converts straight away
