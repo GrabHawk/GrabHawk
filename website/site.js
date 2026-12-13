@@ -2,7 +2,7 @@
 // After the first GitHub release, put "your-name/your-repo" in GITHUB_REPO and publish the site again.
 // Windows visitors then get the ready installer (GrabHawk-Setup.exe, made by the GitHub workflow) in one click,
 // and the Windows install steps switch to "open it and press Next". Mac and Linux keep the zip with their installer.
-const GITHUB_REPO = "OmniGrab/OmniGrab";
+const GITHUB_REPO = "OmniGrab/GrabHawk";
 const DOWNLOAD_URL = "downloads/GrabHawk.zip";
 
 document.documentElement.classList.add("js");
