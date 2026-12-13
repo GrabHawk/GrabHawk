@@ -1,14 +1,14 @@
-"""Clipping: OmniGrab's clip studio (engine/), run inside OmniGrab.
+"""Clipping: GrabHawk's clip studio (engine/), run inside GrabHawk.
 
-Its pipeline, layouts, captions, creators, live recording, posting and its own screen. OmniGrab starts it on this
+Its pipeline, layouts, captions, creators, live recording, posting and its own screen. GrabHawk starts it on this
 computer's own address and shows its screen on the Clips page.
 
-What OmniGrab sets for it, before it is imported (it reads its settings once, at import):
+What GrabHawk sets for it, before it is imported (it reads its settings once, at import):
 - sign-in off (one person, this computer), address 127.0.0.1 only
-- its data folder: ~/.omnigrab/clipping (movable from Clip settings, Storage)
-- the speech model folder OmniGrab already uses, so the 480 MB model is downloaded once for both
-- the ffmpeg OmniGrab found, and no separate update notices
-- the one OmniGrab page that may show it in a frame
+- its data folder: ~/.grabhawk/clipping (movable from Clip settings, Storage)
+- the speech model folder GrabHawk already uses, so the 480 MB model is downloaded once for both
+- the ffmpeg GrabHawk found, and no separate update notices
+- the one GrabHawk page that may show it in a frame
 """
 import os
 import socket
@@ -44,25 +44,25 @@ def start(app_dir, model_dir, frame_origin, ffmpeg="", log=print, pick_folder=No
     state.update(error="", missing="", ready=False)
     port = next((p for p in PORTS if _free(p)), 0)
     if not port:
-        state["error"] = "Ports 8765 to 8775 are all in use. Close the other OmniGrab window, then start OmniGrab again."
+        state["error"] = "Ports 8765 to 8775 are all in use. Close the other GrabHawk window, then start GrabHawk again."
         return
     state["port"] = port
     data = os.path.join(app_dir, "clipping")
     os.makedirs(data, exist_ok=True)
     env = {
-        "OMNICLIP_ACCOUNTS": "0", "OMNICLIP_HOST": "127.0.0.1", "OMNICLIP_PORT": str(port),
-        "OMNICLIP_PUBLIC_URL": f"http://127.0.0.1:{port}",
-        "OMNICLIP_DEFAULT_DATA": data, "OMNICLIP_STORAGE_FILE": os.path.join(data, "storage.json"),
-        "OMNICLIP_MODELS": os.path.join(model_dir, "sherpa"),
-        "OMNICLIP_UPDATE_CHECK": "0", "OMNICLIP_OPEN_BROWSER": "0", "OMNICLIP_AUTO_RELOAD": "0",
-        "OMNICLIP_FRAME_ANCESTORS": frame_origin, "OMNICLIP_EARN_ONLY": "0",
-        "OMNICLIP_FETCH_MODEL": "0",  # the 480 MB speech model only when the first clips are made, never just for opening OmniGrab
+        "GRABCLIP_ACCOUNTS": "0", "GRABCLIP_HOST": "127.0.0.1", "GRABCLIP_PORT": str(port),
+        "GRABCLIP_PUBLIC_URL": f"http://127.0.0.1:{port}",
+        "GRABCLIP_DEFAULT_DATA": data, "GRABCLIP_STORAGE_FILE": os.path.join(data, "storage.json"),
+        "GRABCLIP_MODELS": os.path.join(model_dir, "sherpa"),
+        "GRABCLIP_UPDATE_CHECK": "0", "GRABCLIP_OPEN_BROWSER": "0", "GRABCLIP_AUTO_RELOAD": "0",
+        "GRABCLIP_FRAME_ANCESTORS": frame_origin, "GRABCLIP_EARN_ONLY": "0",
+        "GRABCLIP_FETCH_MODEL": "0",  # the 480 MB speech model only when the first clips are made, never just for opening GrabHawk
     }
     if ffmpeg:
-        env["OMNICLIP_FFMPEG_DIR"] = os.path.dirname(ffmpeg)
+        env["GRABCLIP_FFMPEG_DIR"] = os.path.dirname(ffmpeg)
     for k, v in env.items():
         os.environ[k] = v
-    threading.Thread(target=_run, args=(log, pick_folder), daemon=True, name="omniclip").start()
+    threading.Thread(target=_run, args=(log, pick_folder), daemon=True, name="grabclip").start()
 
 
 def _run(log, pick_folder=None):
@@ -80,7 +80,7 @@ def _run(log, pick_folder=None):
         threading.Thread(target=_mark_ready, daemon=True).start()
         _server.run()
         if not state["ready"]:
-            state["error"] = "The clip studio stopped while starting. See omnigrab.log."
+            state["error"] = "The clip studio stopped while starting. See grabhawk.log."
     except ModuleNotFoundError as ex:   # a part it needs (fastapi, uvicorn, ...) is not installed yet: the Clips page offers to install it
         state["missing"] = (ex.name or str(ex)).split(".")[0][:60]
         state["error"] = f"The clip studio needs a part that is not installed yet ({state['missing']})."
@@ -102,7 +102,7 @@ def _mark_ready():
 
 
 def busy():
-    """Is the clip studio making clips or recording a stream right now? Then OmniGrab stays open in the background."""
+    """Is the clip studio making clips or recording a stream right now? Then GrabHawk stays open in the background."""
     if not state["ready"]:
         return False
     try:
@@ -127,7 +127,7 @@ def public():
 
 
 # ---------------------------------------------------------------- one AI key for the whole app
-# The key set in Clips > Clip settings > AI also translates OmniGrab into a new language (Settings > Another language).
+# The key set in Clips > Clip settings > AI also translates GrabHawk into a new language (Settings > Another language).
 AI_CFG = {"provider": "clipstudio", "model": "", "key": "", "url": ""}
 AI_BASES = {"clipstudio": ""}
 _PAIRS = {"type": "ARRAY", "items": {"type": "OBJECT", "properties": {"k": {"type": "STRING"}, "v": {"type": "STRING"}}, "required": ["k", "v"]}}
