@@ -122,7 +122,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True, "clip_watch": True,
+    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True, "clip_watch": True, "tours": [], "tours_off": False,
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -509,6 +509,14 @@ def public_settings(s):
     return out
 
 
+TOUR_PAGES = ("home", "download", "convert", "subtitles", "queue", "history", "settings", "clips")
+
+
+def clean_tours(v):
+    """Which sections already showed their tour: a short list of known page names."""
+    return sorted({x for x in v if x in TOUR_PAGES}) if isinstance(v, list) else []
+
+
 def clean_settings(raw):
     """Validate settings.json on load so a damaged or tampered file can never break or abuse the app."""
     raw = raw if isinstance(raw, dict) else {}
@@ -523,8 +531,9 @@ def clean_settings(raw):
     pick("ui_mode", ("easy", "pro"))
     s["lang"] = raw.get("lang") if raw.get("lang") in langpk.BUILTIN or raw.get("lang") in langpk.packs(LANG_DIRS) else ""
     s["fx"] = "reduced" if raw.get("fx") in ("reduced", "low", "off") else "full"
-    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch"):
+    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch", "tours_off"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
+    s["tours"] = clean_tours(raw.get("tours"))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
         try:
             s[k] = max(lo, min(hi, int(raw.get(k, DEFAULT_SETTINGS[k]))))

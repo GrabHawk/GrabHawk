@@ -236,9 +236,11 @@ class QueueBase:
             if px and not PROXY_RE.match(px):
                 raise ValueError("The proxy address is not valid. Use something like http://127.0.0.1:8080")
             new["proxy"] = px
-        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch"):
+        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch", "tours_off"):
             if k in data:
                 new[k] = bool(data[k])
+        if "tours" in data:
+            new["tours"] = clean_tours(data["tours"])
         for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
             if k in data:
                 try:
@@ -348,7 +350,10 @@ class QueueBase:
         size = 0
         for fp in t.files:
             try:
-                size += os.path.getsize(fp)
+                if os.path.isdir(fp):   # pages of a PDF, or an unpacked archive
+                    size += sum(os.path.getsize(os.path.join(r, n)) for r, _d, fs in os.walk(fp) for n in fs)
+                else:
+                    size += os.path.getsize(fp)
             except OSError:
                 pass
         if not self.settings.get("save_history", True):
