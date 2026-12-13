@@ -770,15 +770,52 @@ def screen_center(w, h):
         return None
 
 
+def app_window_up():
+    """True once the OmniGrab browser window is on screen (Windows): a visible Chrome/Edge window showing our page."""
+    if not WIN:
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        found = []
+        proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+
+        def each(h, _):
+            if not u.IsWindowVisible(h):
+                return True
+            cls = ctypes.create_unicode_buffer(64)
+            u.GetClassNameW(h, cls, 64)
+            if not cls.value.startswith("Chrome_WidgetWin"):
+                return True
+            n = u.GetWindowTextLengthW(h)
+            b = ctypes.create_unicode_buffer(n + 1)
+            u.GetWindowTextW(h, b, n + 1)
+            if b.value == "OmniGrab" or f"127.0.0.1:{PORT}" in b.value:
+                found.append(h)
+                return False
+            return True
+        u.EnumWindows(proto(each), 0)
+        return bool(found)
+    except Exception:  # noqa: BLE001 - fall back to waiting for the page
+        return False
+
+
 def splash_closer(started):
-    """The start-up picture stays until the window has painted its own start-up screen (the same picture), then goes."""
+    """The start-up picture goes as soon as the app window is on screen, so the two never sit on top of each other."""
     while True:
         time.sleep(0.1)
-        if SEEN_PAGE and time.time() - SEEN_PAGE > 0.6:
+        if SEEN_PAGE and time.time() - SEEN_PAGE > 0.25:
+            why = "page"
             break
-        if SEEN_UI or time.time() - started > 25:
+        if app_window_up():
+            why = "window"
+            break
+        if SEEN_UI or time.time() - started > 20:
+            why = "time"
             break
     close_splash()
+    log(f"start-up picture closed after {time.time() - started:.1f}s ({why})")
 
 
 def launch_ui(url):

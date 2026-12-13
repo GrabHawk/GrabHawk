@@ -1033,6 +1033,16 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 .sbs-t b{font-size:14.5px}
 .sbs-t span{color:var(--muted);font-size:12.5px}
 @media (max-width:860px){.sbshow{grid-template-columns:1fr}}
+
+/* the window title bar already shows the OmniGrab logo and name, so the bar inside the app does not repeat them */
+.topbar .brand{visibility:hidden;width:0;overflow:hidden;margin:0;padding:0}
+/* every section opens with the same soft light behind it as the clip studio */
+.main .page:not(:has(.dlhero))::before{content:"";position:absolute;z-index:-1;left:50%;top:10px;width:min(1000px,110%);height:420px;translate:-50% 0;pointer-events:none;
+  background:radial-gradient(ellipse 45% 50% at 50% 30%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 72%);filter:blur(10px);opacity:0}
+.main .page.on:not(:has(.dlhero))::before,.main .page.on .dlhero::before{animation:pglowin 1.2s var(--glide) .05s both,pglow 7s ease-in-out 1.3s infinite alternate}
+@keyframes pglowin{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
+@keyframes pglow{from{opacity:1;scale:1}to{opacity:.62;scale:1.07}}
+[data-theme=light] .main .page:not(:has(.dlhero))::before{background:radial-gradient(ellipse 45% 50% at 50% 30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%)}
 </style>
 </head>
 <body class="booting">
