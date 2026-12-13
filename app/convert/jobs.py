@@ -1,7 +1,7 @@
-"""Converting files: video, audio, pictures, caption files and documents. Part of OmniGrab's job queue.
+"""Converting files: video, audio, pictures, caption files and documents. Part of GrabHawk's job queue.
 
 convert/formats.py decides what each file can become; this file puts the work on the queue and runs it."""
-from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of OmniGrab
+from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 from convert import formats as fm
 
 fm.set_forbidden(EXTRA_FORBIDDEN)
@@ -63,12 +63,12 @@ class ConvertJobs:
                 if fmt not in fm.IMAGE_FMTS:
                     raise ValueError(f"{os.path.basename(p)} can't become {fmt}.")
                 if p.lower().endswith((".heic", ".heif")) and not fm.HEIF:
-                    raise ValueError("The HEIC photo reader is missing. Download OmniGrab again.")
+                    raise ValueError("The HEIC photo reader is missing. Download GrabHawk again.")
             elif k == "pdf":
                 if fmt in fm.PDF_FMTS["image"] + ("TXT",):
                     job = "convert_pdf"
                     if not fm.pdfium_ok():
-                        raise ValueError("The PDF reader is missing. Download OmniGrab again.")
+                        raise ValueError("The PDF reader is missing. Download GrabHawk again.")
                 elif fmt in ("DOCX", "ODT"):
                     job = "convert_doc"
                     if not fm.office():
@@ -92,7 +92,7 @@ class ConvertJobs:
                 if not fm.office():
                     raise ValueError("Documents need LibreOffice, a free office app. Press Install LibreOffice on the Convert page, then try again.")
             else:
-                raise ValueError("OmniGrab can't convert this kind of file yet.")
+                raise ValueError("GrabHawk can't convert this kind of file yet.")
             fol = chosen or os.path.dirname(p)
             try:
                 fol = sec.clean_folder(fol, EXTRA_FORBIDDEN)
@@ -138,7 +138,7 @@ class ConvertJobs:
     def run_convert_img(self, t):
         c = t.opts["conv"]
         if not fm.pillow_ok():
-            raise ValueError("The picture converter is missing. Download OmniGrab again.")
+            raise ValueError("The picture converter is missing. Download GrabHawk again.")
         t.status, t.detail, t.progress = "Downloading", f"Converting to {c['fmt']}", 0.3
         if os.path.getsize(t.src) > fm.MAX_IMAGE:
             raise ValueError("That picture is too large.")
@@ -227,7 +227,7 @@ class ConvertJobs:
         for suf in (".tar",):   # name.tar.gz -> name
             if stem.lower().endswith(suf):
                 stem = stem[: -len(suf)]
-        tmp = tempfile.mkdtemp(prefix="omnigrab_arc_", dir=o["folder"])
+        tmp = tempfile.mkdtemp(prefix="grabhawk_arc_", dir=o["folder"])
         try:
             inner = os.path.join(tmp, "x")
             os.makedirs(inner)

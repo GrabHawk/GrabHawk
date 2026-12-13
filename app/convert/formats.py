@@ -1,12 +1,12 @@
 """What a file can become, and the converters that are not FFmpeg.
 
-Every kind of file OmniGrab can change:
+Every kind of file GrabHawk can change:
   video     -> other video types, GIF, audio, or one picture from it   (FFmpeg, core/media.py)
   audio     -> other audio types                                      (FFmpeg)
   picture   -> JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, PDF               (Pillow)
   captions  -> SRT, VTT, ASS, TXT                                     (core/media.py)
   documents -> PDF, Word, OpenDocument, RTF, TXT, HTML, Excel, CSV, PowerPoint
-               (LibreOffice, a free office app; only when it is installed, OmniGrab offers to install it)
+               (LibreOffice, a free office app; only when it is installed, GrabHawk offers to install it)
   PDF       -> pictures of the pages (PNG, JPG), plain text (pypdfium2), Word or OpenDocument (LibreOffice)
   HEIC      -> any picture type (pi-heif reads iPhone photos)
   SVG       -> PNG or PDF (LibreOffice)
@@ -108,7 +108,7 @@ def doc_family(path):
 
 
 def clean_path(path):
-    """A file the person chose: real, readable, not in a system folder, and a kind OmniGrab can convert."""
+    """A file the person chose: real, readable, not in a system folder, and a kind GrabHawk can convert."""
     p = str(path if path is not None else "").strip().strip('"')
     ext = os.path.splitext(p)[1].lower()
     if ext in NOT_YET:
@@ -342,7 +342,7 @@ def convert_doc(src, out, fmt, cancelled):
     if not exe:
         raise ValueError("Documents need LibreOffice, a free office app. Press Install LibreOffice on the Convert page, then try again.")
     want, ending = LO_FMT[fmt]
-    tmp = tempfile.mkdtemp(prefix="omnigrab_doc_")
+    tmp = tempfile.mkdtemp(prefix="grabhawk_doc_")
     try:
         prof = pathlib.Path(tmp, "profile").as_uri()   # its own settings folder, so it works while LibreOffice is open
         outdir = os.path.join(tmp, "out")
