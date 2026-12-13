@@ -73,6 +73,21 @@ The Convert page takes video, sound, pictures, caption files and documents and l
 menu of these files (`packaging/make_context_menu.py` writes it into `OmniGrab.iss`). A pick there converts straight away
 next to the original, using the running OmniGrab if it is open.
 
+## Browser button, copied links and problem reports
+
+- **Browser button** (`extension/`, installed next to the app as `browser-extension`): a Chrome or Edge extension that adds
+  a Download button under YouTube videos and Shorts, and "Download with OmniGrab" to the right-click menu. It opens an
+  `omnigrab://download?url=...&kind=video|audio` link, which the Windows installer (and `Install on Linux.sh`) registers.
+  OmniGrab then only offers the link; nothing downloads until Download is pressed in the app. Add it with
+  chrome://extensions > Developer mode > Load unpacked (Settings > General > Browser button shows the steps).
+- **Copied links:** while the window is in front, OmniGrab looks at the clipboard every few seconds. Only a single web
+  link is ever read back (`core/helpers.py`); it offers to download it. Settings > General > Notice copied links turns it off.
+- **Report a problem:** Settings > General, or the Report button on an error. The person reads the whole text first; keys,
+  tokens, cookies and the home folder are hidden. Sending opens a new GitHub issue with it.
+- **yt-dlp in the built app:** pip cannot run inside the exe, so `core/ytdlp_live.py` checks once a day for a newer yt-dlp
+  release, downloads the official `yt-dlp` package, checks its SHA-256 and uses it from the next start. If that copy is
+  broken, the built-in one is used and the copy removed.
+
 ## If links do not download
 
 YouTube now needs the **Deno** helper and the `yt-dlp[default]` package. Open **Settings > Check my setup**, run the check and press the button next to anything red.

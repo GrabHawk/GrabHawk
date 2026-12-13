@@ -71,6 +71,20 @@ Categories=AudioVideo;Video;
 Terminal=false
 DESK
 ln -sf "$APPDIR/OmniGrab" "$HOME/.local/bin/omnigrab"
+cp -a extension "$APPDIR/browser-extension" 2>/dev/null
+# omnigrab:// links from the OmniGrab browser button (they only offer the link in the app)
+cat > "$HOME/.local/share/applications/omnigrab-link.desktop" <<DESK
+[Desktop Entry]
+Type=Application
+Name=OmniGrab link
+Exec="$APPDIR/OmniGrab" --link %u
+Icon=$APPDIR/omnigrab.png
+MimeType=x-scheme-handler/omnigrab;
+NoDisplay=true
+Terminal=false
+DESK
+command -v xdg-mime >/dev/null && xdg-mime default omnigrab-link.desktop x-scheme-handler/omnigrab 2>/dev/null
+command -v update-desktop-database >/dev/null && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null
 
 echo
 echo "  ${G}${B}Done. OmniGrab is in your apps menu and opens now.${N}"
