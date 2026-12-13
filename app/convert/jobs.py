@@ -29,11 +29,14 @@ class ConvertJobs:
                 extra = {}
             if p.lower().endswith(".gif") and extra.get("frames", 1) > 1 and media.tool("ffmpeg"):
                 t["groups"].append({"id": "video", "label": "Video", "fmts": [fm._fmt("MP4"), fm._fmt("WEBM")]})
+        elif k == "pdf":
+            extra = {"pages": fm.pdf_pages(p)}
+            thumb = fm.pdf_thumb(p, THUMB_DIR)
         return {"name": os.path.basename(p), "path": p, "kind": k, "family": fm.doc_family(p) if k == "doc" else "",
                 "size": info.get("size") or os.path.getsize(p), "duration": info.get("duration") or 0,
                 "width": info.get("width") or extra.get("width") or 0, "height": info.get("height") or extra.get("height") or 0,
                 "has_video": bool(info.get("has_video")), "has_audio": bool(info.get("has_audio")),
-                "vcodec": info.get("vcodec", ""), "acodec": info.get("acodec", ""), "thumb": thumb, **t}
+                "vcodec": info.get("vcodec", ""), "acodec": info.get("acodec", ""), "thumb": thumb, "pages": extra.get("pages", 0), **t}
 
     def add_convert(self, files, opts):
         if not isinstance(files, list) or not files:
@@ -59,6 +62,25 @@ class ConvertJobs:
                 job = "convert_img"
                 if fmt not in fm.IMAGE_FMTS:
                     raise ValueError(f"{os.path.basename(p)} can't become {fmt}.")
+                if p.lower().endswith((".heic", ".heif")) and not fm.HEIF:
+                    raise ValueError("The HEIC photo reader is missing. Download OmniGrab again.")
+            elif k == "pdf":
+                if fmt in fm.PDF_FMTS["image"] + ("TXT",):
+                    job = "convert_pdf"
+                    if not fm.pdfium_ok():
+                        raise ValueError("The PDF reader is missing. Download OmniGrab again.")
+                elif fmt in ("DOCX", "ODT"):
+                    job = "convert_doc"
+                    if not fm.office():
+                        raise ValueError("Turning a PDF into Word needs LibreOffice, a free office app. Press Install LibreOffice on the Convert page, then try again.")
+                else:
+                    raise ValueError(f"{os.path.basename(p)} can't become {fmt}.")
+            elif k == "archive":
+                job = "convert_arc"
+                if fmt not in fm.ARC_FMTS:
+                    raise ValueError(f"{os.path.basename(p)} can't become {fmt}.")
+                if (fmt == "7Z" or fm.arc_type(p) not in ("zip", "tar")) and not fm.sevenzip():
+                    raise ValueError("7Z and RAR archives need 7-Zip, a free app. Press Install 7-Zip on the Convert page, then try again.")
             elif k == "subs":
                 job = "convert_sub"
                 if fmt not in fm.SUB_FMTS:
@@ -83,7 +105,7 @@ class ConvertJobs:
         for t in made:
             if not t.thumb:
                 threading.Thread(target=lambda x=t: setattr(x, "thumb", x.thumb or self.local_thumb(x.src) or
-                                                            (fm.image_thumb(x.src, THUMB_DIR) if fm.kind_of(x.src) == "image" else "")), daemon=True).start()
+                                                            (fm.image_thumb(x.src, THUMB_DIR) if fm.kind_of(x.src) == "image" else fm.pdf_thumb(x.src, THUMB_DIR) if fm.kind_of(x.src) == "pdf" else "")), daemon=True).start()
         return {"added": len(made)}
 
     def _target(self, t, ext):
@@ -153,3 +175,83 @@ class ConvertJobs:
                 os.remove(out)
             raise
         self._finish_local(t, out)
+
+    def run_convert_pdf(self, t):
+        c = t.opts["conv"]
+        if os.path.getsize(t.src) > fm.MAX_DOC:
+            raise ValueError("That PDF is too large.")
+        t.status, t.detail, t.progress = "Downloading", f"Converting to {c['fmt']}", 0.05
+        prog = self._prog(t, f"Converting to {c['fmt']}")
+        if c["fmt"] == "TXT":
+            out = self._target(t, ".txt")
+            try:
+                fm.pdf_to_text(t.src, out, prog, lambda: t.cancel)
+            except BaseException:
+                if os.path.exists(out):
+                    os.remove(out)
+                raise
+            return self._finish_local(t, out)
+        o = t.opts
+        os.makedirs(o["folder"], exist_ok=True)
+        if shutil.disk_usage(o["folder"]).free < 200 * 1048576:
+            raise ValueError("Not enough free disk space in this folder.")
+        ext = ".jpg" if c["fmt"] == "JPG" else ".png"
+        stem, n = media.safe_stem(t.src), 2
+        base = os.path.join(o["folder"], f"{stem} (pages)")
+        while os.path.exists(base) or os.path.exists(base + ext):   # free as a folder (many pages) and as a file (one page)
+            base = os.path.join(o["folder"], f"{stem} (pages {n})")
+            n += 1
+        made = ""
+        try:
+            made = fm.pdf_to_images(t.src, base, c["fmt"], prog, lambda: t.cancel, max_side=int(c.get("max_side") or 0))
+        except BaseException:
+            for p in (base, base + ext):
+                if os.path.isdir(p):
+                    shutil.rmtree(p, ignore_errors=True)
+                elif os.path.exists(p):
+                    os.remove(p)
+            raise
+        self._finish_local(t, made)
+
+    def run_convert_arc(self, t):
+        import tempfile
+        c, o = t.opts["conv"], t.opts
+        if os.path.getsize(t.src) > fm.MAX_ARC:
+            raise ValueError("That archive is too large.")
+        os.makedirs(o["folder"], exist_ok=True)
+        need = os.path.getsize(t.src) * 3 + 200 * 1048576
+        if shutil.disk_usage(o["folder"]).free < need:
+            raise ValueError("Not enough free disk space in this folder.")
+        t.status, t.detail, t.progress = "Downloading", "Unpacking", 0.15
+        stem = media.safe_stem(t.src)
+        for suf in (".tar",):   # name.tar.gz -> name
+            if stem.lower().endswith(suf):
+                stem = stem[: -len(suf)]
+        tmp = tempfile.mkdtemp(prefix="omnigrab_arc_", dir=o["folder"])
+        try:
+            inner = os.path.join(tmp, "x")
+            os.makedirs(inner)
+            fm.unpack(t.src, inner, lambda: t.cancel)
+            only = os.listdir(inner)
+            if len(only) == 1 and os.path.isdir(os.path.join(inner, only[0])):   # everything sits in one folder: use that one
+                inner = os.path.join(inner, only[0])
+            if c["fmt"] == "FOLDER":
+                dest = os.path.join(o["folder"], stem)
+                n = 2
+                while os.path.exists(dest):
+                    dest = os.path.join(o["folder"], f"{stem} ({n})")
+                    n += 1
+                os.replace(inner, dest)
+                return self._finish_local(t, dest)
+            t.detail, t.progress = f"Packing as {c['fmt']}", 0.6
+            ext = {"ZIP": ".zip", "TGZ": ".tar.gz", "TAR": ".tar", "7Z": ".7z"}[c["fmt"]]
+            out = media.unique_path(o["folder"], stem, " (converted)", ext)
+            try:
+                fm.pack(inner, out, c["fmt"], lambda: t.cancel)
+            except BaseException:
+                if os.path.exists(out):
+                    os.remove(out)
+                raise
+            self._finish_local(t, out)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
