@@ -346,7 +346,7 @@ def detect_language(model_dir, a, key="base"):
 
 
 def transcribe(wav, language, task, model, model_dir, on_progress=None, on_status=None, cancelled=None):
-    """[{'w','s','e'}...] and the language. English uses Parakeet when its model is here (or English is chosen);
+    """[{'w','s','e'}...] and the language. English uses Parakeet when its model is here (or English with "Accurate" is chosen);
     other languages, and translation, use Whisper."""
     cancelled = cancelled or (lambda: False)
     on_status = on_status or (lambda m: None)
@@ -360,7 +360,8 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
         lang = detect_language(model_dir, a, key)
         if lang == "hi":
             lang = "ur"  # spoken Hindi and Urdu are one language; Whisper writes it far better in Urdu mode (tested)
-    use_en = task == "transcribe" and lang == "en" and (ready(model_dir, "en") or language == "en")
+    # the big English model (482 MB) only when it is already here or "Accurate" was chosen: a first download stays small
+    use_en = task == "transcribe" and lang == "en" and (ready(model_dir, "en") or (language == "en" and key == "small"))
     if use_en:
         ensure(model_dir, "en", on_status, cancelled)
         on_status("Loading the speech model")
@@ -397,7 +398,7 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
         words += _spread(text, seg, x)
         on_progress((i + 1) / max(1, len(pieces)), "")
     found = lang or (max(langs, key=langs.get) if langs else "")
-    if found == "en" and task == "transcribe" and not ready(model_dir, "en"):
+    if found == "en" and task == "transcribe" and key == "small" and not ready(model_dir, "en"):
         threading.Thread(target=lambda: _quiet_ensure(model_dir, "en"), daemon=True).start()  # better English next time
     return _finish(words), found
 
