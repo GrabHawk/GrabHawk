@@ -1,7 +1,7 @@
-"""Writes the Windows right-click menu into OmniGrab.iss (between the CONTEXT MENU markers).
+"""Writes the Windows right-click menu into GrabHawk.iss (between the CONTEXT MENU markers).
 
-Right-click a video, song, picture, caption file or document in File Explorer > OmniGrab >
-"Convert with OmniGrab..." (opens the Convert page with the file) or "Convert to MP3" and the like (converts at once,
+Right-click a video, song, picture, caption file or document in File Explorer > GrabHawk >
+"Convert with GrabHawk..." (opens the Convert page with the file) or "Convert to MP3" and the like (converts at once,
 the new file goes next to the old one). Run it again after changing the lists below:  python packaging/make_context_menu.py
 Windows 11 shows this menu under "Show more options".
 """
@@ -9,7 +9,7 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ISS = os.path.join(HERE, "OmniGrab.iss")
+ISS = os.path.join(HERE, "GrabHawk.iss")
 
 VIDEO = ["mp4", "mkv", "webm", "mov", "avi", "wmv", "flv", "m4v", "mpg", "mpeg", "ts", "3gp", "mts", "m2ts", "vob", "ogv"]
 AUDIO = ["mp3", "m4a", "wav", "flac", "opus", "ogg", "aac", "wma", "aiff", "ac3", "amr", "m4b"]
@@ -40,13 +40,15 @@ def lines():
     exe = '{app}\\{#MyAppExeName}'
     for kind, exts in (("video", VIDEO), ("audio", AUDIO), ("image", IMAGE), ("subs", SUBS), ("word", WORD), ("sheet", SHEET), ("slide", SLIDE), ("pdf", PDF), ("heic", HEIC), ("archive", ARCHIVE)):
         for ext in exts:
-            key = f"Software\\Classes\\SystemFileAssociations\\.{ext}\\shell\\OmniGrab"
+            key = f"Software\\Classes\\SystemFileAssociations\\.{ext}\\shell\\GrabHawk"
             base = f'Root: HKA; Subkey: "{key}"; Tasks: contextmenu'
-            out.append(f'{base}; ValueType: string; ValueName: "MUIVerb"; ValueData: "OmniGrab"; Flags: uninsdeletekey')
+            # the menu from before the rename (OmniGrab) is taken away, so it is not shown twice
+            out.append(f'Root: HKA; Subkey: "Software\\Classes\\SystemFileAssociations\\.{ext}\\shell\\OmniGrab"; ValueType: none; Flags: deletekey')
+            out.append(f'{base}; ValueType: string; ValueName: "MUIVerb"; ValueData: "GrabHawk"; Flags: uninsdeletekey')
             out.append(f'{base}; ValueType: string; ValueName: "Icon"; ValueData: "{exe},0"')
             out.append(f'{base}; ValueType: string; ValueName: "SubCommands"; ValueData: ""')
             sub = f'Root: HKA; Subkey: "{key}\\shell\\01open'
-            out.append(f'{sub}"; Tasks: contextmenu; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert with OmniGrab..."')
+            out.append(f'{sub}"; Tasks: contextmenu; ValueType: string; ValueName: "MUIVerb"; ValueData: "Convert with GrabHawk..."')
             out.append(f'{sub}\\command"; Tasks: contextmenu; ValueType: string; ValueName: ""; ValueData: """{exe}"" --open ""%1"""')
             for i, fmt in enumerate(f for f in QUICK[kind] if f.lower() != ext and not (ext in ("jpg", "jpeg", "jfif") and f == "JPG") and not (ext in ("tif", "tiff") and f == "TIFF")):
                 sk = f'Root: HKA; Subkey: "{key}\\shell\\{i + 2:02d}{fmt.lower()}'
