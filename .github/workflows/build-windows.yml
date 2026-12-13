@@ -1,8 +1,8 @@
-# Builds OmniGrab.exe and the Setup installer on a free Windows machine from GitHub.
+# Builds GrabHawk.exe and the Setup installer on a free Windows machine from GitHub.
 # Open the Actions tab, pick "Build Windows app" and press "Run workflow".
 # After 10 to 15 minutes the installers appear under "Artifacts" at the bottom of the run.
-# To send an update to everyone who has OmniGrab: tick "Publish as an update" when you press Run workflow
-# (or push any tag). The build then goes on the Releases page, and every installed OmniGrab shows an
+# To send an update to everyone who has GrabHawk: tick "Publish as an update" when you press Run workflow
+# (or push any tag). The build then goes on the Releases page, and every installed GrabHawk shows an
 # "update is ready" popup within a day (core/update.py reads the version and checksums written below).
 name: Build Windows app
 permissions:
@@ -60,26 +60,26 @@ jobs:
           python packaging/stamp_build.py
           $v = (Get-Content app/core/build_info.json | ConvertFrom-Json).version
           "version=$v" >> $env:GITHUB_OUTPUT
-      - name: Build OmniGrab.exe (recipe in packaging/OmniGrab.spec)
+      - name: Build GrabHawk.exe (recipe in packaging/GrabHawk.spec)
         shell: cmd
-        run: python -m PyInstaller --noconfirm --clean packaging/OmniGrab.spec
+        run: python -m PyInstaller --noconfirm --clean packaging/GrabHawk.spec
       - name: Check the exe
         shell: pwsh
         run: |
-          if (!(Test-Path dist/OmniGrab/OmniGrab.exe)) { throw "OmniGrab.exe was not made" }
-          "{0:N0} MB" -f ((Get-ChildItem dist/OmniGrab -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+          if (!(Test-Path dist/GrabHawk/GrabHawk.exe)) { throw "GrabHawk.exe was not made" }
+          "{0:N0} MB" -f ((Get-ChildItem dist/GrabHawk -Recurse | Measure-Object Length -Sum).Sum / 1MB)
       - name: Make the installer and portable zip
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
           New-Item -ItemType Directory -Force release | Out-Null
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q packaging/OmniGrab.iss
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q packaging/GrabHawk.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-          Compress-Archive -Path dist/OmniGrab/* -DestinationPath "release/OmniGrab-Windows-Portable.zip" -Force
+          Compress-Archive -Path dist/GrabHawk/* -DestinationPath "release/GrabHawk-Windows-Portable.zip" -Force
           Get-ChildItem release
       - uses: actions/upload-artifact@v4
         with:
-          name: OmniGrab
+          name: GrabHawk
           path: release/*
           compression-level: 0
 
@@ -90,25 +90,28 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: OmniGrab
+          name: GrabHawk
           path: out
       - name: Write the update details (version and checksums the app checks)
         env:
           NOTES: ${{ inputs.notes }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
+          # Copies installed before the rename (OmniGrab) look for OmniGrab-Setup.exe and an "OmniGrab-version" line.
+          if [ -f out/GrabHawk-Setup.exe ]; then cp out/GrabHawk-Setup.exe out/OmniGrab-Setup.exe; fi
           {
             if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
-            echo "OmniGrab for Windows: downloads, converts, Subtitle Studio and the clip studio."
+            echo "GrabHawk for Windows: downloads, converts, Subtitle Studio and the clip studio."
             echo 'Windows may show "Windows protected your PC" because the app is not signed yet. Choose More info, then Run anyway.'
             echo
+            echo "GrabHawk-version: $VERSION"
             echo "OmniGrab-version: $VERSION"
             (cd out && for f in *; do echo "sha256 $(sha256sum "$f" | cut -d' ' -f1)  $f"; done)
           } > body.md
           cat body.md
       - uses: softprops/action-gh-release@v2
         with:
-          name: OmniGrab ${{ needs.build.outputs.version }}
+          name: GrabHawk ${{ needs.build.outputs.version }}
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', needs.build.outputs.version) }}
           make_latest: true
           files: out/*
