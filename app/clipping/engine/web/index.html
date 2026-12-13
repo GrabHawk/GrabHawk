@@ -1026,6 +1026,38 @@ html.omnigrab #ov>:nth-child(n+5){animation-delay:.2s}
 html.omnigrab .dlg{animation:ogpop .45s var(--og-spring) both}
 @keyframes ogpop{from{opacity:0;transform:scale(.95) translateY(8px)}}
 @media (prefers-reduced-motion:reduce){html.omnigrab *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ===== Clips home: a calmer glow instead of letters, and two short videos floating beside the box ===== */
+html.omnigrab .hero{overflow:visible;isolation:isolate}
+html.omnigrab .hero .ga-bg{display:none}
+.og-glow{display:none}
+html.omnigrab .hero>.og-glow{display:block;position:absolute;inset:-10% 10% 0;z-index:0;pointer-events:none;
+  background:radial-gradient(40% 55% at 50% 40%,color-mix(in srgb,var(--og-accent) 22%,transparent),transparent 70%);filter:blur(10px);animation:ogbreath 7s ease-in-out infinite alternate}
+@keyframes ogbreath{to{opacity:.6;transform:scale(1.06)}}
+@media (min-width:1150px){
+  html.omnigrab .hero::before,html.omnigrab .hero::after{content:"";position:absolute;z-index:1;width:116px;height:206px;border-radius:20px;top:50%;
+    border:2px solid color-mix(in srgb,var(--og-text) 14%,transparent);box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 6px color-mix(in srgb,var(--og-panel) 70%,transparent);
+    background:
+      linear-gradient(#fff,#fff) 50% 78%/62% 8px no-repeat,
+      linear-gradient(#ffd23f,#ffd23f) 38% 70%/34% 8px no-repeat,
+      radial-gradient(60% 40% at 50% 30%,rgba(255,255,255,.22),transparent 70%),
+      linear-gradient(160deg,#2a1206,#7a2c0b 50%,var(--og-accent));
+    animation:ogfloat 6s ease-in-out infinite alternate}
+  html.omnigrab .hero::before{left:max(2%,calc(50% - 560px));transform:translateY(-50%) rotate(-7deg)}
+  html.omnigrab .hero::after{right:max(2%,calc(50% - 560px));transform:translateY(-50%) rotate(7deg);animation-delay:-3s;
+    background:
+      linear-gradient(#fff,#fff) 50% 78%/58% 8px no-repeat,
+      linear-gradient(#7ee0ff,#7ee0ff) 62% 70%/30% 8px no-repeat,
+      radial-gradient(60% 40% at 50% 30%,rgba(255,255,255,.2),transparent 70%),
+      linear-gradient(160deg,#0b1a2e,#17406b 50%,#2f7bbf)}
+}
+@keyframes ogfloat{to{margin-top:-14px}}
+html.omnigrab #add{position:relative;z-index:2;transition:box-shadow .4s var(--og-ease),border-color .3s}
+html.omnigrab #add:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--og-accent) 16%,transparent),0 24px 60px -30px var(--og-accent)}
+html.omnigrab .tiles .tile{position:relative;overflow:hidden}
+html.omnigrab .tiles .tile::after{content:"";position:absolute;inset:auto -20% -60% auto;width:70%;height:120%;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--og-accent) 14%,transparent),transparent);pointer-events:none;transition:opacity .4s;opacity:.0}
+html.omnigrab .tiles .tile:hover::after{opacity:1}
 </style>
 </head>
 <body>
@@ -1561,7 +1593,7 @@ function go(v, tab, fromHistory) {
   $("#app").classList.remove("open");
   const view = $("#view");
   if (window._gaStop) { window._gaStop(); window._gaStop = null; }
-  $("#heroSlot").innerHTML = v === "overview" ? `<section class="hero"><div class="ga-bg" id="appAscii" aria-hidden="true"></div><h2>What do you want to clip today?</h2>
+  $("#heroSlot").innerHTML = v === "overview" ? `<section class="hero"><div class="og-glow" aria-hidden="true"></div><div class="ga-bg" id="appAscii" aria-hidden="true"></div><h2>What do you want to clip today?</h2>
       <p>Paste a link or drop in videos. You get captioned shorts back.</p><div id="add"></div></section>` : "";
   if (v === "overview") view.innerHTML = `<div id="ov"></div>`;
   else if (v === "library") view.innerHTML = `<div id="add"></div><div id="jobs"></div>`;
@@ -1569,7 +1601,7 @@ function go(v, tab, fromHistory) {
   else if (v === "usage") { view.innerHTML = `<div id="usage"></div>`; loadUsage(); }
   else view.innerHTML = `<div id="stream"></div><div id="cbody"></div>`;   // the live player stays put across tabs: no restart, no rebuffer
   if ($("#add")) drawAdd(v === "overview" ? "hero" : "compact");
-  if (v === "overview" && window.GradientASCII) { try { window._gaStop = GradientASCII($("#appAscii"), {colors: (window.omnigrabAscii && window.omnigrabAscii()) || ["#c6f432", "#ffffff", "#dcf98a", "#ebfbb8", "#f7fde6"], shape: "horizon", lightMode: !(window.omnigrabAscii && !document.documentElement.classList.contains("light")), cellSize: 16, density: 0.8, glyphOpacity: 0.26, gradientOpacity: 0.32, glow: 0.06, grain: 0.06, mouseInteraction: false, clickEffect: "none"}); } catch {} }
+  if (v === "overview" && window.GradientASCII && !document.documentElement.classList.contains("omnigrab")) { try { window._gaStop = GradientASCII($("#appAscii"), {colors: (window.omnigrabAscii && window.omnigrabAscii()) || ["#c6f432", "#ffffff", "#dcf98a", "#ebfbb8", "#f7fde6"], shape: "horizon", lightMode: !(window.omnigrabAscii && !document.documentElement.classList.contains("light")), cellSize: 16, density: 0.8, glyphOpacity: 0.26, gradientOpacity: 0.32, glow: 0.06, grain: 0.06, mouseInteraction: false, clickEffect: "none"}); } catch {} }
   if (v === "settings") drawSettings();
   if (v.startsWith("c:")) setTab(S.ctab);
   $("#main").scrollTo(0, 0); render();
