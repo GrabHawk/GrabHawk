@@ -998,6 +998,34 @@ html.omnigrab .btn.primary svg{color:currentColor}
 :where(html.omnigrab) .tr-chip.on{color:var(--og-onacc)}
 :where(html.omnigrab) .tr-x{background:var(--og-panel)}
 :where(html.omnigrab) .tr-back:hover{background:var(--og-raise)}
+
+/* ===== OmniGrab look: same headings, cards, spacing and motion as the rest of the app ===== */
+html.omnigrab{--og-spring:linear(0,.008,.032 2.6%,.126 5.6%,.29 9.1%,.533 14.4%,.731 19.8%,.862 25.2%,.94 30.6%,.985 36.2%,1.009 42.3%,1.018 49.3%,1.015 57.6%,1.004 70.6%,1);--og-ease:cubic-bezier(.23,1,.32,1)}
+html.omnigrab .topbar{padding:18px 32px 10px;min-height:64px}
+html.omnigrab .topbar h1{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+html.omnigrab .topbar #subtitle{font-size:13.5px;color:var(--og-muted);margin-top:3px}
+html.omnigrab .content{padding-bottom:120px}
+html.omnigrab .hero{padding-top:36px;padding-bottom:46px}
+html.omnigrab .hero h2{font-size:clamp(24px,3.2vw,32px);letter-spacing:-.03em}
+html.omnigrab .hero .ga-bg{opacity:.38;-webkit-mask-image:radial-gradient(70% 80% at 50% 45%,#000 30%,transparent 78%);mask-image:radial-gradient(70% 80% at 50% 45%,#000 30%,transparent 78%)}
+html.omnigrab .card,html.omnigrab .tile{background:var(--og-panel);border-color:var(--og-line);border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 2px 8px rgba(0,0,0,.22);transition:border-color .25s var(--og-ease),transform .4s var(--og-spring),box-shadow .35s var(--og-ease)}
+html.omnigrab.light .card,html.omnigrab.light .tile{box-shadow:0 1px 2px rgba(20,20,10,.06),0 2px 8px rgba(20,20,10,.05)}
+html.omnigrab .tile:hover{transform:translateY(-2px);border-color:var(--og-line2)}
+html.omnigrab .card:hover{border-color:var(--og-line2)}
+html.omnigrab .btn{transition:transform .16s var(--og-ease),background-color .2s,border-color .2s,color .2s,box-shadow .25s}
+html.omnigrab .btn:active:not(:disabled){transform:scale(.97)}
+html.omnigrab .btn.primary{background:linear-gradient(180deg,var(--og-accent),var(--og-btn));border-color:transparent;box-shadow:0 8px 22px -10px var(--og-accent)}
+html.omnigrab .btn.primary:hover{background:linear-gradient(180deg,var(--og-accent),var(--og-btn-h))}
+html.omnigrab #view>*,html.omnigrab #ov>*,html.omnigrab .tiles>*{animation:ogwave .55s var(--og-spring) both}
+html.omnigrab #ov>:nth-child(2),html.omnigrab .tiles>:nth-child(2){animation-delay:.05s}
+html.omnigrab #ov>:nth-child(3),html.omnigrab .tiles>:nth-child(3){animation-delay:.1s}
+html.omnigrab #ov>:nth-child(4),html.omnigrab .tiles>:nth-child(4){animation-delay:.15s}
+html.omnigrab #ov>:nth-child(n+5){animation-delay:.2s}
+@keyframes ogwave{from{opacity:0;transform:translateY(10px)}}
+html.omnigrab .dlg{animation:ogpop .45s var(--og-spring) both}
+@keyframes ogpop{from{opacity:0;transform:scale(.95) translateY(8px)}}
+@media (prefers-reduced-motion:reduce){html.omnigrab *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
