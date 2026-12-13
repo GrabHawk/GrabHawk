@@ -337,6 +337,7 @@ class Handler(BaseHTTPRequestHandler):
             st = engine.state()
             st["inbox"] = [dict(e) for e in INBOX_EVENTS]
             st["office"] = bool(convert_formats.office())
+            st["sevenzip"] = bool(convert_formats.sevenzip())
             st["ai_ready"] = clipping.ai_ready()
             self._send(200, st)
         else:
@@ -603,6 +604,15 @@ class Handler(BaseHTTPRequestHandler):
             import webbrowser
             webbrowser.open("https://www.libreoffice.org/download/download-libreoffice/")
             return {"ok": True, "msg": "Install LibreOffice from the page that opened, then choose your file again."}
+        elif path == "/api/sevenzip_install":
+            # 7-Zip (free) opens 7Z and RAR archives and makes 7Z ones. ZIP and TAR need nothing.
+            if WIN:
+                ok = run_in_console(["winget", "install", "-e", "--id", "7zip.7zip", "--accept-source-agreements", "--accept-package-agreements"])
+                return {"ok": ok, "msg": "A window will install 7-Zip. When it finishes, choose your file again." if ok
+                        else "Install 7-Zip from 7-zip.org, then choose your file again."}
+            import webbrowser
+            webbrowser.open("https://www.7-zip.org/download.html")
+            return {"ok": True, "msg": "Install 7-Zip (p7zip on Linux) from the page that opened, then choose your file again."}
         elif path == "/api/sub_ai":
             # "Use AI for better results": fix wrongly heard words, or translate. Uses the AI key from Clip settings.
             if not clipping.ai_ready():
