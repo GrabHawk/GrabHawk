@@ -1,7 +1,7 @@
 """
-OmniGrab, shared part: settings, helpers and tools every feature uses.
+GrabHawk, shared part: settings, helpers and tools every feature uses.
 
-OmniGrab - download videos, audio, thumbnails and subtitles from YouTube,
+GrabHawk - download videos, audio, thumbnails and subtitles from YouTube,
 Instagram, TikTok, Facebook, X/Twitter, Reddit, Vimeo, Twitch and 1000+ more sites.
 
 Use it for your own content, Creative Commons content, or content you have
@@ -9,7 +9,7 @@ permission to download. Respect each site's terms and copyright law.
 
 Setup:   pip install -U yt-dlp        (optional: pip install pywebview)
 FFmpeg:  winget install Gyan.FFmpeg
-Run:     python app/omnigrab.py   (from the main OmniGrab folder)
+Run:     python app/grabhawk.py   (from the main GrabHawk folder)
 """
 import hashlib  # noqa: F401 - the imports here are shared by the feature folders (from core.app import *)
 import importlib
@@ -62,7 +62,7 @@ except ImportError:
     msg = "yt-dlp is missing.\n\nRun this in Command Prompt:\n  pip install -U yt-dlp"
     try:
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, msg, "OmniGrab", 0x10)
+        ctypes.windll.user32.MessageBoxW(0, msg, "GrabHawk", 0x10)
     except Exception:
         print(msg)
     raise SystemExit(1)
@@ -72,14 +72,23 @@ from core import media
 from core import security as sec
 from posting import hashtags as ht
 
-APP_NAME = "OmniGrab"
+APP_NAME = "GrabHawk"
 APP_VERSION = __import__("core.update", fromlist=["build_info"]).build_info()["version"]  # build time, written by packaging/stamp_build.py ("" from source)
-APP_DIR = os.path.join(os.path.expanduser("~"), ".omnigrab")
+
+
+def data_dir():
+    """~/.grabhawk; a copy used before the rename keeps its ~/.omnigrab folder (videos, clips, settings stay where they are)."""
+    home = os.path.expanduser("~")
+    new, old = os.path.join(home, ".grabhawk"), os.path.join(home, ".omnigrab")
+    return old if os.path.isdir(old) and not os.path.exists(new) else new
+
+
+APP_DIR = data_dir()
 SETTINGS_FILE = os.path.join(APP_DIR, "settings.json")
 HISTORY_FILE = os.path.join(APP_DIR, "history.json")
 QUEUE_FILE = os.path.join(APP_DIR, "queue.json")
 FROZEN = getattr(sys, "frozen", False)
-BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the app folder (OmniGrab/app)
+BASE_DIR = os.path.dirname(sys.executable) if FROZEN else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the app folder (GrabHawk/app)
 RES_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
 WIN = sys.platform.startswith("win")
 
@@ -194,11 +203,11 @@ def parse_time(txt):
         return None
 
 
-LOG_FILE = os.path.join(APP_DIR, "omnigrab.log")
+LOG_FILE = os.path.join(APP_DIR, "grabhawk.log")
 
 
 def log(msg):
-    """Short problem log in ~/.omnigrab/omnigrab.log (kept under 200 KB), so real causes can be checked later."""
+    """Short problem log in ~/.grabhawk/grabhawk.log (kept under 200 KB), so real causes can be checked later."""
     try:
         os.makedirs(APP_DIR, exist_ok=True)
         if os.path.isfile(LOG_FILE) and os.path.getsize(LOG_FILE) > 200_000:
@@ -223,7 +232,7 @@ SPEECH_MSG = {
     "offline": "The speech model could not be downloaded because this computer seems to be offline. Connect to the internet and press Try again. It is needed only once.",
     "blocked": "The speech model download was blocked or timed out (a firewall, VPN, proxy or a slow network). Press Try again; the app also tries a mirror. It resumes where it stopped.",
     "disk": "There is not enough free space to save the speech model (about 1 GB needed while it unpacks). Free some space and press Try again.",
-    "deep": "OmniGrab is in a folder too deep for Windows to load the speech engine. Move the OmniGrab folder somewhere short, like C:\\OmniGrab, and start it again.",
+    "deep": "GrabHawk is in a folder too deep for Windows to load the speech engine. Move the GrabHawk folder somewhere short, like C:\\GrabHawk, and start it again.",
     "engine": "The speech engine is not installed properly. On the Subtitles page press Install speech engine, then try again.",
     "broken": "The speech model could not be loaded. Press Download a fresh copy, then try again. If it keeps happening, press Copy details and send them.",
 }
@@ -378,7 +387,7 @@ def pick_folder(initial):
 
 
 def pick_files(kind, multi):
-    if kind == "any":   # the Convert page: everything OmniGrab can convert
+    if kind == "any":   # the Convert page: everything GrabHawk can convert
         from convert import formats as _fm
         exts = ";".join("*" + e for e in sorted(_fm.ALL_EXT))
     else:

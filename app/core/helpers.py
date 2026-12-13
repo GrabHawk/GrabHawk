@@ -3,7 +3,7 @@
 clipboard_link(): the text on the clipboard, but only when it is one web link (http or https, under 2,000 characters).
 Anything else (passwords, notes, numbers) is never returned or stored; it is read and dropped right here.
 
-problem_report(): a plain text the person can read before sending: the OmniGrab and Windows versions, which tools are
+problem_report(): a plain text the person can read before sending: the GrabHawk and Windows versions, which tools are
 present, the main settings and the last lines of the log. Home folder paths become ~, and anything that looks like a key,
 token, cookie or password is replaced with [hidden].
 """
@@ -104,8 +104,8 @@ def problem_report(app_version, ytdlp_version, log_file, settings, tools, note="
         "What happened (please write it here):",
         note.strip() or "",
         "",
-        "---- about this computer (made by OmniGrab, nothing secret) ----",
-        f"OmniGrab: {app_version or 'from source'}",
+        "---- about this computer (made by GrabHawk, nothing secret) ----",
+        f"GrabHawk: {app_version or 'from source'}",
         f"System: {platform.platform()} ({platform.machine()})",
         f"Python: {platform.python_version()}{' (built app)' if getattr(sys, 'frozen', False) else ''}",
         f"yt-dlp: {ytdlp_version}",

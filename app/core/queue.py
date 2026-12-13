@@ -1,5 +1,5 @@
-"""OmniGrab's job queue: one list of tasks (downloads, conversions, subtitles), run a few at a time, saved between starts."""
-from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of OmniGrab
+"""GrabHawk's job queue: one list of tasks (downloads, conversions, subtitles), run a few at a time, saved between starts."""
+from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 
 
 class Task:

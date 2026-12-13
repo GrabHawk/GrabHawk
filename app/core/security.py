@@ -1,4 +1,4 @@
-"""OmniGrab security helpers: strict input validation and safe network access.
+"""GrabHawk security helpers: strict input validation and safe network access.
 
 Everything the browser UI (or a corrupted settings file) can send to the app passes through
 these functions before it is used for files, folders, processes or network requests.
@@ -74,7 +74,7 @@ def clean_folder(path, extra_forbidden=()):
     norm = os.path.normcase(real)
     for bad in forbidden_roots(extra_forbidden):
         if norm == bad or norm.startswith(bad.rstrip(os.sep) + os.sep):
-            raise ValidationError("OmniGrab will not save into system or program folders. Choose another folder.")
+            raise ValidationError("GrabHawk will not save into system or program folders. Choose another folder.")
     if os.path.isfile(p):
         raise ValidationError("That path is a file, not a folder.")
     return p

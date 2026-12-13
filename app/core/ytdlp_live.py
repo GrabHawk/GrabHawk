@@ -3,8 +3,8 @@
 Sites change often and an old yt-dlp then stops working. Once a day (quietly, in the background) this asks GitHub for
 the newest yt-dlp release. When it is newer than the one in use, it downloads the official pure-Python build
 (the release asset named "yt-dlp", a zip of the yt_dlp package), checks it against the release's SHA2-256SUMS and
-keeps it in ~/.omnigrab/ytdlp/. The next time OmniGrab starts, activate() loads yt_dlp from that file instead of the
-copy inside the app. If that file is broken, OmniGrab falls back to its own copy and removes the file.
+keeps it in ~/.grabhawk/ytdlp/. The next time GrabHawk starts, activate() loads yt_dlp from that file instead of the
+copy inside the app. If that file is broken, GrabHawk falls back to its own copy and removes the file.
 
 activate() must run before anything imports yt_dlp.
 """
@@ -21,12 +21,19 @@ import urllib.request
 import zipfile
 import zipimport
 
-HOME = os.path.join(os.path.expanduser("~"), ".omnigrab", "ytdlp")
+def _data_dir():
+    """~/.grabhawk; a copy used before the rename keeps its ~/.omnigrab folder (videos, clips, settings stay where they are)."""
+    home = os.path.expanduser("~")
+    new, old = os.path.join(home, ".grabhawk"), os.path.join(home, ".omnigrab")
+    return old if os.path.isdir(old) and not os.path.exists(new) else new
+
+
+HOME = os.path.join(_data_dir(), "ytdlp")
 ZIP = os.path.join(HOME, "yt-dlp.zip")
 META = os.path.join(HOME, "version.json")
 API = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest"
 DL = "https://github.com/yt-dlp/yt-dlp/releases/download/{tag}/{name}"
-UA = {"User-Agent": "OmniGrab", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "GrabHawk", "Accept": "application/vnd.github+json"}
 TAG_RE = re.compile(r"^\d{4}\.\d{2}\.\d{2}(\.\d+)?$")
 ACTIVE = {"from": "app", "version": ""}
 

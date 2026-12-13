@@ -1,4 +1,4 @@
-"""Language packs for the OmniGrab interface.
+"""Language packs for the GrabHawk interface.
 
 English, Roman Urdu and Urdu live inside ui.html. Every other language is a JSON pack:
 
@@ -6,7 +6,7 @@ English, Roman Urdu and Urdu live inside ui.html. Every other language is a JSON
      "strings": {"nav.home": "होम", ...}}
 
 Built-in packs ship in the app's lang/ folder. Packs the user makes with the AI helper
-are saved in ~/.omnigrab/lang/ and are listed next to the built-in ones.
+are saved in ~/.grabhawk/lang/ and are listed next to the built-in ones.
 Missing strings fall back to English, so a half-finished pack still works.
 """
 import json
@@ -122,9 +122,9 @@ def slug_for(name):
 # ---------- making a pack with the AI helper ----------
 MAKE = {"state": "idle", "done": 0, "total": 0, "msg": "", "code": ""}
 
-SYSTEM = ("You translate the interface of a desktop app called OmniGrab (a video downloader, converter, subtitle and Shorts clip maker). "
+SYSTEM = ("You translate the interface of a desktop app called GrabHawk (a video downloader, converter, subtitle and Shorts clip maker). "
           "Translate every value of the JSON object you get into the language the user names. Keep the keys exactly. "
-          "Keep placeholders like {n}, {mb}, {s}, {d}, {t} unchanged. Keep product names (OmniGrab, YouTube, TikTok, FFmpeg, yt-dlp, MP3, MP4, Deno) unchanged. "
+          "Keep placeholders like {n}, {mb}, {s}, {d}, {t} unchanged. Keep product names (GrabHawk, YouTube, TikTok, FFmpeg, yt-dlp, MP3, MP4, Deno) unchanged. "
           "Use short, plain, friendly words a first-time computer user understands. Reply with one JSON object only, no notes.")
 
 

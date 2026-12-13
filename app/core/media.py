@@ -1,4 +1,4 @@
-"""OmniGrab media tools: probing, converting, caption files (SRT/VTT/ASS), animated captions, speech-to-text.
+"""GrabHawk media tools: probing, converting, caption files (SRT/VTT/ASS), animated captions, speech-to-text.
 
 Safety rules used everywhere in this module:
   * files must be real local files with a known media extension (no network paths, no system folders)
@@ -72,7 +72,7 @@ def clean_media_path(path, exts=MEDIA_EXT, extra_forbidden=(), max_bytes=None):
     norm = os.path.normcase(real)
     for bad in sec.forbidden_roots(extra_forbidden):
         if norm == bad or norm.startswith(bad.rstrip(os.sep) + os.sep):
-            raise sec.ValidationError("OmniGrab will not read files from system or program folders.")
+            raise sec.ValidationError("GrabHawk will not read files from system or program folders.")
     if max_bytes and os.path.getsize(real) > max_bytes:
         raise sec.ValidationError("That file is too large.")
     return real
@@ -175,7 +175,7 @@ _ENC = {}
 def video_encoder(ff, use_hw=True):
     """Encoder arguments for clips: the graphics card's encoder (NVIDIA, Intel or AMD) when it really works, else x264.
     Each encoder is tested once with a tiny 1080x1920 encode, so a listed but broken encoder is never used."""
-    if not use_hw or os.environ.get("OMNIGRAB_NO_HW"):
+    if not use_hw or os.environ.get("GRABHAWK_NO_HW"):
         return list(X264)
     if ff in _ENC:
         return list(_ENC[ff])
@@ -564,7 +564,7 @@ def build_ass(segs, st, W, H, shift=0.0, anim=True):
 
 def _with_ass(src_info, segs, style, shift, fn, anim=True):
     W, H = src_info.get("width") or 1280, src_info.get("height") or 720
-    tmp = tempfile.mkdtemp(prefix="omnigrab_")
+    tmp = tempfile.mkdtemp(prefix="grabhawk_")
     try:
         with open(os.path.join(tmp, "subs.ass"), "w", encoding="utf-8") as f:
             f.write(build_ass(segs, style, W, H, shift, anim))
@@ -678,7 +678,7 @@ def _model_ok(p):
 
 
 def _old_cache(model_dir, model):
-    """A model downloaded by an older OmniGrab (Hugging Face cache layout)."""
+    """A model downloaded by an older GrabHawk (Hugging Face cache layout)."""
     snap = os.path.join(model_dir, f"models--Systran--faster-whisper-{model}", "snapshots")
     try:
         for d in sorted(os.listdir(snap)):

@@ -1,4 +1,4 @@
-"""App updates: asks GitHub once a day whether a newer OmniGrab was published, and installs it when the person agrees.
+"""App updates: asks GitHub once a day whether a newer GrabHawk was published, and installs it when the person agrees.
 
 Where the version comes from:
   core/build_info.json is written by packaging/stamp_build.py while the app is built. It holds the build's
@@ -6,9 +6,10 @@ Where the version comes from:
   Running from source (no build_info.json) never checks: update with git instead.
 
 What a release must contain (the GitHub workflow writes this for you):
-  - a line "OmniGrab-version: 2026.11.24.0941" in the release text
+  - a line "GrabHawk-version: 2026.11.24.0941" in the release text
   - for every file, a line "sha256 <64 hex>  <file name>"
-  - OmniGrab-Setup.exe for the one-click Windows update
+  - GrabHawk-Setup.exe for the one-click Windows update (a copy named OmniGrab-Setup.exe and a line
+    "OmniGrab-version: ..." are added too, so copies installed before the rename still find the update)
 
 Safety:
   - Only https://api.github.com/repos/<repo>/releases/latest is asked, with a 10 s limit. Nothing about the person is sent.
@@ -34,7 +35,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _RES = getattr(sys, "_MEIPASS", os.path.dirname(_HERE))
 REPO_RE = re.compile(r"^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$")
 VER_RE = re.compile(r"^\d{4}(\.\d{1,4}){1,4}$")
-UA = {"User-Agent": "OmniGrab-updater", "Accept": "application/vnd.github+json"}
+UA = {"User-Agent": "GrabHawk-updater", "Accept": "application/vnd.github+json"}
 MAX_SETUP = 900 * 1024 * 1024
 
 _lock = threading.Lock()
@@ -76,7 +77,7 @@ def _get(url, limit, timeout=10):
 
 
 def _installed_with_setup():
-    """True when this copy was installed by OmniGrab-Setup.exe (Inno Setup leaves unins000.exe next to the app)."""
+    """True when this copy was installed by GrabHawk-Setup.exe (Inno Setup leaves unins000.exe next to the app)."""
     return WIN and FROZEN and os.path.exists(os.path.join(os.path.dirname(sys.executable), "unins000.exe"))
 
 
@@ -93,12 +94,12 @@ def check(force=False):
     try:
         rel = json.loads(_get(f"https://api.github.com/repos/{info['repo']}/releases/latest", 2_000_000))
         body = str(rel.get("body") or "")
-        m = re.search(r"OmniGrab-version:\s*([0-9.]+)", body)
+        m = re.search(r"(?:GrabHawk|OmniGrab)-version:\s*([0-9.]+)", body)
         latest = m.group(1) if m and VER_RE.match(m.group(1)) else ""
         page = str(rel.get("html_url") or "")
         if not page.startswith(f"https://github.com/{info['repo']}/releases/"):
             page = f"https://github.com/{info['repo']}/releases/latest"
-        notes = re.sub(r"(?im)^(OmniGrab-version:.*|sha256 .*)$", "", body)
+        notes = re.sub(r"(?im)^((?:GrabHawk|OmniGrab)-version:.*|sha256 .*)$", "", body)
         notes = "\n".join(l.rstrip() for l in notes.splitlines() if l.strip())[:1200]
         newer = bool(vtuple(latest)) and vtuple(latest) > vtuple(info["version"])
         setup = _setup_asset(rel, body, info["repo"])
@@ -112,9 +113,11 @@ def check(force=False):
 
 
 def _setup_asset(rel, body, repo):
-    for a in rel.get("assets") or []:
+    # GrabHawk-Setup.exe first; OmniGrab-Setup.exe (the name before the rename) is still accepted.
+    assets = sorted(rel.get("assets") or [], key=lambda a: not str(a.get("name") or "").startswith("GrabHawk"))
+    for a in assets:
         name, url, size = str(a.get("name") or ""), str(a.get("browser_download_url") or ""), int(a.get("size") or 0)
-        if not re.fullmatch(r"OmniGrab(-[A-Za-z0-9.]+)?-Setup\.exe", name):
+        if not re.fullmatch(r"(?:GrabHawk|OmniGrab)(-[A-Za-z0-9.]+)?-Setup\.exe", name):
             continue
         if not url.startswith(f"https://github.com/{repo}/releases/download/") or not 0 < size <= MAX_SETUP:
             continue
@@ -129,7 +132,7 @@ def status():
 
 
 def install(log=print, quit_app=None):
-    """Windows, installed with Setup: download the new Setup.exe, check its sha256, run it and close OmniGrab."""
+    """Windows, installed with Setup: download the new Setup.exe, check its sha256, run it and close GrabHawk."""
     if _job["state"] == "downloading":
         return {"ok": True}
     info = build_info()
@@ -149,7 +152,7 @@ def install(log=print, quit_app=None):
 
 def _download_and_run(asset, log, quit_app):
     try:
-        out = os.path.join(tempfile.mkdtemp(prefix="omnigrab-update-"), asset["name"])
+        out = os.path.join(tempfile.mkdtemp(prefix="grabhawk-update-"), asset["name"])
         h, got = hashlib.sha256(), 0
         req = urllib.request.Request(asset["url"], headers={"User-Agent": UA["User-Agent"]})
         with urllib.request.urlopen(req, timeout=30, context=_ctx()) as r, open(out, "wb") as f:  # nosec B310 - GitHub release asset, sha256 checked
@@ -171,7 +174,7 @@ def _download_and_run(asset, log, quit_app):
             raise ValueError("the file does not match its checksum, so it was not run")
         _job.update(state="installing", pct=100)
         log(f"update: running {asset['name']}")
-        # The installer closes OmniGrab, replaces it and starts the new version.
+        # The installer closes GrabHawk, replaces it and starts the new version.
         subprocess.Popen([out, "/SILENT", "/SP-", "/NOCANCEL", "/CLOSEAPPLICATIONS"], close_fds=True)  # nosec B603 - checked installer
         if quit_app:
             threading.Timer(1.5, quit_app).start()
