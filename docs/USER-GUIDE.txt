@@ -62,6 +62,9 @@ Convert and Subtitles
   Sound: MP3, M4A, WAV, FLAC, OPUS, OGG, AAC, WMA, AIFF, AC3. Pictures: JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, PDF.
   Captions: SRT, VTT, ASS, TXT. Documents (Word, Excel, PowerPoint, text): PDF, DOCX, ODT, XLSX, CSV, PPTX and more.
   Documents need the free LibreOffice app; the Convert page has an Install LibreOffice button.
+  PDF: every page as a PNG or JPG picture (many pages go into one folder), only the text, or an editable Word file.
+  iPhone HEIC photos open like any picture. Archives (ZIP, TAR, 7Z, RAR) can be unpacked into a folder or changed to
+  another archive type; 7Z and RAR need the free 7-Zip (the page offers to install it).
 - Right-click menu (Windows): when installing, keep "Add OmniGrab to the right-click menu" ticked. Then right-click
   a video, song, picture or document in File Explorer > OmniGrab > pick a type. The new file appears next to the old one.
   On Windows 11 it is under "Show more options".

@@ -33,6 +33,12 @@ All other trademarks mentioned belong to their respective owners.
 - Used by the clip studio: FastAPI (MIT), Starlette (BSD-3-Clause), Uvicorn (BSD-3-Clause), SQLAlchemy (MIT),
   HTTPX (BSD-3-Clause), NumPy (BSD-3-Clause), python-soundfile (BSD-3-Clause, with libsndfile under LGPL-2.1),
   python-multipart (Apache-2.0), Pydantic (MIT).
+- pypdfium2 (https://github.com/pypdfium2-team/pypdfium2), Apache-2.0 / BSD-3-Clause, with PDFium (BSD-3-Clause,
+  Copyright The PDFium Authors). Turns PDF pages into pictures and text.
+- pi-heif (https://github.com/bigcat88/pillow_heif), BSD-3-Clause, with libheif and libde265 (LGPL-3.0, shipped as
+  separate library files that can be replaced). Reads iPhone HEIC photos.
+- 7-Zip (https://www.7-zip.org), LGPL-2.1 with unRAR restriction. Not included: used only when the user installs it.
+- Site logos in the app's Download page from Simple Icons (https://simpleicons.org), CC0 1.0. The brands are trademarks of their owners.
 - Website only (bundled in website/js/, sources in website/src/, licenses in website/js/LICENSES.txt):
   Three.js 0.187 (https://threejs.org), MIT license.
   GSAP 3.15 with ScrollTrigger and SplitText (https://gsap.com), GSAP Standard "no charge" license (https://gsap.com/standard-license).
