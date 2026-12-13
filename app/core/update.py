@@ -97,7 +97,7 @@ def check(force=False):
         m = re.search(r"(?:GrabHawk|OmniGrab)-version:\s*([0-9.]+)", body)
         latest = m.group(1) if m and VER_RE.match(m.group(1)) else ""
         page = str(rel.get("html_url") or "")
-        if not page.startswith(f"https://github.com/{info['repo']}/releases/"):
+        if not _from_repo(page, info["repo"], ""):
             page = f"https://github.com/{info['repo']}/releases/latest"
         notes = re.sub(r"(?im)^((?:GrabHawk|OmniGrab)-version:.*|sha256 .*)$", "", body)
         notes = "\n".join(l.rstrip() for l in notes.splitlines() if l.strip())[:1200]
@@ -112,6 +112,16 @@ def check(force=False):
     return res
 
 
+# The same repository under its earlier names: GitHub sends the old address on to the new one, and the release
+# files then carry the new name. Only these fixed names are trusted, and only when the build came from one of them.
+SAME_REPO = ("OmniGrab/OmniGrab", "OmniGrab/GrabHawk", "GrabHawk/GrabHawk")
+
+
+def _from_repo(url, repo, part):
+    names = SAME_REPO if repo in SAME_REPO else (repo,)
+    return any(url.startswith(f"https://github.com/{n}/releases/{part}") for n in names)
+
+
 def _setup_asset(rel, body, repo):
     # GrabHawk-Setup.exe first; OmniGrab-Setup.exe (the name before the rename) is still accepted.
     assets = sorted(rel.get("assets") or [], key=lambda a: not str(a.get("name") or "").startswith("GrabHawk"))
@@ -119,7 +129,7 @@ def _setup_asset(rel, body, repo):
         name, url, size = str(a.get("name") or ""), str(a.get("browser_download_url") or ""), int(a.get("size") or 0)
         if not re.fullmatch(r"(?:GrabHawk|OmniGrab)(-[A-Za-z0-9.]+)?-Setup\.exe", name):
             continue
-        if not url.startswith(f"https://github.com/{repo}/releases/download/") or not 0 < size <= MAX_SETUP:
+        if not _from_repo(url, repo, "download/") or not 0 < size <= MAX_SETUP:
             continue
         m = re.search(r"(?im)^sha256\s+([0-9a-f]{64})\s+" + re.escape(name) + r"\s*$", body)
         if m:
