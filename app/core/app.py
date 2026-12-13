@@ -34,9 +34,30 @@ if sys.stdout is None:
 if sys.stderr is None:
     sys.stderr = open(os.devnull, "w")
 
+from core import ytdlp_live  # noqa: E402 - must come before yt_dlp is imported
+
+_YTDLP_LIVE = ""
+if getattr(sys, "frozen", False):  # the built app cannot use pip: a newer yt-dlp may have been downloaded by ytdlp_live
+    try:
+        _YTDLP_LIVE = ytdlp_live.activate(__import__("core.update", fromlist=["build_info"]).build_info().get("ytdlp", ""))
+    except Exception:  # noqa: BLE001 - never block the start over this
+        _YTDLP_LIVE = ""
+
+
+def _import_ytdlp():
+    import yt_dlp as mod
+    from yt_dlp.version import __version__ as ver
+    return mod, ver
+
+
 try:
-    import yt_dlp
-    from yt_dlp.version import __version__ as YTDLP_VERSION
+    try:
+        yt_dlp, YTDLP_VERSION = _import_ytdlp()
+    except Exception:
+        if not _YTDLP_LIVE:
+            raise
+        ytdlp_live.deactivate()  # the downloaded copy is broken: use the one built into the app
+        yt_dlp, YTDLP_VERSION = _import_ytdlp()
 except ImportError:
     msg = "yt-dlp is missing.\n\nRun this in Command Prompt:\n  pip install -U yt-dlp"
     try:
@@ -101,7 +122,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True,
+    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True, "clip_watch": True,
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -502,7 +523,7 @@ def clean_settings(raw):
     pick("ui_mode", ("easy", "pro"))
     s["lang"] = raw.get("lang") if raw.get("lang") in langpk.BUILTIN or raw.get("lang") in langpk.packs(LANG_DIRS) else ""
     s["fx"] = "reduced" if raw.get("fx") in ("reduced", "low", "off") else "full"
-    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min"):
+    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
         try:
