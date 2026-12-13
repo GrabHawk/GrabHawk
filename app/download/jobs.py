@@ -1,5 +1,5 @@
-"""Downloading from links: what yt-dlp is asked for, progress, and the finished files. Part of OmniGrab's job queue."""
-from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of OmniGrab
+"""Downloading from links: what yt-dlp is asked for, progress, and the finished files. Part of GrabHawk's job queue."""
+from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 from core.queue import Task
 
 
