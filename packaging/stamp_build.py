@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_REPO = "OmniGrab/OmniGrab"
+DEFAULT_REPO = "OmniGrab/GrabHawk"
 
 
 def repo():
