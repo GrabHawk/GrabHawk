@@ -19,9 +19,43 @@ STYLES = {
     "clean": {"label": "Clean", "font": "Poppins ExtraBold", "size": 100, "base": "FFFFFF", "active": "6BD7FF",
               "strong": "FFFFFF", "outline": 5, "pop": 106, "upper": False, "per": 4},
 }
+
+
+def _look(label, font, size, active, base="FFFFFF", per=3, upper=True, outline=7, pop=112, strong=None, **more):
+    """One more caption look. Colours here are written the usual way (RRGGBB) and turned round for ASS.
+    more: ink (outline colour), box (a box behind the word being said), bar (one behind the whole line), glow, shadow (a solid
+    3D shadow), reveal (words stay away until they are said)."""
+    def t(c):
+        return c[4:6] + c[2:4] + c[0:2] if isinstance(c, str) else c
+    return {"label": label, "font": font, "size": size, "base": t(base), "active": t(active), "strong": t(strong or base), "outline": outline,
+            "pop": pop, "upper": upper, "per": per, **{k: t(v) for k, v in more.items()}}
+
+
+STYLES.update({
+    "punch": _look("Yellow punch", "Montserrat Black", 122, "FFD400"),
+    "green": _look("Green hit", "Anton", 158, "3DFF6E", pop=114),
+    "wordbox": _look("Word box", "Poppins ExtraBold", 124, "FFFFFF", box="F2541B", pop=104),
+    "bluebox": _look("Blue box", "Rubik ExtraBold", 118, "FFFFFF", box="2F6BFF", pop=104, upper=False),
+    "oneword": _look("One big word", "Anton", 230, "FFFFFF", per=1, outline=9, strong="FFD400"),
+    "reveal": _look("Word by word", "Montserrat Black", 118, "FFD400", reveal=True),
+    "redalert": _look("Red alert", "Archivo Black", 120, "FF3B3B"),
+    "darkbar": _look("Dark bar", "Rubik ExtraBold", 98, "FFC83D", bar="101114", outline=0, pop=104, per=4, upper=False),
+    "whitebar": _look("White bar", "Rubik ExtraBold", 98, "E0390B", base="17181B", bar="FFFFFF", outline=0, pop=104, per=4, upper=False),
+    "neonpink": _look("Neon pink", "Fredoka Bold", 136, "FFB8F4", glow="FF2BD6", ink="5A0A4C", upper=False),
+    "neonblue": _look("Neon blue", "Bebas Neue", 172, "A8ECFF", glow="0094FF", ink="06324F"),
+    "gold": _look("Gold", "Montserrat Black", 122, "FFC400", base="FFF3C4", glow="FF9A00", ink="4A2A00"),
+    "fire": _look("Fire", "Bangers", 168, "FFE14D", glow="FF3D00", ink="6B1200", strong="FF8A3D"),
+    "comic": _look("Comic", "Bangers", 160, "FF4D4D", shadow="000000", pop=116),
+    "bubble": _look("Bubble", "Luckiest Guy", 138, "5CE1FF", shadow="5A2BFF", ink="2A0F7A", pop=114),
+    "candy": _look("Candy", "Fredoka Bold", 136, "6C4DFF", base="FF4F9E", ink="FFFFFF", upper=False),
+    "marker": _look("Marker", "Permanent Marker", 122, "FFE600", reveal=True, upper=False),
+    "big3d": _look("Big 3D", "Archivo Black", 120, "FFD400", shadow="F2541B"),
+})
 HOOK = {"font": "Poppins ExtraBold", "size": 96, "ink": "14100E", "box": "FFFFFF", "pad_x": 36, "pad_y": 22, "radius": 26,
         "max_w": 900}
-FONT_FILES = {"Poppins ExtraBold": "Poppins-ExtraBold.ttf", "Anton": "Anton-Regular.ttf", "Archivo Black": "ArchivoBlack-Regular.ttf"}
+FONT_FILES = {"Poppins ExtraBold": "Poppins-ExtraBold.ttf", "Anton": "Anton-Regular.ttf", "Archivo Black": "ArchivoBlack-Regular.ttf",
+              "Montserrat Black": "MontserratBlack.ttf", "Bebas Neue": "BebasNeue.ttf", "Bangers": "Bangers.ttf", "Luckiest Guy": "LuckiestGuy.ttf",
+              "Fredoka Bold": "FredokaBold.ttf", "Rubik ExtraBold": "RubikExtraBold.ttf", "Permanent Marker": "PermanentMarker.ttf"}
 CAP_MAX_W = 960   # captions never run wider than this, whatever is said
 
 
@@ -156,6 +190,21 @@ def _hook_events(hook, dur, y):
     return ev
 
 
+def looks():
+    """The looks as the page draws them, in ordinary colours."""
+    def web(c):
+        return f"#{c[4:6]}{c[2:4]}{c[0:2]}" if c else ""
+    return {k: {"font": v["font"], "base": web(v["base"]), "active": web(v["active"]), "upper": v["upper"], "line": bool(v["outline"]), "ink": web(v.get("ink") or "000000"),
+                **{x: web(v.get(x) or "") for x in ("box", "bar", "glow", "shadow")}} for k, v in STYLES.items()}
+
+
+def _round(x0, y0, x1, y1, r):
+    """A rounded box as an ASS drawing."""
+    x0, y0, x1, y1, r = (int(round(v)) for v in (x0, y0, x1, y1, min(r, (x1 - x0) / 2, (y1 - y0) / 2)))
+    return (f"m {x0 + r} {y0} l {x1 - r} {y0} b {x1} {y0} {x1} {y0} {x1} {y0 + r} l {x1} {y1 - r} b {x1} {y1} {x1} {y1} {x1 - r} {y1} "
+            f"l {x0 + r} {y1} b {x0} {y1} {x0} {y1} {x0} {y1 - r} l {x0} {y0 + r} b {x0} {y0} {x0} {y0} {x0 + r} {y0}")
+
+
 def build_ass(words, start, end, hook, style_name, highlight, hook_y, cap_y) -> str:
     st = STYLES.get(style_name, STYLES["bounce"])
     words = [dict(w, s=w["s"] - CAPTION_LEAD, e=w["e"] - CAPTION_LEAD) for w in words]
@@ -169,7 +218,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{st['font']},{st['size']},&H00{st['base']},&H00{st['base']},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,{st['outline']},0,5,0,0,0,1
+Style: Cap,{st['font']},{st['size']},&H00{st['base']},&H00{st['base']},&H00{st.get('ink') or '000000'},&H00{st.get('shadow') or '000000'},0,0,0,0,100,100,0,0,1,{st['outline']},{9 if st.get('shadow') else 0},5,0,0,0,1
 Style: Hook,{HOOK['font']},{HOOK['size']},&H00{HOOK['ink']},&H00{HOOK['ink']},&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,0,0,0,1
 
 [Events]
@@ -209,6 +258,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         cy = cap_y - f.cap_shift(size)
         x = (W - total) / 2
         p = st["pop"]
+        ch, pad = f.em(size) * f.cap / f.upm, size * 0.11      # the height of a capital letter, and the room a box leaves around the words
+        if st.get("bar"):
+            ev.append(f"Dialogue: 0,{_ts(g_start)},{_ts(g_end)},Hook,,0,0,0,,{{\\an7\\pos(0,0)\\c&H{st['bar']}&\\1a&H14&\\p1}}"
+                      f"{_round(x - pad * 2, cap_y - ch / 2 - pad * 1.7, x + total + pad * 2, cap_y + ch / 2 + pad * 1.7, pad * 1.5)}{{\\p0}}")
+
+        def halo(a, b, tags, t):     # the same word underneath, as light
+            if st.get("glow"):
+                ev.append(f"Dialogue: 0,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{tags}\\1a&HFF&\\3c&H{st['glow']}&\\3a&H18&\\bord{st['outline'] + 13}\\blur13}}{t}")
         for i, (w, t) in enumerate(zip(g, texts)):
             wd = f.width(t, size)
             p = max(104, min(st["pop"], 100 + int(2200 / max(wd, 1))))   # long words grow less, so they never touch their neighbours
@@ -217,12 +274,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             a = max(g_start, w["s"] - start)
             b = (g[i + 1]["s"] - start) if i + 1 < len(g) else g_end
             base = st["strong"] if _key(w["w"]) in strong else st["base"]
-            if a - g_start >= 0.02:                                                   # waiting to be said
+            if a - g_start >= 0.02 and not st.get("reveal"):                          # waiting to be said
+                halo(g_start, a, pos, t)
                 ev.append(f"Dialogue: 1,{_ts(g_start)},{_ts(a)},Cap,,0,0,0,,{{{pos}\\c&H{base}&}}{t}")
             if b - a >= 0.02:                                                         # being said: colour and a quick pop, in front
-                ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}\\c&H{st['active']}&\\fscx94\\fscy94"
+                halo(a, b, pos, t)
+                flat = ""
+                if st.get("box"):
+                    x0 = x - gap - wd
+                    ev.append(f"Dialogue: 1,{_ts(a)},{_ts(b)},Hook,,0,0,0,,{{\\an7\\pos(0,0)\\c&H{st['box']}&\\p1}}"
+                              f"{_round(x0 - pad * 1.25, cap_y - ch / 2 - pad * 1.3, x0 + wd + pad * 1.25, cap_y + ch / 2 + pad * 1.3, pad * 1.2)}{{\\p0}}")
+                    flat = "\\bord0"
+                ev.append(f"Dialogue: 2,{_ts(a)},{_ts(b)},Cap,,0,0,0,,{{{pos}{flat}\\c&H{st['active']}&\\fscx94\\fscy94"
                           f"\\t(0,90,\\fscx{p}\\fscy{p})\\t(90,200,\\fscx{p - 5}\\fscy{p - 5})}}{t}")
             if g_end - b >= 0.02:                                                     # said
+                halo(b, g_end, pos, t)
                 ev.append(f"Dialogue: 1,{_ts(b)},{_ts(g_end)},Cap,,0,0,0,,{{{pos}\\c&H{base}&\\fscx{p - 5}\\fscy{p - 5}"
                           f"\\t(0,90,\\fscx100\\fscy100)}}{t}")
     return head + "\n".join(ev) + "\n"

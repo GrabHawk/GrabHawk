@@ -434,6 +434,16 @@ def admin_page(request: Request, rest: str = ""):
     return _page("admin.html")
 
 
+@app.get("/capfont/{name}")
+def cap_font(name: str):
+    """A caption font, for the little pictures of the looks. Only the fonts that come with the app."""
+    from . import render
+    f = render.FONT_FILES.get(name)
+    if not f:
+        raise HTTPException(404, "No such font")
+    return FileResponse(Path(render.__file__).parent / "fonts" / f, media_type="font/ttf", headers={"Cache-Control": "max-age=86400"})
+
+
 @app.get("/healthz")
 def healthz():
     with db.engine.connect() as c:
@@ -620,7 +630,7 @@ def status(request: Request):
             "tour": not accounts.settings()["tour_done"],
             "earn_url": "", "earn_only": config.EARN_ONLY,
             "youtube": accounts.youtube_ready(), "connect": {p: accounts.can_connect(p) for p in accounts.PLATFORM_NAMES}, "max_upload_mb": config.MAX_UPLOAD_MB, "upload_part_mb": config.UPLOAD_PART_MB, "max_batch": config.MAX_ACTIVE_JOBS_PER_USER,
-            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "layouts": render.LAYOUTS, "niches": niches.options()}
+            "styles": {k: v["label"] for k, v in render.STYLES.items()}, "looks": render.looks(), "layouts": render.LAYOUTS, "niches": niches.options()}
 
 
 # ================================================================ videos
