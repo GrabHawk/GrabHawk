@@ -41,12 +41,13 @@ def _focus_window():
             if n and u.IsWindowVisible(h):
                 b = ctypes.create_unicode_buffer(n + 1)
                 u.GetWindowTextW(h, b, n + 1)
-                if b.value == "GrabHawk":
+                if b.value.endswith("GrabHawk"):
                     found.append(h)
             return True
         u.EnumWindows(proto(each), 0)
         for h in found[:1]:
-            u.ShowWindow(h, 9)  # SW_RESTORE
+            if u.IsIconic(h):  # only when minimised: restoring a maximised or snapped window would shrink it
+                u.ShowWindow(h, 9)  # SW_RESTORE
             u.SetForegroundWindow(h)
     except Exception:  # noqa: BLE001 - only a nicety
         return
@@ -134,6 +135,7 @@ SESSION = secrets.token_urlsafe(32)    # HttpOnly + SameSite=Strict cookie, neve
 PORT = 0
 LAST_PING = time.time()
 BYE = False
+WINDOW = None          # the browser process that shows our window
 THUMB_TYPES = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/bmp")
 SEC_HEADERS = {
     "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Referrer-Policy": "no-referrer",
@@ -505,7 +507,7 @@ class Handler(BaseHTTPRequestHandler):
                     f.write(text)
             except OSError:
                 pass
-            repo = appupdate.build_info().get("repo") or "OmniGrab/GrabHawk"
+            repo = appupdate.build_info().get("repo") or "GrabHawk/GrabHawk"
             body = text if len(text) < 6000 else text[:6000] + "\n\n(cut short; the full text is in ~/.grabhawk/problem-report.txt)"
             url = (f"https://github.com/{repo}/issues/new?" +
                    urllib.parse.urlencode({"title": "Problem: " + (text.split("\n", 2)[1].strip()[:80] or "something went wrong"), "body": body}))
@@ -672,7 +674,21 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/sub_import":
             return e.sub_import(d.get("path"))
         elif path == "/api/sub_export":
-            return e.sub_export(d.get("path"), d.get("segments"), d.get("formats"), d.get("style"), d.get("folder"))
+            return e.sub_export(d.get("path"), d.get("segments"), d.get("formats"), d.get("style"), d.get("folder"), d.get("edit"))
+        elif path in ("/api/sub_wave", "/api/sub_strip"):
+            if not HEAVY.acquire(timeout=30):
+                raise ValueError("GrabHawk is busy. Try again in a moment.")
+            try:
+                return e.sub_wave(d.get("path")) if path == "/api/sub_wave" else e.sub_strip(d.get("path"))
+            finally:
+                HEAVY.release()
+        elif path == "/api/sub_proxy":
+            r = e.sub_proxy(d.get("path"))
+            if r.get("file"):
+                r["stream"] = stream_key(r.pop("file"))
+            return r
+        elif path == "/api/sub_draft":
+            return e.sub_draft(d["draft"] if isinstance(d.get("draft"), dict) else {} if d.get("clear") else None)
         elif path == "/api/sub_preview":
             if not HEAVY.acquire(blocking=False):
                 raise ValueError("GrabHawk is busy. Try again in a moment.")
@@ -681,7 +697,7 @@ class Handler(BaseHTTPRequestHandler):
             finally:
                 HEAVY.release()
         elif path == "/api/sub_burn":
-            return e.add_burn(d.get("path"), d.get("segments"), d.get("style"), d.get("opts", {}), d.get("folder"))
+            return e.add_burn(d.get("path"), d.get("segments"), d.get("style"), d.get("opts", {}), d.get("folder"), d.get("edit"))
         elif path == "/api/cancel":
             e.cancel(self._id(d))
         elif path == "/api/remove":
@@ -757,19 +773,40 @@ def close_splash():
     return True
 
 
-def screen_center(w, h):
-    """Top-left corner that puts a w x h window in the middle of the main screen (Windows), or None."""
+def work_area():
+    """(x, y, width, height) of the main screen without the taskbar (Windows), or None."""
     if not WIN:
         return None
     try:
         import ctypes
-        sw, sh = ctypes.windll.user32.GetSystemMetrics(0), ctypes.windll.user32.GetSystemMetrics(1)
-        if sw < w or sh < h + 40:
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        if not ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(r), 0):  # SPI_GETWORKAREA
             return None
-        return max(0, (sw - w) // 2), max(0, (sh - h - 40) // 2)
+        return r.left, r.top, r.right - r.left, r.bottom - r.top
     except Exception as ex:  # noqa: BLE001 - not critical, the browser picks a place
-        log(f"screen_center: {type(ex).__name__}")
+        log(f"work_area: {type(ex).__name__}")
         return None
+
+
+def window_args(saved, area):
+    """Size and place of the window. It always fits on the screen: a window taller than a laptop's screen used to hang
+    over the edge. The size and place it had last time come back, unless it was snapped to a side or is off the screen."""
+    w, h, out = 1280, 860, []
+    if area:
+        ax, ay, aw, ah = area
+        w, h = min(w, aw - 40), min(h, ah - 24)
+        x, y = ax + (aw - w) // 2, ay + (ah - h) // 2
+        if saved:
+            sx, sy, sw, sh, big = saved
+            if big:
+                out.append("--start-maximized")
+            elif 900 <= sw <= aw and 560 <= sh <= ah and ax - 8 <= sx and ay - 8 <= sy and sx + sw <= ax + aw + 16 and sy + sh <= ay + ah + 16:
+                x, y, w, h = sx, sy, sw, sh
+        out.append(f"--window-position={x},{y}")
+    elif saved and not saved[4] and saved[2] >= 900 and saved[3] >= 560:
+        w, h = min(saved[2], 2400), min(saved[3], 1500)
+    return [f"--window-size={w},{h}"] + out
 
 
 def app_window_up():
@@ -793,7 +830,7 @@ def app_window_up():
             n = u.GetWindowTextLengthW(h)
             b = ctypes.create_unicode_buffer(n + 1)
             u.GetWindowTextW(h, b, n + 1)
-            if b.value == "GrabHawk" or f"127.0.0.1:{PORT}" in b.value:
+            if b.value.endswith("GrabHawk") or f"127.0.0.1:{PORT}" in b.value:
                 found.append(h)
                 return False
             return True
@@ -835,13 +872,12 @@ def launch_ui(url):
     if exe:
         prof = os.path.join(APP_DIR, "profile")
         os.makedirs(prof, exist_ok=True)
-        w, h = 1260, 860
-        args = [exe, f"--app={url}", f"--window-size={w},{h}", f"--user-data-dir={prof}",
-                "--no-first-run", "--no-default-browser-check"]
-        pos = screen_center(w, h)  # same middle as the start-up picture, so one turns into the other
-        if pos:
-            args.insert(3, f"--window-position={pos[0]},{pos[1]}")
-        subprocess.Popen(args)
+        # CalculateNativeWinOcclusion makes the browser stop drawing when it believes the window is covered. When a
+        # window is dragged to a side it can guess wrong and stay blank, which looks like a crash.
+        args = [exe, f"--app={url}", f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
+                "--disable-features=CalculateNativeWinOcclusion"] + window_args(engine.settings.get("win"), work_area())
+        global WINDOW
+        WINDOW = subprocess.Popen(args)
     else:
         import webbrowser
         webbrowser.open(url)
@@ -881,7 +917,9 @@ def main():
     while True:  # exit automatically once the window is closed and nothing is downloading
         time.sleep(1)
         idle = time.time() - LAST_PING
-        if idle > (8 if BYE else 180) and not engine.active_count() and not clipping.busy():
+        # A minimised or sleeping window stops calling. While it is still there the app stays on, so it is alive when it comes back.
+        there = not BYE and idle < 12 * 3600 and (app_window_up() if WIN else WINDOW is not None and WINDOW.poll() is None)
+        if idle > (8 if BYE else 180) and not there and not engine.active_count() and not clipping.busy():
             os._exit(0)
 
 

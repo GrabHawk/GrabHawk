@@ -414,16 +414,10 @@ background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(
 .page{padding-bottom:130px}
 .page.dl2{max-width:1100px}
 /* top bar */
-.topbar{position:fixed;inset:0 0 auto 0;height:var(--tb);z-index:40;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:0 18px;
-  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(150%) blur(14px);-webkit-backdrop-filter:saturate(150%) blur(14px);border-bottom:1px solid var(--line)}
-.topbar .brand{padding:0;gap:9px}.topbar .brand svg{width:26px;height:26px}.topbar .brand b{font-size:15px}
-.tb-c{min-width:0;display:flex;justify-content:center}
-.tb-r{display:flex;align-items:center;gap:6px}
 .tbb{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;color:var(--muted);font-weight:600;font-size:12.5px;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .16s var(--ease)}
 .tbb:hover{background:var(--raise);color:var(--text)}.tbb:active{transform:scale(.96)}
 .tbb.icon{width:34px;padding:0;justify-content:center}
 .tbb[aria-pressed=true]{color:var(--acc-ink);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.topbar .status{padding:6px 10px;border-radius:999px;background:color-mix(in srgb,var(--warn) 12%,transparent)}
 /* the clip studio's pages, across the top bar while Clips is open */
 .ck-sub{flex-direction:row;align-items:center;gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel);max-height:none;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .ck-sub::-webkit-scrollbar{display:none}
@@ -433,34 +427,6 @@ background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(
 @media(max-width:760px){.ck-sub{display:flex!important}}
 
 /* the dock */
-.dock{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:45;border-radius:22px;
-  background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:saturate(160%) blur(18px);-webkit-backdrop-filter:saturate(160%) blur(18px);
-  border:1px solid var(--line2);box-shadow:0 18px 50px -12px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.05) inset;
-  transition:width .42s var(--ease),height .42s var(--ease),border-radius .42s var(--ease),bottom .42s var(--ease);overflow:hidden}
-[data-theme=light] .dock{box-shadow:0 18px 50px -16px rgba(40,30,10,.35)}
-.dock-in{display:flex;width:max-content;align-items:center;gap:4px;padding:7px;transition:opacity .25s var(--ease),transform .35s var(--ease)}
-.dock .nav{position:relative;width:46px;height:46px;padding:0;justify-content:center;border-radius:14px;color:var(--muted);flex:none;font-size:13px;
-  transition:background-color .2s var(--ease),color .2s var(--ease),transform .18s var(--ease)}
-.dock .nav .ic{width:21px;height:21px;stroke-width:1.8}
-.dock .nav:hover{background:var(--raise);color:var(--text)}
-.dock .nav:active{transform:scale(.92)}
-.dock .nav.on{background:linear-gradient(180deg,var(--accent2),var(--btn));color:#fff;box-shadow:0 8px 20px -8px var(--accent)}
-.dock .nav.on .ic{color:#fff}
-.dock .nav .tip{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translate(-50%,4px);padding:5px 10px;border-radius:8px;background:var(--text);color:var(--bg);
-  font-size:12px;font-weight:650;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s var(--ease),transform .2s var(--ease)}
-.dock .nav:hover .tip,.dock .nav:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
-.dock{overflow:visible}
-.dock .badge{position:absolute;top:3px;right:3px;min-width:17px;height:17px;padding:0 4px;font-size:10px;margin:0;border:2px solid var(--panel)}
-.dsep{width:1px;height:26px;background:var(--line2);margin:0 5px;flex:none}
-.dock-dots{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;border:0;background:none;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s var(--ease)}
-.dock-dots i{width:7px;height:7px;border-radius:99px;background:var(--faint);transition:width .3s var(--ease),background-color .3s}
-.dock-dots i.on{width:22px;background:linear-gradient(90deg,var(--accent2),var(--btn))}
-.dock-dots i.sep{width:1px;height:10px;border-radius:0;background:var(--line2);margin:0 3px}
-.dock-dots i.busy{background:var(--acc-ink)}
-.dock.min{bottom:12px;border-radius:999px}
-.dock.min .dock-in{opacity:0;transform:scale(.92);pointer-events:none;visibility:hidden}
-.dock.min .dock-dots{opacity:1;pointer-events:auto}
-.dock.min .tip{display:none}
 
 /* pages slide in from the side you are going to */
 .page.on{animation:none}
@@ -735,53 +701,23 @@ body.reduce .page.on{animation:none!important}
 .ck-sub .sh{display:none!important}
 #toasts{bottom:96px!important}
 /* the clip studio menu in the top bar on smaller windows */
-@media (max-width:1280px){.topbar:has(#ck_sub:not([hidden])) #modeLbl{display:none}.topbar:has(#ck_sub:not([hidden])) #modeBtn{width:34px;padding:0;justify-content:center}.ck-sub .sh{display:none}}
+@media (max-width:1280px){.ck-sub .sh{display:none}}
 @media (max-width:1100px){.ck-sub .sn:not(.on) span{display:none}.ck-sub .sn{padding:0 9px}}
 /* small windows */
-@media (max-width:760px){
-  .topbar{padding:0 10px;gap:8px}.topbar .brand b{display:none}#modeBtn span{display:none}#modeBtn,#voiceBtn{display:inline-flex!important;width:34px;padding:0;justify-content:center}
-  .dock{bottom:10px;max-width:calc(100vw - 16px)}.dock .nav{width:40px;height:42px}.dock-in{gap:2px;padding:5px}.dsep{margin:0 2px}
+@media (max-width:760px){#modeBtn span{display:none}#modeBtn,#voiceBtn{display:inline-flex!important;width:34px;padding:0;justify-content:center}
   .drop{flex-direction:column;text-align:center}.drop-b{flex-wrap:wrap;justify-content:center}
   .sbfeat{grid-template-columns:1fr}
-  .topbar .brand,.topbar #quitBtn{display:flex!important}.topbar .status:not(.hidden){display:flex!important;padding:7px;min-width:0}.topbar .status span{display:none}
-  .dock .nav{flex-direction:row;font-size:inherit}
 }
 /* ================= motion: one feel for the whole app ================= */
 :root{--spring:linear(0,.008,.032 2.6%,.126 5.6%,.29 9.1%,.533 14.4%,.731 19.8%,.862 25.2%,.94 30.6%,.985 36.2%,1.009 42.3%,1.018 49.3%,1.015 57.6%,1.004 70.6%,1);
   --spring-pop:linear(0,.013,.052 3%,.208 6.6%,.47 11%,.909 18.2%,1.071 22.3%,1.137 26.2%,1.148 29.2%,1.13 32.6%,1.034 41.2%,.99 47.6%,.978 52.8%,.983 59.4%,1.002 72.2%,1)}
 
 /* the dock: every icon melts into its own dot, the open page becomes the long one */
-.dock{transition:width .66s var(--spring),height .66s var(--spring),border-radius .5s var(--ease),bottom .5s var(--ease),
-  background-color .4s var(--ease),box-shadow .5s var(--ease),translate .8s var(--spring),opacity .45s var(--ease);overflow:hidden}
-.dock-in{transition:gap .6s var(--spring),padding .6s var(--spring)}
-.dock .nav{transition:width .56s var(--spring),height .56s var(--spring),border-radius .45s var(--ease),background .35s var(--ease),
-  color .2s var(--ease),box-shadow .35s var(--ease),transform .18s var(--ease);transition-delay:calc(var(--d,0) * 24ms)}
-.dock .nav .ic{transition:opacity .2s var(--ease),transform .5s var(--spring-pop);transition-delay:calc(var(--d,0) * 24ms + 40ms)}
-.dock .dsep{transition:height .5s var(--spring),margin .5s var(--spring),opacity .3s}
-.dock.min{border-radius:999px;bottom:12px;overflow:hidden}
-.dock.min .dock-in{opacity:1;transform:none;visibility:visible;pointer-events:none;gap:7px;padding:11px 15px}
-.dock.min .nav{width:7px;height:7px;border-radius:99px;background:var(--faint);box-shadow:none}
-.dock.min .nav.on{width:22px;background:linear-gradient(90deg,var(--accent2),var(--btn))}
-.dock.min .nav.busy{background:var(--acc-ink);animation:dotbusy 1.4s var(--ease) infinite}
-.dock.min .nav .ic{opacity:0;transform:scale(.15);transition-delay:0s}
-.dock.min .nav .badge{opacity:0;transform:scale(.4)}
-.dock .nav .badge{transition:opacity .2s,transform .4s var(--spring-pop)}
-.dock.min .dsep{height:9px;margin:0 2px}
-.dock.min:hover .nav{background:var(--muted)}
-.dock.min:hover .nav.on{background:linear-gradient(90deg,var(--accent2),var(--btn))}
-.dock .dock-dots{display:block;opacity:0!important;pointer-events:none}
-.dock.measure,.dock.measure *{transition:none!important}
-.dock.min .dock-dots{pointer-events:auto}
 @keyframes dotbusy{0%,100%{opacity:1}50%{opacity:.35}}
-.dock .nav.on::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 var(--accent);animation:navring .6s var(--ease)}
-.dock.min .nav.on::after{display:none}
 @keyframes navring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 10px transparent}}
 
 /* opening: the start-up screen hands over to the app */
-body.booting .topbar{translate:0 -16px;opacity:0}
-body.booting .dock{translate:0 46px;opacity:0}
 body.booting .main .page.on{opacity:0;translate:0 14px}
-.topbar{transition:translate .7s var(--spring),opacity .45s var(--ease)}
 .main .page{transition:translate .75s var(--spring) .08s,opacity .5s var(--ease) .08s}
 .boot{transition:opacity .6s var(--ease) .1s,visibility .6s .1s}
 .boot.done .boot-in{transform:scale(.86) translateY(-10px);opacity:0;filter:blur(4px)}
@@ -860,9 +796,6 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 /* light theme: softer art, crisper edges */
 [data-theme=light] .tileart i{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 38%,#fff),color-mix(in srgb,var(--accent) 18%,#fff));border-color:color-mix(in srgb,var(--accent) 30%,#fff);box-shadow:0 14px 26px -16px color-mix(in srgb,var(--accent) 70%,transparent)}
 [data-theme=light] .card,[data-theme=light] .bigtile,[data-theme=light] .kpi{border-color:#e9e5dc}
-[data-theme=light] .topbar{background:color-mix(in srgb,var(--bg) 88%,transparent)}
-[data-theme=light] .dock{background:color-mix(in srgb,#fff 84%,transparent);border-color:#e3ded3}
-[data-theme=light] .dock .nav:hover{background:#f1eee7}
 [data-theme=light] .donefx{background:color-mix(in srgb,#fff 94%,transparent);box-shadow:0 24px 60px -22px rgba(40,30,10,.35)}
 [data-theme=light] .boot{background:radial-gradient(60% 50% at 50% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%),var(--bg)}
 
@@ -936,20 +869,9 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 
 /* ===== calm motion: one curve, no bounce in the menu, a highlight that slides from button to button ===== */
 :root{--glide:cubic-bezier(.32,.72,0,1)}
-.dock{transition:width .55s var(--glide),height .55s var(--glide),border-radius .55s var(--glide),bottom .55s var(--glide),background-color .4s var(--ease),box-shadow .5s var(--ease),translate .8s var(--glide),opacity .45s var(--ease)}
-.dock-in{transition:gap .55s var(--glide),padding .55s var(--glide)}
-.dock .nav{transition:width .55s var(--glide),height .55s var(--glide),border-radius .55s var(--glide),background-color .3s var(--ease),color .25s var(--ease),transform .18s var(--ease);transition-delay:calc(var(--d,0) * 10ms)}
-.dock .nav .ic{transition:opacity .22s var(--ease),transform .45s var(--glide);transition-delay:calc(var(--d,0) * 10ms)}
-.dock.min .nav .ic{transition-delay:0s;transform:scale(.3)}
-.dock .nav.on::after{display:none}
-.dock .nav.on,.dock .nav.on:hover{background:transparent;box-shadow:none}
-.dock.min .nav.on{background:linear-gradient(90deg,var(--accent2),var(--btn))}
-.dock-in{position:relative;isolation:isolate}
 .glider{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;will-change:transform;
   transition:transform .5s var(--glide),width .5s var(--glide),height .5s var(--glide),opacity .3s var(--ease)}
 .glider.now{transition:none}
-.dock-in>.glider{border-radius:14px;background:linear-gradient(180deg,var(--accent2),var(--btn));box-shadow:0 8px 20px -8px var(--accent)}
-.dock.min .dock-in>.glider{opacity:0!important;transition:opacity .12s var(--ease)!important}
 .seg{position:relative;isolation:isolate}
 .seg>.glider{border-radius:8px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .seg.gl button.on{background:transparent;box-shadow:none}
@@ -968,14 +890,6 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 .toast{animation:toastin .45s var(--glide) both}
 
 /* the menu folding into dots: each icon fades into a small dot at its own centre while the spaces close */
-.dock .nav::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:99px;background:var(--faint);opacity:0;
-  transform:translate(-50%,-50%) scale(.3);transition:opacity .28s var(--ease),transform .5s var(--glide),width .5s var(--glide),background-color .3s var(--ease);pointer-events:none}
-.dock.min .nav,.dock.min .nav.on,.dock.min .nav.busy,.dock.min:hover .nav,.dock.min:hover .nav.on{background:transparent!important;box-shadow:none!important;animation:none}
-.dock.min .nav::before{opacity:1;transform:translate(-50%,-50%) scale(1);transition-delay:.06s}
-.dock.min .nav.on::before{width:22px;background:linear-gradient(90deg,var(--accent2),var(--btn))}
-.dock.min .nav.busy::before{background:var(--acc-ink);animation:dotbusy 1.4s var(--ease) infinite}
-.dock.min:hover .nav:not(.on)::before{background:var(--muted)}
-.dock.min .nav .ic{opacity:0;transform:scale(.4)}
 
 /* Download page: real site marks, a slow strip of them under the box, livelier cards */
 .dlmarq{max-width:640px;margin:18px auto 4px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
@@ -1035,7 +949,6 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 @media (max-width:860px){.sbshow{grid-template-columns:1fr}}
 
 /* the window title bar already shows the GrabHawk logo and name, so the bar inside the app does not repeat them */
-.topbar .brand{visibility:hidden;width:0;overflow:hidden;margin:0;padding:0}
 /* every section opens with the same soft light behind it as the clip studio */
 .main .page:not(:has(.dlhero))::before{content:"";position:absolute;z-index:-1;left:50%;top:10px;width:min(1000px,110%);height:420px;translate:-50% 0;pointer-events:none;
   background:radial-gradient(ellipse 45% 50% at 50% 30%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 72%);filter:blur(10px);opacity:0}
@@ -1043,6 +956,177 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 @keyframes pglowin{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
 @keyframes pglow{from{opacity:1;scale:1}to{opacity:.62;scale:1.07}}
 [data-theme=light] .main .page:not(:has(.dlhero))::before{background:radial-gradient(ellipse 45% 50% at 50% 30%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%)}
+
+/* ================================================================ GrabHawk 3: side menu, Chrome-like settings, search */
+html{background:#0d0e10}html[data-theme=light]{background:#f5f4f0}
+:root{--rw:232px;--tb:0px}
+[data-rail=min]{--rw:64px}
+.main{position:absolute;inset:0 0 0 var(--rw);transition:left .3s var(--glide)}
+.page{padding-top:26px;padding-bottom:64px}
+#toasts{bottom:24px!important}.donefx,.cliptip{bottom:28px;left:calc(50% + var(--rw)/2)}.donefx~.cliptip,.cliptip.up{bottom:100px}
+.rail2{position:fixed;inset:0 auto 0 0;width:var(--rw);z-index:45;display:flex;flex-direction:column;background:color-mix(in srgb,var(--panel) 70%,var(--bg));border-inline-end:1px solid var(--line);
+  transition:width .3s var(--glide),translate .6s var(--glide),opacity .4s var(--ease);overflow:hidden}
+[data-theme=light] .rail2{background:#efede7}
+.rl-top{display:flex;gap:6px;padding:12px 12px 8px;flex:none}
+.rl-tog{width:40px;height:36px;padding:0;border:0;border-radius:10px;background:none;color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.rl-tog:hover{background:var(--raise);color:var(--text)}
+.rl-find{flex:1;min-width:0;height:36px;display:flex;align-items:center;gap:9px;padding:0 8px 0 11px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--muted);font-size:13px;cursor:pointer;white-space:nowrap;overflow:hidden}
+.rl-find:hover{border-color:var(--faint);color:var(--text)}.rl-find span{flex:1;text-align:start}.rl-find .ic{width:16px;height:16px}
+kbd{font:600 10.5px/1 inherit;font-family:inherit;padding:4px 6px;border-radius:6px;background:var(--raise);border:1px solid var(--line);color:var(--muted)}
+.rl-nav{flex:1;min-height:0;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:2px;padding:4px 12px 8px;overflow:hidden auto;scrollbar-width:thin}
+.rl-nav .nav,.rl-bot .nav{height:38px;padding:0 11px;gap:12px;flex:none;border-radius:10px;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;background:none!important;color:var(--muted);width:100%}
+.rl-nav .nav .ic,.rl-bot .nav .ic{width:19px;height:19px}
+.rl-nav .nav:hover:not(.on),.rl-bot .nav:hover:not(.on){background:color-mix(in srgb,var(--text) 6%,transparent)!important;color:var(--text)}
+.rl-nav .nav.on,.rl-bot .nav.on{color:var(--text)}.rl-nav .nav.on .ic,.rl-bot .nav.on .ic{color:var(--acc-ink)}
+.rl-nav:not(:has(.nav.on))>.glider{opacity:0}
+.rl-nav .nav .nl,.rail2 .nav .nl{text-align:left}
+.rl-nav>.glider{border-radius:10px;background:color-mix(in srgb,var(--accent) 15%,var(--raise))}
+.rl-nav .nl,.rl-bot .nl{flex:1;overflow:hidden;text-overflow:ellipsis;text-align:start;transition:opacity .2s var(--ease)}
+.rl-h{font-size:11px;font-weight:650;color:var(--faint);padding:14px 11px 5px;white-space:nowrap;overflow:hidden;flex:none;transition:opacity .2s}
+[data-theme=light] .rl-h{color:var(--muted)}
+.rl-grow{flex:1;min-height:10px}
+.rl-nav .badge{margin-inline-start:auto}
+.rl-nav .nav.busy .ic{color:var(--acc-ink)}
+.rl-bot{flex:none;border-top:1px solid var(--line);padding:8px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+@media (max-height:780px){.rl-nav .nav,.rl-bot .nav{height:35px!important}.rl-h{padding-top:9px}.rl-nav .ck-sub .sn{min-height:28px}}
+.rl-bot .nav.on{background:color-mix(in srgb,var(--accent) 15%,var(--raise))!important}
+.rl-bot .status{background:color-mix(in srgb,var(--warn) 12%,transparent);white-space:nowrap;overflow:hidden}.rl-bot .status i{flex:none}
+.rl-tools{display:flex;align-items:center;gap:2px}.rl-tools #modeBtn{flex:1;min-width:0;justify-content:flex-start;padding:0 10px;overflow:hidden}
+#modeBtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl-tools .tbb .ic{width:17px;height:17px}
+/* icons only */
+[data-rail=min] .rl-top{flex-direction:column;padding:10px 12px 4px}
+[data-rail=min] .rl-find{flex:none;width:40px;height:36px;padding:0;justify-content:center;border-color:transparent;background:none}[data-rail=min] .rl-find:hover{background:var(--raise)}
+[data-rail=min] .rl-find span,[data-rail=min] .rl-find kbd,[data-rail=min] .rl-bot .status span,[data-rail=min] #modeBtn span{display:none}
+[data-rail=min] .rl-nav .nav,[data-rail=min] .rl-bot .nav{padding:0;justify-content:center;gap:0;overflow:visible}[data-rail=min] .rl-nav .nl,[data-rail=min] .rl-bot .nl{position:absolute;opacity:0;width:0}
+[data-rail=min] .rl-h{height:9px;padding:0;margin:4px 8px 4px;border-bottom:1px solid var(--line2);color:transparent}
+[data-rail=min] .rl-nav .badge{position:absolute;top:1px;right:0;min-width:17px;height:17px;padding:0 4px;font-size:10px;margin:0;border:2px solid var(--panel)}
+[data-rail=min] .rl-tools{flex-direction:column}[data-rail=min] .rl-tools #modeBtn{flex:none;width:40px;padding:0;justify-content:center}[data-rail=min] .rl-tools .tbb{width:40px}
+[data-rail=min] .rl-bot .status{justify-content:center;padding:10px 0}
+/* small windows: the full menu slides over the page */
+.railover{--rw:64px}.railover .rail2{width:240px;box-shadow:30px 0 80px -20px rgba(0,0,0,.6)}
+.rl-scrim{position:fixed;inset:0;z-index:44;background:rgba(5,6,8,.5);animation:fadein .2s var(--ease) both}
+.rl-scrim[hidden]{display:none}
+body.booting .rail2{translate:-24px 0;opacity:0}
+/* the clip studio's own pages sit under Clips; with the small menu they become a row above the studio */
+.rl-nav .ck-sub{display:flex;flex-direction:column;align-items:stretch;gap:1px;margin:2px 0 6px 20px;padding:0 0 0 9px;border:0;border-radius:0;background:none;border-inline-start:1px solid var(--line2);overflow:visible;flex:none}
+.rl-nav .ck-sub[hidden],.ck-top .ck-sub[hidden]{display:none!important}
+.rl-nav .ck-sub .sn{width:100%;min-height:31px;padding:0 9px;font-size:12.5px;justify-content:flex-start;overflow:hidden}
+.rl-nav .ck-sub .sn span{display:inline!important;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:start}
+.ck-top{display:flex;height:48px;align-items:center;justify-content:center;padding:0 12px;border-bottom:1px solid var(--line)}
+.ck-top[hidden]{display:none}.ck-top:not([hidden])+.ck-wrap{height:calc(100vh - 48px)!important}
+.ck-wrap{height:100vh!important;min-height:0}
+/* nothing animates while the window itself is being moved or resized */
+.resizing *,.resizing *::before,.resizing *::after{transition:none!important;animation-play-state:paused!important}
+.resizing .scrim{backdrop-filter:none!important}
+/* home: the paste box stays on one line */
+.dl2 .qpaste{flex-direction:row;align-items:center;padding:7px 7px 7px 10px;gap:8px}.dl2 .qpaste .omni-in{padding:0;border:0;min-height:0}.dl2 .qpaste .btn.primary{height:42px;border-radius:12px;padding:0 20px;margin:0}
+/* search */
+#pal{align-items:flex-start;padding-top:min(16vh,130px)}
+.palm{width:min(620px,calc(100vw - 32px));padding:0!important;overflow:hidden;gap:0}
+.pal-in{display:flex;align-items:center;gap:12px;padding:0 18px;border-bottom:1px solid var(--line)}.pal-in .ic{color:var(--muted)}
+.pal-in input{flex:1;height:56px;border:0;background:none;font-size:16px;padding:0;box-shadow:none!important;outline:none}
+.pal-l{max-height:min(420px,52vh);overflow:auto;padding:8px}
+.pal-o{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:6px 12px;border:0;border-radius:10px;background:none;color:var(--text);text-align:start;cursor:pointer;transition:none}
+.pal-o .ic{color:var(--muted)}.pal-o span{flex:1;min-width:0}.pal-o b{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pal-o small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pal-o.on,.pal-o:hover{background:var(--raise)}.pal-o.on .ic{color:var(--acc-ink)}
+.pal-n{padding:26px;text-align:center;color:var(--muted);max-width:none}
+.pal-f{display:flex;gap:18px;padding:10px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.pal-f kbd{margin-inline-end:3px}
+/* settings like a browser's */
+#p-settings{max-width:1120px;padding:26px 32px 60px}
+.stlay{display:grid;grid-template-columns:216px minmax(0,1fr);gap:34px;align-items:start}
+.stside{position:sticky;top:26px}
+.sth1{font-size:22px;margin:2px 0 18px 12px}
+.stnav{display:grid;gap:2px}
+.stl{display:flex;align-items:center;gap:13px;height:40px;padding:0 14px;border:0;border-radius:99px;background:none;color:var(--muted);font-weight:600;font-size:13.5px;text-align:start;cursor:pointer;white-space:nowrap}
+.stl:hover{background:color-mix(in srgb,var(--text) 6%,transparent);color:var(--text)}
+.stl.on{background:color-mix(in srgb,var(--accent) 17%,transparent);color:var(--acc-ink)}
+.stl .stdot{position:static;margin-inline-start:auto;width:8px;height:8px}
+.stsearch{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:11px;height:44px;padding:0 16px;margin-bottom:22px;border-radius:99px;border:1px solid var(--line2);background:var(--panel)}
+.stsearch:focus-within{border-color:var(--acc-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent)}
+.stsearch .ic{color:var(--muted);width:17px;height:17px}.stsearch input{flex:1;min-width:0;height:100%;border:0;background:none;padding:0;font-size:14px;box-shadow:none!important;outline:none}
+.stsearch .dx{width:28px;height:28px;padding:0;border:0;background:none;color:var(--muted);display:grid;place-items:center;border-radius:99px;cursor:pointer}.stsearch .dx:hover{background:var(--raise)}
+.stsaved .ic{color:var(--ok-ink)}
+.stgh{font-size:17px;font-weight:650;letter-spacing:-.01em;margin:0 0 12px 2px}
+.stmain .card{border-radius:14px;padding:4px 20px!important}.stmain .card:not(:has(>.srow)){padding:18px 20px!important}
+.stmain .srow{min-height:62px;padding:13px 0}
+.stpanel.finding .stg{margin-bottom:22px}
+.nomatch{display:none!important}.stnone{padding:40px 0;text-align:center;color:var(--muted);max-width:none}
+.srow.found{animation:rowfound 1.8s var(--ease)}
+@keyframes rowfound{0%,40%{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 16%,transparent);border-radius:6px}}
+@media (max-width:900px){.stlay{grid-template-columns:1fr;gap:14px}.stside{position:static;min-width:0}.sth1{margin:0 0 12px}.stnav{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:2px 4px}.stl{flex:none;border:1px solid var(--line);height:36px;gap:8px}.stl.on{border-color:transparent}}
+/* the app behind the page stopped */
+.lostm{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.lostm>div{display:grid;justify-items:center;gap:10px;text-align:center;padding:30px;max-width:420px}.lostm b{font-size:18px}.lostm p{color:var(--muted)}
+@media (max-width:760px){.page{padding:20px 18px 48px}.dl2 .qpaste .site{display:none}}
+
+/* ================================================================ the subtitle editor: list and tools on the left, the video, a timeline below */
+.edhead,.edtl{display:none}
+#p-subtitles.edit{max-width:none;padding:0}
+#p-subtitles.edit .dltop,#p-subtitles.edit::before,#p-subtitles.edit .ptools,#p-subtitles.edit .sbfile{display:none!important}
+.main:has(#p-subtitles.on.edit){overflow:hidden;scrollbar-gutter:auto}
+#p-subtitles.edit .sbstudio{margin:0;gap:0;height:100vh;grid-template:"head head" 50px "side stage" minmax(0,1fr) "tl tl" auto / clamp(300px,31%,392px) minmax(0,1fr);animation:none;align-items:stretch}
+#p-subtitles.edit .edhead{grid-area:head;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line)}
+.edhead .en{min-width:0;display:flex;align-items:baseline;gap:10px;flex:1}.edhead .en b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edhead .en span{color:var(--muted);font-size:12px;white-space:nowrap}
+.edhead .btn{margin:0}.edhead .btn:disabled{opacity:.35}
+#p-subtitles.edit .sbright{grid-area:side;border:0;border-inline-end:1px solid var(--line);border-radius:0;display:flex;flex-direction:column;min-height:0;animation:none;box-shadow:none}
+#p-subtitles.edit .sbpane{flex:1;max-height:none;min-height:0;padding:14px 16px 24px;scrollbar-width:thin}
+.sbtabs{grid-template-columns:repeat(auto-fit,minmax(0,1fr));flex:none}#sb_studio:not(.ed) .sbtabs [data-ed]{display:none}
+#p-subtitles.edit .sbtabs button{flex-direction:column;gap:3px;height:48px;font-size:11.5px;padding:0 2px}
+#p-subtitles.edit .sbleft{grid-area:stage;position:relative;top:0;display:grid;place-items:center;min-height:0;min-width:0;padding:14px;gap:0;background:color-mix(in srgb,#000 34%,var(--bg))}
+[data-theme=light] #p-subtitles.edit .sbleft{background:#dedbd3}
+#p-subtitles.edit .player{aspect-ratio:auto;border-radius:8px;border:0;box-shadow:0 18px 50px -18px rgba(0,0,0,.7)}
+.player canvas{position:absolute;inset:-6%;width:112%;height:112%;filter:blur(14px) brightness(.8);display:none}.player.blurbg canvas{display:block}
+.player.blurbg video,.player.edfit video{position:absolute;inset:0}.player.fillcrop video{object-fit:cover}
+.edtxts{position:absolute;inset:0;pointer-events:none;z-index:2}
+.edtxts>div{position:absolute;transform:translate(-50%,-50%);white-space:pre;text-align:center;line-height:1.16;cursor:move;pointer-events:auto;border-radius:6px;touch-action:none;user-select:none;paint-order:stroke fill}
+.edtxts>div.box{background:rgba(16,16,16,.62);padding:.18em .4em;-webkit-text-stroke:0!important}
+#p-subtitles.edit .capov{z-index:2}#p-subtitles.edit .capov .ln{pointer-events:auto;cursor:move;border-radius:8px;touch-action:none;user-select:none}
+#p-subtitles.edit .capov .ln:hover,.edtxts>div:hover,.edtxts>div.on{outline:2px dashed color-mix(in srgb,var(--accent2) 85%,#fff);outline-offset:5px}
+.edguide{position:absolute;z-index:3;background:var(--accent2);opacity:0;pointer-events:none}.edguide.v{left:50%;top:0;bottom:0;width:1px}.edguide.h{top:50%;left:0;right:0;height:1px}.edguide.on{opacity:.9}
+.bigplay{z-index:4}#p-subtitles.edit .bigplay{display:none}
+.edmsg{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--muted);background:color-mix(in srgb,var(--panel) 90%,transparent);padding:5px 10px;border-radius:8px}.edmsg:empty{display:none}
+/* timeline */
+#p-subtitles.edit .edtl{grid-area:tl;display:block;border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 75%,var(--bg));min-width:0;user-select:none}
+.tlbar{display:flex;align-items:center;gap:2px;height:44px;padding:0 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tlb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--muted);font-weight:600;font-size:12.5px;cursor:pointer;white-space:nowrap;flex:none}
+.tlb .ic{width:17px;height:17px}.tlb:hover{background:var(--raise);color:var(--text)}.tlb:disabled{opacity:.3;pointer-events:none}
+.tlb[aria-pressed=true]{color:var(--acc-ink);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.tlb.play{width:36px;height:36px;padding:0;justify-content:center;border-radius:99px;background:var(--btn);color:#fff}.tlb.play:hover{background:var(--btn-h)}.tlb.play .ic{fill:currentColor;stroke-width:1}
+.tlt{font-size:12.5px;color:var(--muted);padding:0 10px;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}.tlt b{color:var(--text)}
+.tls{width:1px;height:20px;background:var(--line2);margin:0 6px;flex:none}.tlg{flex:1}
+.tlbar input[type=range]{width:92px;flex:none}
+.tlwrap{display:grid;grid-template-columns:40px minmax(0,1fr);border-top:1px solid var(--line)}
+.tlh{display:grid;grid-template-rows:24px 28px 38px 52px;border-inline-end:1px solid var(--line);color:var(--faint)}.tlh span{display:grid;place-items:center}.tlh .ic{width:16px;height:16px}
+.tlsc{position:relative;overflow:auto hidden;height:156px;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-x}
+.tlin{position:relative;height:142px}
+.tlin canvas{position:sticky;left:0;display:block}
+.tlrow{position:relative}.tlrow.t{height:28px}.tlrow.c{height:38px;background:color-mix(in srgb,var(--text) 3%,transparent)}.tlrow.v{height:52px}
+.blk{position:absolute;top:3px;bottom:3px;border-radius:7px;overflow:hidden;cursor:grab;font-size:11.5px;font-weight:600;line-height:1.25;color:var(--text);padding:0 9px;display:flex;align-items:center;min-width:3px;touch-action:none;
+  background:color-mix(in srgb,var(--accent) 34%,var(--panel));border:1px solid color-mix(in srgb,var(--accent) 60%,var(--panel))}
+.blk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.blk.now{background:color-mix(in srgb,var(--accent) 56%,var(--panel))}
+.blk.sel{border-color:var(--text);box-shadow:0 0 0 1px var(--text);z-index:2}
+.blk:active{cursor:grabbing}
+.blk::before,.blk::after{content:"";position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}.blk::before{left:0}.blk::after{right:0}
+.blk.sel::before,.blk.sel::after{background:color-mix(in srgb,var(--text) 80%,transparent);width:5px}
+.tlrow.t .blk{background:color-mix(in srgb,#3f8ae0 34%,var(--panel));border-color:color-mix(in srgb,#3f8ae0 65%,var(--panel))}
+.tlrow.v .blk{top:0;bottom:0;border-radius:3px;background:repeating-linear-gradient(-45deg,rgba(10,11,13,.86) 0 7px,rgba(40,42,48,.86) 7px 14px);border-color:var(--err);color:#fff}
+.tlph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--text);z-index:4;pointer-events:none;left:0;will-change:transform}
+.tlph::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:9px solid var(--text);border-bottom:0}
+.edlist{display:grid;gap:6px;margin:10px 0}.edlist button.it{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;padding:6px 8px 6px 11px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;text-align:start;font-size:13px}
+.edlist .it.on{border-color:var(--acc-ink);background:color-mix(in srgb,var(--accent) 8%,transparent)}.edlist .it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edlist .it em{font-style:normal;color:var(--muted);font-size:12px}
+.edlist .it i{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}.edlist .it i:hover{background:var(--raise);color:var(--err-ink)}.edlist .it i .ic{width:15px;height:15px}
+#sbp_text textarea{width:100%;resize:vertical;min-height:64px}
+.edempty{color:var(--muted);font-size:13px;padding:8px 0}
+.edkeys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin-top:12px;font-size:13px}
+.drafty{display:flex;align-items:center;gap:14px;max-width:640px;margin:14px auto 0;padding:12px 12px 12px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--panel)}
+.drafty div{flex:1;min-width:0}.drafty b{display:block;font-size:14px}.drafty span{color:var(--muted);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-subtitles.edit .edtl{container-type:inline-size}
+@container (max-width:1190px){.tlb.lab span{display:none}}
+@media (max-height:640px){.tlh{grid-template-rows:20px 24px 30px 38px}.tlrow.t{height:24px}.tlrow.c{height:30px}.tlrow.v{height:38px}.tlsc{height:126px}.tlin{height:112px}}
+/* messages stay clear of the timeline */
+body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,body:has(#p-subtitles.on.edit) .cliptip{bottom:218px!important}
 </style>
 </head>
 <body class="booting">
@@ -1092,26 +1176,32 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5m0 0l6-6m-6 6l6 6"/></symbol>
 <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+<symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h3"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M12 3v18M8.5 7H5a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 5 17h3.5M15.5 7H19a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 19 17h-3.5"/></symbol>
+<symbol id="i-merge" viewBox="0 0 24 24"><path d="M3 12h6M6.5 8.5L10 12l-3.5 3.5M21 12h-6M17.5 8.5L14 12l3.5 3.5M12 4v16"/></symbol>
+<symbol id="i-dup" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2 2 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><path d="M4 7h4M4 17h4M16 7h4M16 17h4M9.5 4v16M14.5 4v16" /></symbol>
+<symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0zM5 8h4M15 8h4"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/></symbol>
+<symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M8 5v14M16 5v14M3.5 12h17"/></symbol>
+<symbol id="i-tostart" viewBox="0 0 24 24"><path d="M6 5v14M18 6l-8 6 8 6z"/></symbol>
+<symbol id="i-ripple" viewBox="0 0 24 24"><path d="M4 7h5v10H4zM12 12h8M17 8.5L20.5 12 17 15.5"/></symbol>
 <symbol id="i-steth" viewBox="0 0 24 24"><path d="M5 3v6a5 5 0 0 0 10 0V3M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/></symbol>
 <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
 </defs></svg>
 
 <div class="app">
-  <header class="topbar" id="topbar">
-    <div class="tb-l"><div class="brand"><svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="bgu1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a32"/><stop offset="1" stop-color="#d63a0e"/></linearGradient><radialGradient id="hlu1" cx=".28" cy=".18" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="bku1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ffa31a"/></linearGradient></defs><rect width="1024" height="1024" rx="232" fill="url(#bgu1)"/><rect width="1024" height="1024" rx="232" fill="url(#hlu1)"/><g transform="translate(512 512) scale(1.08) translate(-595 -551)"><path fill="url(#bku1)" d="M640 300 C790 290 888 380 890 512 C892 590 872 652 834 696 C840 646 830 606 804 586 C774 564 734 560 690 562 L640 562 Z"/><path fill="#f0920f" d="M700 574 C742 574 774 582 790 600 C766 628 732 642 700 638 Z"/><path fill="#fff" d="M300 830 C252 640 270 360 456 280 C584 224 700 250 742 302 C716 372 708 470 726 560 C734 604 718 640 690 650 C656 664 638 700 638 740 C638 776 640 806 646 840 L580 790 L532 850 L486 792 L432 852 L392 786 Z"/><path fill="#d63a0e" d="M522 372 L736 380 C702 424 662 440 616 438 C574 434 542 410 522 372 Z"/><circle cx="646" cy="398" r="32" fill="#ffc23d"/><circle cx="652" cy="398" r="17" fill="#17181b"/></g></svg><b>GrabHawk</b></div></div>
-    <div class="tb-c"><div class="ck-sub" id="ck_sub" role="group" aria-label="Clip studio" hidden></div></div>
-    <div class="tb-r">
-      <div class="status bad hidden" id="diagchip" role="button" tabindex="0"><i></i><span data-i18n="s.attention">Setup needs attention</span></div>
-      <button class="tbb" id="modeBtn"><svg class="ic"><use href="#i-eye"/></svg><span id="modeLbl" data-i18n="home.more">Show all options</span></button>
-      <button class="tbb icon" id="voiceBtn" aria-pressed="false" aria-label="Voice" data-i18n-aria="nav.voice" title="Voice"><svg class="ic"><use href="#i-sound"/></svg></button>
-      <button class="tbb icon" id="quitBtn" aria-label="Quit" data-i18n-aria="nav.quit" title="Quit"><svg class="ic"><use href="#i-power"/></svg></button>
-    </div>
-  </header>
   <div class="cliptip hidden" id="cliptip" role="status" aria-live="polite"><span class="ct-ic"><svg class="ic"><use href="#i-link"/></svg></span><span class="ct-tx"><b>Copied link</b><span id="cliptip_u"></span></span><button class="btn primary sm" id="cliptip_go"><svg class="ic"><use href="#i-download"/></svg><span>Download</span></button><button class="dx" id="cliptip_x" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-  <nav class="dock" id="dock" aria-label="Main menu">
-    <div class="dock-in" id="dock_in"><button class="nav" data-page="home"><svg class="ic"><use href="#i-home"/></svg><span class="tip" data-i18n="nav.home">Home</span></button><button class="nav on" data-page="download"><svg class="ic"><use href="#i-download"/></svg><span class="tip" data-i18n="nav.download">Download</span></button><button class="nav" data-page="clips"><svg class="ic"><use href="#i-scissors"/></svg><span class="tip" data-i18n="nav.clips">Clips</span></button><button class="nav" data-page="convert"><svg class="ic"><use href="#i-convert"/></svg><span class="tip" data-i18n="nav.convert">Convert</span></button><button class="nav" data-page="subtitles"><svg class="ic"><use href="#i-caption"/></svg><span class="tip" data-i18n="nav.subtitles">Subtitles</span></button><i class="dsep" aria-hidden="true"></i><button class="nav" data-page="queue"><svg class="ic"><use href="#i-list"/></svg><span class="tip" data-i18n="nav.queue">Queue</span><em class="badge" id="qbadge">0</em></button><button class="nav" data-page="history"><svg class="ic"><use href="#i-clock"/></svg><span class="tip" data-i18n="nav.history">History</span></button><button class="nav" data-page="settings"><svg class="ic"><use href="#i-settings"/></svg><span class="tip" data-i18n="nav.settings">Settings</span></button></div>
-    <button class="dock-dots" id="dock_dots" tabindex="-1" aria-hidden="true"></button>
-  </nav>
+  <aside class="rail2" id="rail">
+    <div class="rl-top"><button class="rl-tog" id="rail_tog" aria-label="Make the menu smaller or bigger" title="Make the menu smaller or bigger"><svg class="ic"><use href="#i-side"/></svg></button><button class="rl-find" id="rail_find" aria-label="Search"><svg class="ic"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button></div>
+    <nav class="rl-nav" id="dock_in" aria-label="Main menu"><button class="nav" data-page="home" title="Home"><svg class="ic"><use href="#i-home"/></svg><span class="nl" data-i18n="nav.home">Home</span></button><b class="rl-h">Create</b><button class="nav on" data-page="download" title="Download"><svg class="ic"><use href="#i-download"/></svg><span class="nl" data-i18n="nav.download">Download</span></button><button class="nav" data-page="clips" title="Clips"><svg class="ic"><use href="#i-scissors"/></svg><span class="nl" data-i18n="nav.clips">Clips</span></button><div class="ck-sub" id="ck_sub" role="group" aria-label="Clip studio" hidden></div><button class="nav" data-page="convert" title="Convert"><svg class="ic"><use href="#i-convert"/></svg><span class="nl" data-i18n="nav.convert">Convert</span></button><button class="nav" data-page="subtitles" title="Subtitles"><svg class="ic"><use href="#i-caption"/></svg><span class="nl" data-i18n="nav.subtitles">Subtitles</span></button><b class="rl-h">Library</b><button class="nav" data-page="queue" title="Queue"><svg class="ic"><use href="#i-list"/></svg><span class="nl" data-i18n="nav.queue">Queue</span><em class="badge" id="qbadge">0</em></button><button class="nav" data-page="history" title="History"><svg class="ic"><use href="#i-clock"/></svg><span class="nl" data-i18n="nav.history">History</span></button></nav>
+    <div class="rl-bot"><button class="nav" data-page="settings" title="Settings"><svg class="ic"><use href="#i-settings"/></svg><span class="nl" data-i18n="nav.settings">Settings</span></button><div class="status bad hidden" id="diagchip" role="button" tabindex="0" title="Setup needs attention"><i></i><span data-i18n="s.attention">Setup needs attention</span></div><div class="rl-tools"><button class="tbb" id="modeBtn" title="Simple or full"><svg class="ic"><use href="#i-eye"/></svg><span id="modeLbl" data-i18n="home.more">Show all options</span></button><button class="tbb icon" id="voiceBtn" aria-pressed="false" aria-label="Voice" data-i18n-aria="nav.voice" title="Voice"><svg class="ic"><use href="#i-sound"/></svg></button><button class="tbb icon" id="quitBtn" aria-label="Quit" data-i18n-aria="nav.quit" title="Quit"><svg class="ic"><use href="#i-power"/></svg></button></div></div>
+  </aside>
+  <div class="rl-scrim" id="rail_scrim" hidden></div>
 
   <main class="main" id="main-content" tabindex="-1" data-page="download"><div class="hero-bg"></div>
     <!-- HOME -->
@@ -1228,6 +1318,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 
     <!-- CLIPS -->
     <section class="page" id="p-clips">
+      <div class="ck-top" id="ck_top" hidden></div>
       <div class="ck-wrap" id="ck_wrap"><div class="ck-wait" id="ck_wait"><div class="ck-spin" aria-hidden="true"></div><p id="ck_msg">Opening the clip studio…</p><button class="btn primary" id="ck_fix" hidden>Install the missing parts</button></div>
         <iframe id="ck_frame" title="Clip studio" allow="clipboard-write" hidden></iframe></div>
     </section>
@@ -1309,20 +1400,24 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
           </div>
           <p class="sbalt"><button class="linkbtn" id="sb_import">Already have subtitles? Open an .srt or .vtt file</button></p>
         </div>
+        <div class="drafty hidden" id="ed_draft"><svg class="ic"><use href="#i-clock"/></svg><div><b>Continue your last edit</b><span id="ed_draft_t"></span></div><button class="btn primary sm" id="ed_draft_go">Continue</button><button class="btn icon sm quiet" id="ed_draft_x" aria-label="Forget it" title="Forget it"><svg class="ic"><use href="#i-x"/></svg></button></div>
         <div class="sbshow" aria-label="What your captions can look like">
           <div class="sbs"><div class="sbmock m1" aria-hidden="true"><i class="o1"></i><i class="o2"></i><p class="cap pop" data-set="0"></p></div><div class="sbs-t"><i><svg class="ic"><use href="#i-globe"/></svg></i><b>99 languages</b><span>Urdu and Hindi in Roman letters too</span></div></div>
-          <div class="sbs"><div class="sbmock m2" aria-hidden="true"><i class="o1"></i><i class="o2"></i><p class="cap box" data-set="1"></p></div><div class="sbs-t"><i><svg class="ic"><use href="#i-keyboard"/></svg></i><b>Fix any word</b><span>Edit the text and the timing</span></div></div>
+          <div class="sbs"><div class="sbmock m2" aria-hidden="true"><i class="o1"></i><i class="o2"></i><p class="cap box" data-set="1"></p></div><div class="sbs-t"><i><svg class="ic"><use href="#i-keyboard"/></svg></i><b>A real editor</b><span>Timeline, cuts, texts and Shorts size</span></div></div>
           <div class="sbs"><div class="sbmock m3" aria-hidden="true"><i class="o1"></i><i class="o2"></i><p class="cap clean" data-set="2"></p></div><div class="sbs-t"><i><svg class="ic"><use href="#i-play"/></svg></i><b>Animated captions</b><span>Four looks, your colours and font</span></div></div>
         </div>
       </div>
 
       <div id="sb_studio" class="sbstudio hidden">
+        <div class="edhead"><button class="btn icon sm quiet" id="ed_close" aria-label="Close this video" title="Close this video"><svg class="ic"><use href="#i-back"/></svg></button><div class="en"><b id="ed_name"></b><span id="ed_saved"></span></div>
+          <button class="btn icon sm quiet" id="ed_undo" aria-label="Undo" title="Undo (Ctrl Z)"><svg class="ic"><use href="#i-undo"/></svg></button><button class="btn icon sm quiet" id="ed_redo" aria-label="Redo" title="Redo (Ctrl Y)"><svg class="ic"><use href="#i-redo"/></svg></button><button class="btn icon sm quiet" id="ed_help" aria-label="Keys in the editor" title="Keys in the editor"><svg class="ic"><use href="#i-keyboard"/></svg></button>
+          <button class="btn primary sm" id="ed_exp"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button></div>
         <div class="sbleft">
           <div class="player" id="sb_player">
-            <video id="sb_video" playsinline preload="metadata"></video>
+            <canvas id="ed_bg" aria-hidden="true"></canvas><video id="sb_video" playsinline preload="metadata"></video>
             <img id="sb_prev" class="hidden" alt="Caption preview">
             <div class="noplay hidden" id="sb_noplay"><svg class="ic"><use href="#i-music"/></svg><span id="sb_noplay_t"></span></div>
-            <div class="capov" id="sb_capov" aria-hidden="true"></div>
+            <div class="capov" id="sb_capov" aria-hidden="true"></div><div class="edtxts" id="ed_txts" aria-hidden="true"></div><i class="edguide v" id="ed_gv"></i><i class="edguide h" id="ed_gh"></i>
             <button class="bigplay" id="sb_bigplay" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
           </div>
           <div class="ptools">
@@ -1331,11 +1426,14 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
             <div class="track" id="sb_track"><div class="tcaps" id="sb_tcaps"></div><i class="thead" id="sb_thead"></i></div>
           </div>
           <div class="sbfile"><svg class="ic"><use href="#i-video"/></svg><b id="sb_name">No file chosen</b><span class="muted" id="sb_info"></span></div>
+          <span class="edmsg" id="ed_msg" role="status"></span>
         </div>
         <div class="sbright card">
           <div class="sbtabs" role="tablist" aria-label="Subtitle Studio">
             <button role="tab" id="sbt_subs" aria-selected="true" data-p="subs"><svg class="ic"><use href="#i-caption"/></svg><span>Subtitles</span></button>
             <button role="tab" id="sbt_style" aria-selected="false" data-p="style"><svg class="ic"><use href="#i-palette"/></svg><span>Style</span></button>
+            <button role="tab" id="sbt_text" aria-selected="false" data-p="text" data-ed="1"><svg class="ic"><use href="#i-text"/></svg><span>Text</span></button>
+            <button role="tab" id="sbt_video" aria-selected="false" data-p="video" data-ed="1"><svg class="ic"><use href="#i-film"/></svg><span>Video</span></button>
             <button role="tab" id="sbt_export" aria-selected="false" data-p="export"><svg class="ic"><use href="#i-download"/></svg><span>Export</span></button>
           </div>
 
@@ -1356,6 +1454,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
               <p class="hintline" id="sb_eng"></p><button class="btn sm hidden" id="sb_install">Install speech engine</button>
               <div class="sbor"><span>More options</span></div>
               <button class="optbtn" id="sb_manual"><svg class="ic"><use href="#i-keyboard"/></svg><span>Write them myself</span></button>
+              <button class="optbtn" id="sb_raw"><svg class="ic"><use href="#i-scissors"/></svg><span>Open the editor without captions</span></button>
               <button class="optbtn" id="sb_import2"><svg class="ic"><use href="#i-upload"/></svg><span>Upload a subtitle file</span></button>
             </div>
             <div id="sb_edit" class="hidden">
@@ -1370,6 +1469,8 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
           <div class="sbpane hidden" id="sbp_style" role="tabpanel">
             <span class="lbl">Look</span><div class="stylegrid" id="sb_scards"></div>
             <span class="lbl">Where on the screen?</span><div class="chips" id="sb_pos"></div>
+            <p class="hintline">Or drag the caption on the video to any place.</p>
+            <label class="tg" style="margin:8px 0 2px"><input type="checkbox" id="ed_only"><span class="knob"></span><span>Move only the caption I drag</span></label>
             <div class="stylerow"><div><span class="lbl">Font</span><select id="sb_font" aria-label="Caption font"></select></div><div><span class="lbl">Size: <b id="sb_sz">6</b>%</span><input type="range" id="sb_size" min="3" max="12" step="0.5" value="6"></div></div>
             <div class="colors">
               <label class="colorpick">Text <input type="color" id="sb_c1" value="#ffffff"></label>
@@ -1379,6 +1480,29 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
             <div class="sbrow"><div><b>CAPITALS</b></div><label class="tg"><input type="checkbox" id="sb_up"><span class="knob"></span></label></div>
             <div class="sbrow"><div><b>Bold</b></div><label class="tg"><input type="checkbox" id="sb_bold" checked><span class="knob"></span></label></div>
             <p class="hintline" id="sb_prevmsg"></p>
+          </div>
+
+          <div class="sbpane hidden" id="sbp_text" role="tabpanel">
+            <button class="btn wide" id="ed_tadd"><svg class="ic"><use href="#i-plus"/></svg><span>Add text</span></button>
+            <div class="edlist" id="ed_tlist"></div>
+            <div id="ed_tprops" class="hidden">
+              <label class="lbl" for="ed_tt">What it says</label><textarea id="ed_tt" rows="2" dir="auto"></textarea>
+              <div class="stylerow"><div><span class="lbl">Font</span><select id="ed_tf" aria-label="Font"></select></div><div><span class="lbl">Size: <b id="ed_tsz">8</b>%</span><input type="range" id="ed_ts" min="3" max="20" step="0.5" value="8" aria-label="Size"></div></div>
+              <div class="colors"><label class="colorpick">Colour <input type="color" id="ed_tc" value="#ffffff"></label></div>
+              <div class="sbrow"><div><b>Bold</b></div><label class="tg"><input type="checkbox" id="ed_tb" checked><span class="knob"></span></label></div>
+              <div class="sbrow"><div><b>Dark box behind it</b></div><label class="tg"><input type="checkbox" id="ed_tx"><span class="knob"></span></label></div>
+            </div>
+          </div>
+
+          <div class="sbpane hidden" id="sbp_video" role="tabpanel">
+            <span class="lbl">Shape</span><div class="chips" id="ed_ratio"></div>
+            <div id="ed_fillrow" class="hidden"><span class="lbl" style="margin-top:14px">The empty space</span><div class="chips" id="ed_fill"></div></div>
+            <span class="lbl">Speed</span><div class="chips" id="ed_speed"></div>
+            <span class="lbl">Volume: <b id="ed_volt">100</b>%</span><input type="range" id="ed_vol" min="0" max="200" step="5" value="100" style="width:100%" aria-label="Volume">
+            <div class="sbrow"><div><b>Fade in and out</b><span>Half a second at the start and the end</span></div><label class="tg"><input type="checkbox" id="ed_fade"><span class="knob"></span></label></div>
+            <span class="lbl">Parts that are cut out</span><div class="edlist" id="ed_cuts" style="margin-top:0"></div>
+            <button class="btn wide" id="ed_cadd"><svg class="ic"><use href="#i-cut"/></svg><span>Cut out a part</span></button>
+            <p class="hintline" id="ed_len" style="margin-top:12px"></p>
           </div>
 
           <div class="sbpane hidden" id="sbp_export" role="tabpanel">
@@ -1393,6 +1517,14 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
             <p class="savepath" id="sb_savepath" dir="auto"></p>
             <pre class="raw hidden" id="sb_saved"></pre>
           </div>
+        </div>
+        <div class="edtl" id="ed_tl" role="group" aria-label="Timeline">
+          <div class="tlbar"><button class="tlb play" id="tl_play" aria-label="Play or pause" title="Play or pause (Space)"><svg class="ic"><use href="#i-play"/></svg></button><span class="tlt" id="tl_t"></span><i class="tls"></i>
+            <button class="tlb lab" data-ed="split" title="Split the caption at the line (S)" aria-label="Split the caption at the line (S)"><svg class="ic"><use href="#i-split"/></svg><span>Split</span></button><button class="tlb lab" data-ed="merge" title="Join with the next caption (M)" aria-label="Join with the next caption (M)"><svg class="ic"><use href="#i-merge"/></svg><span>Join</span></button><button class="tlb lab" data-ed="dup" title="Make a copy (Ctrl D)" aria-label="Make a copy (Ctrl D)"><svg class="ic"><use href="#i-dup"/></svg><span>Copy</span></button><button class="tlb lab" data-ed="del" title="Delete what is chosen (Delete)" aria-label="Delete what is chosen (Delete)"><svg class="ic"><use href="#i-trash"/></svg><span>Delete</span></button><i class="tls"></i>
+            <button class="tlb lab" data-ed="addcap" title="Add a caption at the line" aria-label="Add a caption at the line"><svg class="ic"><use href="#i-caption"/></svg><span>Caption</span></button><button class="tlb lab" data-ed="addtext" title="Add text on the video" aria-label="Add text on the video"><svg class="ic"><use href="#i-text"/></svg><span>Text</span></button><button class="tlb lab" data-ed="cut" title="Cut a part out of the video" aria-label="Cut a part out of the video"><svg class="ic"><use href="#i-cut"/></svg><span>Cut out</span></button><button class="tlb lab" data-ed="tstart" title="Remove everything before the line" aria-label="Remove everything before the line"><svg class="ic"><use href="#i-tostart"/></svg><span>Start here</span></button><button class="tlb lab" data-ed="tend" title="Remove everything after the line" aria-label="Remove everything after the line"><svg class="ic" style="transform:scaleX(-1)"><use href="#i-tostart"/></svg><span>End here</span></button>
+            <span class="tlg"></span><button class="tlb" data-ed="snap" title="Stick to edges while dragging" aria-label="Stick to edges while dragging"><svg class="ic"><use href="#i-magnet"/></svg></button><button class="tlb" data-ed="ripple" title="Move all later captions together" aria-label="Move all later captions together"><svg class="ic"><use href="#i-ripple"/></svg></button><i class="tls"></i><button class="tlb" data-ed="zout" title="Zoom out" aria-label="Zoom out"><svg class="ic"><use href="#i-minus"/></svg></button><input type="range" id="tl_zoom" min="0" max="100" value="0" aria-label="Zoom"><button class="tlb" data-ed="zin" title="Zoom in" aria-label="Zoom in"><svg class="ic"><use href="#i-plus"/></svg></button><button class="tlb" data-ed="fit" title="Show everything" aria-label="Show everything"><svg class="ic"><use href="#i-fit"/></svg></button></div>
+          <div class="tlwrap"><div class="tlh" aria-hidden="true"><span></span><span><svg class="ic"><use href="#i-text"/></svg></span><span><svg class="ic"><use href="#i-caption"/></svg></span><span><svg class="ic"><use href="#i-film"/></svg></span></div>
+            <div class="tlsc" id="tl_sc"><div class="tlin" id="tl_in"><canvas id="tl_r"></canvas><div class="tlrow t" id="tl_tx"></div><div class="tlrow c" id="tl_c"></div><div class="tlrow v" id="tl_v"><canvas id="tl_w"></canvas><div id="tl_cuts"></div></div><i class="tlph" id="tl_ph"></i></div></div></div>
         </div>
       </div>
     </section>
@@ -1415,11 +1547,13 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
 
     <!-- SETTINGS -->
     <section class="page dl2 st2" id="p-settings">
-      <div class="dltop"><div><b data-i18n="nav.settings">Settings</b><span>Everything in one place. Pick a group.</span></div><div class="hbtns"><span class="stsaved" id="st_saved"><svg class="ic"><use href="#i-check"/></svg><span>Saved</span></span></div></div>
-      <div class="sthome" id="st_home"><div class="stgrid"><button class="stbtn" data-g="general"><i><svg class="ic"><use href="#i-globe"/></svg></i><b>General</b><span>Language, simple view and reading aloud</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="look"><i><svg class="ic"><use href="#i-palette"/></svg></i><b>Look</b><span>Theme, colour, animations and the menu</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="downloads"><i><svg class="ic"><use href="#i-download"/></svg></i><b>Downloads</b><span>Where files go, names and speed</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="clips"><i><svg class="ic"><use href="#i-scissors"/></svg></i><b>Clips and AI</b><span>AI key, connected accounts, clip folders</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="notify"><i><svg class="ic"><use href="#i-bell"/></svg></i><b>Notifications</b><span>A sound and the folder when done</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="updates"><i><svg class="ic"><use href="#i-refresh"/></svg></i><b>Updates and tools</b><span>New GrabHawk versions, yt-dlp, FFmpeg</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="privacy"><i><svg class="ic"><use href="#i-shield"/></svg></i><b>Privacy and data</b><span>History and erasing your data</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="advanced"><i><svg class="ic"><use href="#i-sliders"/></svg></i><b>Advanced</b><span>Browser cookies, proxy and YouTube helpers</span><svg class="ic go"><use href="#i-arrow"/></svg></button><button class="stbtn" data-g="setup"><i><svg class="ic"><use href="#i-steth"/></svg></i><b>Check my setup</b><span>Finds and fixes the usual problems</span><em class=stdot id=st_setupdot></em><svg class="ic go"><use href="#i-arrow"/></svg></button></div></div>
-      <div class="stpanel hidden" id="st_panel">
-        <div class="sthead"><button class="btn quiet sm" id="st_back"><svg class="ic"><use href="#i-back"/></svg><span>All settings</span></button><h2 id="st_title"></h2></div>
-      <div class="stg hidden" data-g="general" data-t="General">
+      <div class="stlay">
+        <div class="stside"><h2 class="sth1" data-i18n="nav.settings">Settings</h2><nav class="stnav" id="st_home" aria-label="Settings"><button class="stl on" data-g="general"><svg class="ic"><use href="#i-globe"/></svg><span>General</span></button><button class="stl" data-g="look"><svg class="ic"><use href="#i-palette"/></svg><span>Look</span></button><button class="stl" data-g="downloads"><svg class="ic"><use href="#i-download"/></svg><span>Downloads</span></button><button class="stl" data-g="clips"><svg class="ic"><use href="#i-scissors"/></svg><span>Clips and AI</span></button><button class="stl" data-g="notify"><svg class="ic"><use href="#i-bell"/></svg><span>Notifications</span></button><button class="stl" data-g="updates"><svg class="ic"><use href="#i-refresh"/></svg><span>Updates and tools</span></button><button class="stl" data-g="privacy"><svg class="ic"><use href="#i-shield"/></svg><span>Privacy and data</span></button><button class="stl" data-g="advanced"><svg class="ic"><use href="#i-sliders"/></svg><span>Advanced</span></button><button class="stl" data-g="setup"><svg class="ic"><use href="#i-steth"/></svg><span>Check my setup</span><i class="stdot" id="st_setupdot"></i></button></nav></div>
+        <div class="stmain">
+          <div class="stsearch"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="st_q" placeholder="Search settings" spellcheck="false" autocomplete="off" aria-label="Search settings"><button class="dx hidden" id="st_qx" aria-label="Clear"><svg class="ic"><use href="#i-x"/></svg></button><span class="stsaved" id="st_saved"><svg class="ic"><use href="#i-check"/></svg><span>Saved</span></span></div>
+          <div class="stpanel" id="st_panel">
+          <p class="stnone hidden" id="st_none">No setting matches that. Try another word.</p>
+      <div class="stg hidden" data-g="general" data-t="General"><h3 class="stgh">General</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b data-i18n="s.lang">Language</b></div><div class="ctl"><select id="s_lang" aria-label="Interface language"></select></div></div>
         <div class="srow"><div><b data-i18n="s.simple">Simple view (recommended)</b><p data-i18n="s.simple.d">Hides the harder choices so the app is easy to use.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_easy" checked><span class="knob"></span></label></div></div>
@@ -1438,7 +1572,7 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
         <button class="btn sm hidden" id="lg_rm" style="margin-top:10px" data-i18n="lg.remove">Remove this language</button>
       </div>
       </div>
-      <div class="stg hidden" data-g="look" data-t="Look">
+      <div class="stg hidden" data-g="look" data-t="Look"><h3 class="stgh">Look</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b>Theme</b><p>Match your system or pick one.</p></div><div class="ctl"><div class="seg s3" id="themeSeg" style="margin:0">
           <button data-themeset="dark">Dark</button><button data-themeset="light">Light</button><button data-themeset="system">System</button></div></div></div>
@@ -1446,10 +1580,10 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
           <button class="swa" data-acc="ember" style="--c:#e5501b" title="Ember"></button><button class="swa" data-acc="cobalt" style="--c:#3f6df0" title="Cobalt"></button>
           <button class="swa" data-acc="emerald" style="--c:#0f9150" title="Emerald"></button><button class="swa" data-acc="rose" style="--c:#d6336c" title="Rose"></button></div></div></div>
         <div class="srow"><div><b>Animations</b><p>Reduce them on slower laptops.</p></div><div class="ctl"><select id="s_fx" aria-label="Animations"><option value="full">Full</option><option value="reduced">Reduced</option></select></div></div>
-              <div class="srow"><div><b>Hide the menu while I work</b><p>The menu at the bottom shrinks to small dots. Move the mouse down to bring it back.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_dockmin"><span class="knob"></span></label></div></div>
+              <div class="srow"><div><b>Small menu</b><p>Shows only the icons, so there is more room to work. Ctrl B does the same.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_dockmin"><span class="knob"></span></label></div></div>
       </div>
       </div>
-      <div class="stg hidden" data-g="downloads" data-t="Downloads">
+      <div class="stg hidden" data-g="downloads" data-t="Downloads"><h3 class="stgh">Downloads</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b>Ask where to save</b><p>Show a folder picker every time you download.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_ask"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Default folder</b><p>Used when the picker is turned off.</p></div><div class="ctl"><div class="field"><input type="text" id="s_folder"><button class="btn" id="s_browse">Browse</button></div></div></div>
@@ -1459,18 +1593,18 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
         <div class="srow"><div><b>Speed limit (MB/s)</b><p>0 means unlimited.</p></div><div class="ctl"><input type="number" id="s_limit" min="0" step="0.5"></div></div>
       </div>
       </div>
-      <div class="stg hidden" data-g="clips" data-t="Clips and AI">
+      <div class="stg hidden" data-g="clips" data-t="Clips and AI"><h3 class="stgh">Clips and AI</h3>
       <div class="card" style="margin-bottom:16px" id="ck_card">
         <div class="srow"><div><b>Clip settings</b><p>The clip studio keeps its own settings: the AI key that picks clips and writes titles, the accounts it posts to, where clips are saved, and more.</p></div><div class="ctl auto"><button class="btn" id="ck_settings">Open Clip settings</button></div></div>
       </div>
       </div>
-      <div class="stg hidden" data-g="notify" data-t="Notifications">
+      <div class="stg hidden" data-g="notify" data-t="Notifications"><h3 class="stgh">Notifications</h3>
       <div class="card">
         <div class="srow"><div><b>Notifications and sound</b><p>Tell me when a download finishes.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_sound"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Open the folder when finished</b></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_auto_open"><span class="knob"></span></label></div></div>
       </div>
       </div>
-      <div class="stg hidden" data-g="updates" data-t="Updates and tools">
+      <div class="stg hidden" data-g="updates" data-t="Updates and tools"><h3 class="stgh">Updates and tools</h3>
       <div class="card">
         <div class="srow"><div><b>GrabHawk updates</b><p>Tells you when a new version of GrabHawk is out and installs it with one click. <span id="s_upver"></span></p></div><div class="ctl auto" style="gap:10px"><button class="btn sm" id="s_upcheck">Check now</button><label class="tg"><input type="checkbox" id="s_app_updates"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Keep yt-dlp up to date</b><p>Checks once a day so downloads keep working when sites change.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_auto_update"><span class="knob"></span></label></div></div>
@@ -1480,14 +1614,14 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
         <p class="muted" style="padding-top:12px">Use GrabHawk only for your own content, Creative Commons content, or content you have permission to download. DRM-protected streaming services are not supported.</p>
       </div>
       </div>
-      <div class="stg hidden" data-g="privacy" data-t="Privacy and data">
+      <div class="stg hidden" data-g="privacy" data-t="Privacy and data"><h3 class="stgh">Privacy and data</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b>Remember download history</b><p>Turn off to keep nothing on disk: no history and no saved queue.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_hist"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Erase my data</b><p>Deletes the history, the saved queue and recent folders. Your downloaded files are not touched.</p></div><div class="ctl auto"><button class="btn danger" id="s_wipe">Erase now</button></div></div>
         <p class="muted" style="padding-top:12px">Privacy: GrabHawk runs only on this computer and sends no usage data to anyone. It connects to the sites you download from. Optional features contact other services: update checks (PyPI) and popular searches (Google).</p>
       </div>
       </div>
-      <div class="stg hidden" data-g="advanced" data-t="Advanced">
+      <div class="stg hidden" data-g="advanced" data-t="Advanced"><h3 class="stgh">Advanced</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b>Browser cookies</b><p>Lets GrabHawk use your signed-in session from that browser, on this computer only, for private or login-only content you are allowed to access. Choose None unless you need it.</p></div><div class="ctl"><select id="s_cookies" aria-label="Browser cookies"><option>None</option><option>chrome</option><option>edge</option><option>firefox</option><option>brave</option><option>opera</option></select></div></div>
         <div class="srow"><div><b>Proxy</b></div><div class="ctl"><input type="text" id="s_proxy" placeholder="http://127.0.0.1:8080"></div></div>
@@ -1497,12 +1631,14 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
         <div class="srow"><div><b>Let yt-dlp fetch its YouTube helper from GitHub</b><p>Only used when the helper scripts are missing. The source is the official yt-dlp-ejs project.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_remote"><span class="knob"></span></label></div></div>
       </div>
       </div>
-      <div class="stg hidden" data-g="setup" data-t="Check my setup">
+      <div class="stg hidden" data-g="setup" data-t="Check my setup"><h3 class="stgh">Check my setup</h3>
       <div class="card" style="margin-bottom:16px">
         <div class="sec" style="margin-bottom:12px"><div><b>Check my setup</b><div class="muted">Finds the usual reasons a link fails and fixes them.</div></div><button class="btn primary" id="diagGo">Run check</button></div>
         <div class="list" id="diagList" style="gap:6px"></div>
       </div>
       </div>
+      </div>
+        </div>
       </div>
       <button class="hidden" id="s_save" tabindex="-1" aria-hidden="true">Save</button>
     </section>
@@ -1552,6 +1688,12 @@ body.reduce *,body.reduce *::before,body.reduce *::after{animation-duration:.01m
   <div class="langmore" id="langmore"></div>
 </div></div>
 <span id="ed_home" hidden></span>
+<div class="scrim hidden" id="pal" role="dialog" aria-modal="true" aria-label="Search"><div class="modal palm">
+  <div class="pal-in"><svg class="ic"><use href="#i-search"/></svg><input type="text" id="pal_q" placeholder="Search pages and settings, or paste a link…" spellcheck="false" autocomplete="off" aria-label="Search pages and settings, or paste a link" role="combobox" aria-expanded="true" aria-controls="pal_l"></div>
+  <div class="pal-l" id="pal_l" role="listbox"></div>
+  <div class="pal-f"><span><kbd>↑</kbd><kbd>↓</kbd> <span>Move</span></span><span><kbd>Enter</kbd> <span>Open</span></span><span><kbd>Esc</kbd> <span>Close</span></span></div>
+</div></div>
+<div class="lostm hidden" id="lost" role="alert"><div><span class="ck-spin"></span><b>GrabHawk stopped answering</b><p>Trying again by itself. If this stays, close this window and open GrabHawk again.</p></div></div>
 <div id="toasts" aria-live="polite"></div>
 <div class="boot" id="boot" role="status" aria-live="polite"><div class="boot-in"><div class="boot-logo"><svg viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="bgu2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a32"/><stop offset="1" stop-color="#d63a0e"/></linearGradient><radialGradient id="hlu2" cx=".28" cy=".18" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="bku2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd65c"/><stop offset="1" stop-color="#ffa31a"/></linearGradient></defs><rect width="1024" height="1024" rx="232" fill="url(#bgu2)"/><rect width="1024" height="1024" rx="232" fill="url(#hlu2)"/><g transform="translate(512 512) scale(1.08) translate(-595 -551)"><path fill="url(#bku2)" d="M640 300 C790 290 888 380 890 512 C892 590 872 652 834 696 C840 646 830 606 804 586 C774 564 734 560 690 562 L640 562 Z"/><path fill="#f0920f" d="M700 574 C742 574 774 582 790 600 C766 628 732 642 700 638 Z"/><path fill="#fff" d="M300 830 C252 640 270 360 456 280 C584 224 700 250 742 302 C716 372 708 470 726 560 C734 604 718 640 690 650 C656 664 638 700 638 740 C638 776 640 806 646 840 L580 790 L532 850 L486 792 L432 852 L392 786 Z"/><path fill="#d63a0e" d="M522 372 L736 380 C702 424 662 440 616 438 C574 434 542 410 522 372 Z"/><circle cx="646" cy="398" r="32" fill="#ffc23d"/><circle cx="652" cy="398" r="17" fill="#17181b"/></g></svg></div><b>GrabHawk</b><div class="boot-bar"><i></i></div><p id="boot_msg">Starting GrabHawk…</p></div></div>
 
@@ -1921,6 +2063,9 @@ function tr(k){var d=I18N[LANG]||I18N.en;return d[k]!==undefined?d[k]:(I18N.en[k
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["tour.step", "Step {a} of {b}", "Qadam {a} / {b}", "قدم {a} / {b}"], ["Skip the tour", "Skip the tour", "Tour chhorein", "ٹور چھوڑیں"], ["Back", "Back", "Wapas", "واپس"], ["Next", "Next", "Aagay", "آگے"], ["Got it", "Got it", "Samajh gaya", "سمجھ گیا"], ["Paste and go", "Paste and go", "Paste karein aur chalein", "پیسٹ کریں اور چلیں"], ["Paste any link here and press Download. That is all it takes.", "Paste any link here and press Download. That is all it takes.", "Yahan koi bhi link paste karein aur Download dabayein. Bas itna hi.", "یہاں کوئی بھی لنک پیسٹ کریں اور ڈاؤن لوڈ دبائیں۔ بس اتنا ہی۔"], ["Pick a job", "Pick a job", "Kaam chunein", "کام چنیں"], ["Each big button opens the right page for what you want to do.", "Each big button opens the right page for what you want to do.", "Har bara button us kaam ka sahi page kholta hai.", "ہر بڑا بٹن اس کام کا صحیح صفحہ کھولتا ہے۔"], ["Your menu", "Your menu", "Aap ka menu", "آپ کا مینو"], ["Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.", "Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.", "Har section yahan neeche hai. Kaam ke dauran ye chhote dots ban jata hai. Dobara kholne ke liye mouse neeche le jayein.", "ہر حصہ یہاں نیچے ہے۔ کام کے دوران یہ چھوٹے نقطے بن جاتا ہے۔ دوبارہ کھولنے کے لیے ماؤس نیچے لے جائیں۔"], ["Simple or full", "Simple or full", "Aasan ya poora", "آسان یا پورا"], ["The simple view hides the extras. Press here when you want every option.", "The simple view hides the extras. Press here when you want every option.", "Aasan view izafi cheezein chhupata hai. Har option chahiye ho to yahan dabayein.", "آسان منظر اضافی چیزیں چھپاتا ہے۔ ہر آپشن چاہیے ہو تو یہاں دبائیں۔"], ["Paste one link or many", "Paste one link or many", "Ek link ya kai links", "ایک لنک یا کئی لنکس"], ["Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.", "Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.", "Videos, reels, gaane, playlists ya poore channels. Har line par ek link dalein to sab line mein lag jayenge.", "ویڈیوز، ریلز، گانے، پلے لسٹس یا پورے چینل۔ ہر لائن پر ایک لنک ڈالیں تو سب قطار میں لگ جائیں گے۔"], ["Choose what to save", "Choose what to save", "Chunein kya save karna hai", "چنیں کیا محفوظ کرنا ہے"], ["Best video, a smaller video, only the sound as MP3, the thumbnail or the subtitles.", "Best video, a smaller video, only the sound as MP3, the thumbnail or the subtitles.", "Behtareen video, chhoti video, sirf awaaz MP3 mein, thumbnail ya subtitles.", "بہترین ویڈیو، چھوٹی ویڈیو، صرف آواز MP3 میں، تھمب نیل یا سب ٹائٹلز۔"], ["Press Download", "Press Download", "Download dabayein", "ڈاؤن لوڈ دبائیں"], ["GrabHawk asks where to save, then starts. You can keep working while it downloads.", "GrabHawk asks where to save, then starts. You can keep working while it downloads.", "GrabHawk poochta hai kahan save karna hai, phir shuru karta hai. Download ke dauran aap kaam karte reh sakte hain.", "GrabHawk پوچھتا ہے کہاں محفوظ کرنا ہے، پھر شروع کرتا ہے۔ ڈاؤن لوڈ کے دوران آپ کام کرتے رہ سکتے ہیں۔"], ["Your downloads at a glance", "Your downloads at a glance", "Aap ki downloads ek nazar mein", "آپ کی ڈاؤن لوڈز ایک نظر میں"], ["How much you saved, today and in total.", "How much you saved, today and in total.", "Aaj aur kul kitna save kiya.", "آج اور کل کتنا محفوظ کیا۔"], ["Any file in", "Any file in", "Koi bhi file dalein", "کوئی بھی فائل ڈالیں"], ["Video, music, a picture, a caption file or a document. Press here or drop it in.", "Video, music, a picture, a caption file or a document. Press here or drop it in.", "Video, music, tasveer, caption file ya document. Yahan dabayein ya file chhor dein.", "ویڈیو، موسیقی، تصویر، کیپشن فائل یا دستاویز۔ یہاں دبائیں یا فائل چھوڑ دیں۔"], ["Every type it can become", "Every type it can become", "Ye kis kis type mein badal sakti hai", "یہ کس کس قسم میں بدل سکتی ہے"], ["After you choose a file, GrabHawk shows only the types that work for it, the best one first.", "After you choose a file, GrabHawk shows only the types that work for it, the best one first.", "File chunne ke baad GrabHawk sirf wo types dikhata hai jo us ke liye chalti hain, behtareen pehle.", "فائل چننے کے بعد GrabHawk صرف وہ اقسام دکھاتا ہے جو اس کے لیے چلتی ہیں، بہترین پہلے۔"], ["Even faster", "Even faster", "Aur bhi tez", "اور بھی تیز"], ["In File Explorer, right-click a file and choose GrabHawk. It converts without opening the app.", "In File Explorer, right-click a file and choose GrabHawk. It converts without opening the app.", "File Explorer mein file par right-click kar ke GrabHawk chunein. App khole baghair convert ho jati hai.", "فائل ایکسپلورر میں فائل پر رائٹ کلک کر کے GrabHawk چنیں۔ ایپ کھولے بغیر تبدیل ہو جاتی ہے۔"], ["Start with your video", "Start with your video", "Apni video se shuru karein", "اپنی ویڈیو سے شروع کریں"], ["Choose a video and GrabHawk writes what is said, in 99 languages.", "Choose a video and GrabHawk writes what is said, in 99 languages.", "Video chunein aur GrabHawk jo bola gaya wo likh deta hai, 99 zubaanon mein.", "ویڈیو چنیں اور GrabHawk جو بولا گیا وہ لکھ دیتا ہے، 99 زبانوں میں۔"], ["Then make it yours", "Then make it yours", "Phir apne hisaab se banayein", "پھر اپنے حساب سے بنائیں"], ["Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.", "Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.", "Chalte hue koi bhi lafz theek karein, caption ka andaaz chunein aur subtitle file ya captions wali video save karein.", "چلتے ہوئے کوئی بھی لفظ درست کریں، کیپشن کا انداز چنیں اور سب ٹائٹل فائل یا کیپشن والی ویڈیو محفوظ کریں۔"], ["Everything that is running", "Everything that is running", "Jo kuch chal raha hai", "جو کچھ چل رہا ہے"], ["Downloads and conversions wait here in line. Pause, cancel or open them when they are done.", "Downloads and conversions wait here in line. Pause, cancel or open them when they are done.", "Downloads aur conversions yahan line mein intezar karti hain. Rokein, cancel karein ya khatam hone par kholein.", "ڈاؤن لوڈز اور تبدیلیاں یہاں قطار میں انتظار کرتی ہیں۔ روکیں، منسوخ کریں یا ختم ہونے پر کھولیں۔"], ["Watch it from anywhere", "Watch it from anywhere", "Kahin se bhi dekhein", "کہیں سے بھی دیکھیں"], ["While something runs, this section blinks in the menu, so you can do other things meanwhile.", "While something runs, this section blinks in the menu, so you can do other things meanwhile.", "Jab kuch chal raha ho to ye section menu mein chamakta hai, is dauran aap doosre kaam kar sakte hain.", "جب کچھ چل رہا ہو تو یہ حصہ مینو میں چمکتا ہے، اس دوران آپ دوسرے کام کر سکتے ہیں۔"], ["Find anything you saved", "Find anything you saved", "Jo save kiya wo dhoondein", "جو محفوظ کیا وہ ڈھونڈیں"], ["Type a few letters of a name or a site.", "Type a few letters of a name or a site.", "Naam ya site ke kuch haroof likhein.", "نام یا سائٹ کے کچھ حروف لکھیں۔"], ["Open it again", "Open it again", "Dobara kholein", "دوبارہ کھولیں"], ["Open a file or its folder from here, even weeks later.", "Open a file or its folder from here, even weeks later.", "Yahan se file ya us ka folder kholein, hafton baad bhi.", "یہاں سے فائل یا اس کا فولڈر کھولیں، ہفتوں بعد بھی۔"], ["Every setting in one place", "Every setting in one place", "Har setting ek jagah", "ہر سیٹنگ ایک جگہ"], ["Pick a group to see its options. Changes save by themselves.", "Pick a group to see its options. Changes save by themselves.", "Options dekhne ke liye group chunein. Tabdeeliyan khud save hoti hain.", "آپشنز دیکھنے کے لیے گروپ چنیں۔ تبدیلیاں خود محفوظ ہوتی ہیں۔"], ["If something is wrong", "If something is wrong", "Agar kuch ghalat ho", "اگر کچھ غلط ہو"], ["This turns orange when GrabHawk needs something. Press it and it finds and fixes the usual problems.", "This turns orange when GrabHawk needs something. Press it and it finds and fixes the usual problems.", "Jab GrabHawk ko kuch chahiye ho to ye orange ho jata hai. Dabayein, ye aam masle dhoond kar theek karta hai.", "جب GrabHawk کو کچھ چاہیے ہو تو یہ نارنجی ہو جاتا ہے۔ دبائیں، یہ عام مسائل ڈھونڈ کر ٹھیک کرتا ہے۔"], ["Downloaded", "Downloaded", "Download ho gaya", "ڈاؤن لوڈ ہو گیا"], ["Converted", "Converted", "Convert ho gaya", "تبدیل ہو گیا"], ["Show in folder", "Show in folder", "Folder mein dikhayein", "فولڈر میں دکھائیں"], ["Close", "Close", "Band karein", "بند کریں"], ["Copied link", "Copied link", "Copy kiya hua link", "کاپی کیا ہوا لنک"], ["From your browser", "From your browser", "Aap ke browser se", "آپ کے براؤزر سے"], ["Report a problem", "Report a problem", "Masla batayein", "مسئلہ بتائیں"], ["Tell us what went wrong. GrabHawk adds a few details about this computer so the problem can be found. Nothing secret is added, and you can read all of it below before sending.", "Tell us what went wrong. GrabHawk adds a few details about this computer so the problem can be found. Nothing secret is added, and you can read all of it below before sending.", "Batayein kya ghalat hua. GrabHawk is computer ki kuch tafseel saath lagata hai taa ke masla mil sake. Koi raaz ki baat nahi lagti, aur bhejne se pehle aap neeche sab parh sakte hain.", "بتائیں کیا غلط ہوا۔ GrabHawk اس کمپیوٹر کی کچھ تفصیل ساتھ لگاتا ہے تاکہ مسئلہ مل سکے۔ کوئی راز کی بات نہیں لگتی، اور بھیجنے سے پہلے آپ نیچے سب پڑھ سکتے ہیں۔"], ["What happened?", "What happened?", "Kya hua?", "کیا ہوا؟"], ["For example: the YouTube link stopped at 40% with an error.", "For example: the YouTube link stopped at 40% with an error.", "Misaal: YouTube link 40% par error de kar ruk gaya.", "مثال: یوٹیوب لنک 40% پر ایرر دے کر رک گیا۔"], ["What will be sent", "What will be sent", "Kya bheja jayega", "کیا بھیجا جائے گا"], ["Sending opens GitHub in your browser. You need a free GitHub account there. Or copy the text and send it any way you like.", "Sending opens GitHub in your browser. You need a free GitHub account there. Or copy the text and send it any way you like.", "Bhejne par browser mein GitHub khulta hai, wahan muft GitHub account chahiye. Ya text copy kar ke jaise chahein bhej dein.", "بھیجنے پر براؤزر میں GitHub کھلتا ہے، وہاں مفت GitHub اکاؤنٹ چاہیے۔ یا متن کاپی کر کے جیسے چاہیں بھیج دیں۔"], ["Copy text", "Copy text", "Text copy karein", "متن کاپی کریں"], ["Open GitHub to send", "Open GitHub to send", "Bhejne ke liye GitHub kholein", "بھیجنے کے لیے GitHub کھولیں"], ["Getting the details…", "Getting the details…", "Tafseel le rahe hain…", "تفصیل لے رہے ہیں…"], ["GitHub is opening in your browser.", "GitHub is opening in your browser.", "Browser mein GitHub khul raha hai.", "براؤزر میں GitHub کھل رہا ہے۔"], ["Report", "Report", "Batayein", "بتائیں"], ["Notice copied links", "Notice copied links", "Copy kiye links pehchanein", "کاپی کیے لنکس پہچانیں"], ["When you copy a link, GrabHawk offers to download it. Only links are looked at.", "When you copy a link, GrabHawk offers to download it. Only links are looked at.", "Jab aap link copy karte hain, GrabHawk use download karne ki pesh-kash karta hai. Sirf links dekhe jate hain.", "جب آپ لنک کاپی کرتے ہیں، GrabHawk اسے ڈاؤن لوڈ کرنے کی پیشکش کرتا ہے۔ صرف لنکس دیکھے جاتے ہیں۔"], ["Send the details of an error so it can be fixed.", "Send the details of an error so it can be fixed.", "Error ki tafseel bhejein taa ke theek ho sake.", "ایرر کی تفصیل بھیجیں تاکہ ٹھیک ہو سکے۔"], ["Browser button", "Browser button", "Browser button", "براؤزر بٹن"], ["Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.", "Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.", "Chrome ya Edge mein YouTube videos ke neeche aur right-click menu mein Download button lagata hai.", "کروم یا ایج میں یوٹیوب ویڈیوز کے نیچے اور رائٹ کلک مینو میں ڈاؤن لوڈ بٹن لگاتا ہے۔"], ["How to add", "How to add", "Kaise lagayein", "کیسے لگائیں"], ["Show the tours again", "Show the tours again", "Tours dobara dikhayein", "ٹور دوبارہ دکھائیں"], ["Each section explains itself the next time you open it.", "Each section explains itself the next time you open it.", "Agli dafa kholne par har section khud samjhayega.", "اگلی دفعہ کھولنے پر ہر حصہ خود سمجھائے گا۔"], ["Show again", "Show again", "Dobara dikhayein", "دوبارہ دکھائیں"], ["The tours will show again.", "The tours will show again.", "Tours dobara dikhenge.", "ٹور دوبارہ دکھیں گے۔"], ["Add the GrabHawk browser button", "Add the GrabHawk browser button", "GrabHawk browser button lagayein", "GrabHawk براؤزر بٹن لگائیں"], ["Open chrome://extensions in Chrome, or edge://extensions in Edge.", "Open chrome://extensions in Chrome, or edge://extensions in Edge.", "Chrome mein chrome://extensions ya Edge mein edge://extensions kholein.", "کروم میں chrome://extensions یا ایج میں edge://extensions کھولیں۔"], ["Turn on Developer mode.", "Turn on Developer mode.", "Developer mode on karein.", "ڈیولپر موڈ آن کریں۔"], ["Press Load unpacked and choose the browser-extension folder. GrabHawk just opened it for you.", "Press Load unpacked and choose the browser-extension folder. GrabHawk just opened it for you.", "Load unpacked dabayein aur browser-extension folder chunein. GrabHawk ne abhi ye folder khol diya hai.", "Load unpacked دبائیں اور browser-extension فولڈر چنیں۔ GrabHawk نے ابھی یہ فولڈر کھول دیا ہے۔"], ["The first time you press the button, tick Always allow and press Open GrabHawk.", "The first time you press the button, tick Always allow and press Open GrabHawk.", "Pehli dafa button dabane par Always allow tick karein aur Open GrabHawk dabayein.", "پہلی دفعہ بٹن دبانے پر Always allow ٹک کریں اور Open GrabHawk دبائیں۔"], ["The folder", "The folder", "Folder", "فولڈر"], ["yt-dlp is already the newest version.", "yt-dlp is already the newest version.", "yt-dlp pehle se naya hai.", "yt-dlp پہلے سے نیا ہے۔"], ["The update failed. Check your internet connection.", "The update failed. Check your internet connection.", "Update nahi hua. Internet check karein.", "اپڈیٹ نہیں ہوا۔ انٹرنیٹ چیک کریں۔"]]);
 
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["Skip all tours", "Skip all tours", "Saare tours chhorein", "سارے ٹور چھوڑیں"], ["PDF", "PDF", "PDF", "PDF"], ["Archive", "Archive", "Archive", "آرکائیو"], ["Pictures of the pages", "Pictures of the pages", "Safhon ki tasveerein", "صفحات کی تصاویر"], ["Text and documents", "Text and documents", "Text aur documents", "متن اور دستاویزات"], ["One sharp picture per page", "One sharp picture per page", "Har safhe ki ek saaf tasveer", "ہر صفحے کی ایک صاف تصویر"], ["One photo per page, small files", "One photo per page, small files", "Har safhe ki ek photo, chhoti files", "ہر صفحے کی ایک تصویر، چھوٹی فائلیں"], ["Only the words", "Only the words", "Sirf alfaaz", "صرف الفاظ"], ["Editable in Word (the layout may move)", "Editable in Word (the layout may move)", "Word mein badal sakte hain (layout thora hil sakta hai)", "ورڈ میں بدل سکتے ہیں (ترتیب تھوڑی ہل سکتی ہے)"], ["Editable in LibreOffice (the layout may move)", "Editable in LibreOffice (the layout may move)", "LibreOffice mein badal sakte hain (layout thora hil sakta hai)", "لبرے آفس میں بدل سکتے ہیں (ترتیب تھوڑی ہل سکتی ہے)"], ["Unpack everything into a folder", "Unpack everything into a folder", "Sab kuch ek folder mein nikaal dein", "سب کچھ ایک فولڈر میں نکال دیں"], ["Opens on every computer", "Opens on every computer", "Har computer par khulta hai", "ہر کمپیوٹر پر کھلتا ہے"], ["TAR.GZ, common on Linux and Mac", "TAR.GZ, common on Linux and Mac", "TAR.GZ, Linux aur Mac par aam", "TAR.GZ، لینکس اور میک پر عام"], ["Not packed smaller", "Not packed smaller", "Chhota nahi kiya jata", "چھوٹا نہیں کیا جاتا"], ["Smallest archive (needs 7-Zip)", "Smallest archive (needs 7-Zip)", "Sab se chhota archive (7-Zip chahiye)", "سب سے چھوٹا آرکائیو (7-Zip چاہیے)"], ["1 page", "1 page", "1 safha", "1 صفحہ"], ["{n} pages", "{n} pages", "{n} safhe", "{n} صفحات"], ["Turning a PDF into Word needs LibreOffice, a free office app. GrabHawk uses it in the background.", "Turning a PDF into Word needs LibreOffice, a free office app. GrabHawk uses it in the background.", "PDF ko Word mein badalne ke liye LibreOffice chahiye, ek muft office app. GrabHawk isay peeche chalata hai.", "PDF کو ورڈ میں بدلنے کے لیے لبرے آفس چاہیے، ایک مفت آفس ایپ۔ GrabHawk اسے پیچھے چلاتا ہے۔"], ["7Z and RAR archives need 7-Zip, a free app.", "7Z and RAR archives need 7-Zip, a free app.", "7Z aur RAR archives ke liye 7-Zip chahiye, ek muft app.", "7Z اور RAR آرکائیوز کے لیے 7-Zip چاہیے، ایک مفت ایپ۔"], ["Install 7-Zip", "Install 7-Zip", "7-Zip install karein", "7-Zip انسٹال کریں"], ["JPG, PNG, WEBP, iPhone HEIC, AVIF, SVG, or a PDF", "JPG, PNG, WEBP, iPhone HEIC, AVIF, SVG, or a PDF", "JPG, PNG, WEBP, iPhone HEIC, AVIF, SVG, ya PDF", "JPG، PNG، WEBP، آئی فون HEIC، AVIF، SVG، یا PDF"], ["Documents and PDF", "Documents and PDF", "Documents aur PDF", "دستاویزات اور PDF"], ["Word, Excel, PowerPoint, text, and PDF to pictures, Word or text", "Word, Excel, PowerPoint, text, and PDF to pictures, Word or text", "Word, Excel, PowerPoint, text, aur PDF se tasveerein, Word ya text", "ورڈ، ایکسل، پاور پوائنٹ، متن، اور PDF سے تصاویر، ورڈ یا متن"], ["Archives", "Archives", "Archives", "آرکائیوز"], ["ZIP, RAR, 7Z, TAR: unpack to a folder or change the type", "ZIP, RAR, 7Z, TAR: unpack to a folder or change the type", "ZIP, RAR, 7Z, TAR: folder mein nikalein ya type badlein", "ZIP، RAR، 7Z، TAR: فولڈر میں نکالیں یا قسم بدلیں"], ["This PDF has no text inside, only pictures of pages (a scan). Choose PNG to get the pages as pictures.", "This PDF has no text inside, only pictures of pages (a scan). Choose PNG to get the pages as pictures.", "Is PDF mein text nahi, sirf safhon ki tasveerein hain (scan). Safhe tasveer ki shakal mein lene ke liye PNG chunein.", "اس PDF میں متن نہیں، صرف صفحات کی تصاویر ہیں (اسکین)۔ صفحات تصویر کی شکل میں لینے کے لیے PNG چنیں۔"], ["This PDF is locked with a password. Open it, save a copy without the password, then try again.", "This PDF is locked with a password. Open it, save a copy without the password, then try again.", "Ye PDF password se band hai. Isay khol kar baghair password copy save karein, phir dobara koshish karein.", "یہ PDF پاس ورڈ سے بند ہے۔ اسے کھول کر بغیر پاس ورڈ کاپی محفوظ کریں، پھر دوبارہ کوشش کریں۔"], ["Programs and disk images can't be turned into other kinds of files.", "Programs and disk images can't be turned into other kinds of files.", "Programs aur disk images ko doosri files mein nahi badla ja sakta.", "پروگرامز اور ڈسک امیجز کو دوسری فائلوں میں نہیں بدلا جا سکتا۔"], ["This archive is locked with a password.", "This archive is locked with a password.", "Ye archive password se band hai.", "یہ آرکائیو پاس ورڈ سے بند ہے۔"], ["Unpack to a folder", "Unpack to a folder", "Folder mein nikalein", "فولڈر میں نکالیں"]]);
+
+(function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["16:9 Wide", "16:9 Wide", "16:9 Chaura", "16:9 چوڑا"], ["1:1 Square", "1:1 Square", "1:1 Chokor", "1:1 چوکور"], ["4:5 Post", "4:5 Post", "4:5 Post", "4:5 پوسٹ"], ["A real editor", "A real editor", "Asli editor", "اصلی ایڈیٹر"], ["Action", "Action", "Kaam", "کام"], ["Add a caption at the line", "Add a caption at the line", "Lakeer ki jagah caption daalein", "لکیر کی جگہ کیپشن ڈالیں"], ["Add text", "Add text", "Text daalein", "متن ڈالیں"], ["Add text on the video", "Add text on the video", "Video par text daalein", "ویڈیو پر متن ڈالیں"], ["Black edges", "Black edges", "Kaale kinaare", "کالے کنارے"], ["Blurred edges", "Blurred edges", "Dhundle kinaare", "دھندلے کنارے"], ["Choose a caption first.", "Choose a caption first.", "Pehle koi caption chunein.", "پہلے کوئی کیپشن چنیں۔"], ["Choose a caption that has another one after it.", "Choose a caption that has another one after it.", "Aisa caption chunein jiske baad ek aur caption ho.", "ایسا کیپشن چنیں جس کے بعد ایک اور کیپشن ہو۔"], ["Close this video", "Close this video", "Ye video band karein", "یہ ویڈیو بند کریں"], ["Close this video? You can continue it later from the start page.", "Close this video? You can continue it later from the start page.", "Ye video band karein? Baad mein shuru wale safhe se dobara jaari rakh sakte hain.", "یہ ویڈیو بند کریں؟ بعد میں شروع والے صفحے سے دوبارہ جاری رکھ سکتے ہیں۔"], ["Colour", "Colour", "Rang", "رنگ"], ["Continue", "Continue", "Jaari rakhein", "جاری رکھیں"], ["Continue your last edit", "Continue your last edit", "Apni pichli editing jaari rakhein", "اپنی پچھلی ایڈیٹنگ جاری رکھیں"], ["Create", "Create", "Banayein", "بنائیں"], ["Cut a part out of the video", "Cut a part out of the video", "Video ka ek hissa kaat dein", "ویڈیو کا ایک حصہ کاٹ دیں"], ["Cut out", "Cut out", "Kaat dein", "کاٹ دیں"], ["Cut out a part", "Cut out a part", "Ek hissa kaatein", "ایک حصہ کاٹیں"], ["Dark box behind it", "Dark box behind it", "Peeche gehra dabba", "پیچھے گہرا ڈبہ"], ["Delete what is chosen", "Delete what is chosen", "Chuni hui cheez mitayein", "چنی ہوئی چیز مٹائیں"], ["Delete what is chosen (Delete)", "Delete what is chosen (Delete)", "Chuni hui cheez mitayein (Delete)", "چنی ہوئی چیز مٹائیں (Delete)"], ["Download failed", "Download failed", "Download nahi hua", "ڈاؤن لوڈ نہیں ہوا"], ["Download this link", "Download this link", "Ye link download karein", "یہ لنک ڈاؤن لوڈ کریں"], ["Drag the edges of the striped part to choose what is cut out.", "Drag the edges of the striped part to choose what is cut out.", "Dhaari wale hisse ke kinaare kheench kar chunein ke kya katna hai.", "دھاری والے حصے کے کنارے کھینچ کر چنیں کہ کیا کٹنا ہے۔"], ["Every section is here. The button at the top makes it small. Press Ctrl K to search for anything.", "Every section is here. The button at the top makes it small. Press Ctrl K to search for anything.", "Har section yahan hai. Upar wala button ise chhota karta hai. Kuch bhi dhoondne ke liye Ctrl K dabayein.", "ہر سیکشن یہاں ہے۔ اوپر والا بٹن اسے چھوٹا کرتا ہے۔ کچھ بھی ڈھونڈنے کے لیے Ctrl K دبائیں۔"], ["Fade in and out", "Fade in and out", "Halka shuru aur halka khatam", "ہلکا شروع اور ہلکا ختم"], ["Fill the screen", "Fill the screen", "Poori screen bharein", "پوری سکرین بھریں"], ["Forget it", "Forget it", "Rehne dein", "رہنے دیں"], ["GrabHawk stopped answering", "GrabHawk stopped answering", "GrabHawk jawab nahi de raha", "GrabHawk جواب نہیں دے رہا"], ["Half a second at the start and the end", "Half a second at the start and the end", "Shuru aur aakhir mein aadha second", "شروع اور آخر میں آدھا سیکنڈ"], ["Join", "Join", "Jorein", "جوڑیں"], ["Join with the next caption", "Join with the next caption", "Agle caption ke sath jorein", "اگلے کیپشن کے ساتھ جوڑیں"], ["Join with the next caption (M)", "Join with the next caption (M)", "Agle caption ke sath jorein (M)", "اگلے کیپشن کے ساتھ جوڑیں (M)"], ["Keys in the editor", "Keys in the editor", "Editor ki keys", "ایڈیٹر کی کیز"], ["Library", "Library", "Library", "لائبریری"], ["Make a copy", "Make a copy", "Copy banayein", "کاپی بنائیں"], ["Make a copy (Ctrl D)", "Make a copy (Ctrl D)", "Copy banayein (Ctrl D)", "کاپی بنائیں (Ctrl D)"], ["Make the menu smaller or bigger", "Make the menu smaller or bigger", "Menu chhota ya bara karein", "مینو چھوٹا یا بڑا کریں"], ["Making your video", "Making your video", "Aap ki video ban rahi hai", "آپ کی ویڈیو بن رہی ہے"], ["Move", "Move", "Hilayein", "ہلائیں"], ["Move all later captions together", "Move all later captions together", "Baad wale saare captions ek sath hilayein", "بعد والے سارے کیپشن ایک ساتھ ہلائیں"], ["Move only the caption I drag", "Move only the caption I drag", "Sirf wo caption hile jo main kheenchun", "صرف وہ کیپشن ہلے جو میں کھینچوں"], ["Move the caption earlier or later", "Move the caption earlier or later", "Caption ko pehle ya baad mein karein", "کیپشن کو پہلے یا بعد میں کریں"], ["Move the line a little (Shift: one second)", "Move the line a little (Shift: one second)", "Lakeer thori hilayein (Shift: ek second)", "لکیر تھوڑی ہلائیں (Shift: ایک سیکنڈ)"], ["Moving a caption now also moves every caption after it.", "Moving a caption now also moves every caption after it.", "Ab ek caption hilane se us ke baad wale sab bhi hilenge.", "اب ایک کیپشن ہلانے سے اس کے بعد والے سب بھی ہلیں گے۔"], ["No setting matches that. Try another word.", "No setting matches that. Try another word.", "Aisi koi setting nahi mili. Doosra lafz likhein.", "ایسی کوئی سیٹنگ نہیں ملی۔ دوسرا لفظ لکھیں۔"], ["Nothing is cut out.", "Nothing is cut out.", "Kuch nahi kata.", "کچھ نہیں کٹا۔"], ["Open the editor without captions", "Open the editor without captions", "Captions ke baghair editor kholein", "کیپشن کے بغیر ایڈیٹر کھولیں"], ["Or drag the caption on the video to any place.", "Or drag the caption on the video to any place.", "Ya caption ko video par kheench kar kahin bhi rakhein.", "یا کیپشن کو ویڈیو پر کھینچ کر کہیں بھی رکھیں۔"], ["Page", "Page", "Safha", "صفحہ"], ["Parts that are cut out", "Parts that are cut out", "Kate hue hisse", "کٹے ہوئے حصے"], ["Pick a group, or type in the search box. Changes save by themselves.", "Pick a group, or type in the search box. Changes save by themselves.", "Koi group chunein, ya search box mein likhein. Tabdeeliyan khud save hoti hain.", "کوئی گروپ چنیں، یا سرچ باکس میں لکھیں۔ تبدیلیاں خود محفوظ ہوتی ہیں۔"], ["Play or pause", "Play or pause", "Chalayein ya rokein", "چلائیں یا روکیں"], ["Play or pause (Space)", "Play or pause (Space)", "Chalayein ya rokein (Space)", "چلائیں یا روکیں (Space)"], ["Put it back", "Put it back", "Wapas rakhein", "واپس رکھیں"], ["Put the line inside a caption, then press Split.", "Put the line inside a caption, then press Split.", "Lakeer ko caption ke andar rakhein, phir Split dabayein.", "لکیر کو کیپشن کے اندر رکھیں، پھر تقسیم دبائیں۔"], ["Redo (Ctrl Y)", "Redo (Ctrl Y)", "Dobara karein (Ctrl Y)", "دوبارہ کریں (Ctrl Y)"], ["Remove everything after the line", "Remove everything after the line", "Lakeer ke baad sab hata dein", "لکیر کے بعد سب ہٹا دیں"], ["Remove everything before the line", "Remove everything before the line", "Lakeer se pehle sab hata dein", "لکیر سے پہلے سب ہٹا دیں"], ["Saving…", "Saving…", "Save ho raha hai…", "محفوظ ہو رہا ہے…"], ["Search pages and settings, or paste a link", "Search pages and settings, or paste a link", "Safhe aur settings dhoondein, ya link paste karein", "صفحے اور سیٹنگز ڈھونڈیں، یا لنک پیسٹ کریں"], ["Search pages and settings, or paste a link…", "Search pages and settings, or paste a link…", "Safhe aur settings dhoondein, ya link paste karein…", "صفحے اور سیٹنگز ڈھونڈیں، یا لنک پیسٹ کریں…"], ["Search settings", "Search settings", "Settings mein dhoondein", "سیٹنگز میں ڈھونڈیں"], ["Shows only the icons, so there is more room to work. Ctrl B does the same.", "Shows only the icons, so there is more room to work. Ctrl B does the same.", "Sirf icons dikhata hai, taake kaam ki jagah zyada ho. Ctrl B bhi yahi karta hai.", "صرف آئیکن دکھاتا ہے تاکہ کام کی جگہ زیادہ ہو۔ Ctrl B بھی یہی کرتا ہے۔"], ["Small menu", "Small menu", "Chhota menu", "چھوٹا مینو"], ["Speed", "Speed", "Raftaar", "رفتار"], ["Split", "Split", "Split", "تقسیم"], ["Split the caption at the line", "Split the caption at the line", "Caption ko lakeer par do hisson mein karein", "کیپشن کو لکیر پر دو حصوں میں کریں"], ["Split the caption at the line (S)", "Split the caption at the line (S)", "Caption ko lakeer par do hisson mein karein (S)", "کیپشن کو لکیر پر دو حصوں میں کریں (S)"], ["Start or end the caption at the line", "Start or end the caption at the line", "Caption lakeer par shuru ya khatam karein", "کیپشن لکیر پر شروع یا ختم کریں"], ["Stick to edges while dragging", "Stick to edges while dragging", "Kheenchte waqt kinaaron se chipkein", "کھینچتے وقت کناروں سے چپکیں"], ["That did not work. Open Queue to see why.", "That did not work. Open Queue to see why.", "Ye nahi hua. Wajah dekhne ke liye Queue kholein.", "یہ نہیں ہوا۔ وجہ دیکھنے کے لیے قطار کھولیں۔"], ["The empty space", "The empty space", "Khaali jagah", "خالی جگہ"], ["The number in the menu shows how many jobs are running, so you can do other things meanwhile.", "The number in the menu shows how many jobs are running, so you can do other things meanwhile.", "Menu mein number batata hai ke kitne kaam chal rahe hain, tab tak aap kuch aur kar sakte hain.", "مینو میں نمبر بتاتا ہے کہ کتنے کام چل رہے ہیں، تب تک آپ کچھ اور کر سکتے ہیں۔"], ["There is a caption here already. Move the line to an empty place.", "There is a caption here already. Move the line to an empty place.", "Yahan pehle se caption hai. Lakeer ko khaali jagah le jayein.", "یہاں پہلے سے کیپشن ہے۔ لکیر کو خالی جگہ لے جائیں۔"], ["There is no space after this caption.", "There is no space after this caption.", "Is caption ke baad jagah nahi hai.", "اس کیپشن کے بعد جگہ نہیں ہے۔"], ["There is not enough space here.", "There is not enough space here.", "Yahan itni jagah nahi hai.", "یہاں اتنی جگہ نہیں ہے۔"], ["Timeline", "Timeline", "Timeline", "ٹائم لائن"], ["Timeline, cuts, texts and Shorts size", "Timeline, cuts, texts and Shorts size", "Timeline, cuts, texts aur Shorts size", "ٹائم لائن، کٹ، متن اور شارٹس سائز"], ["Trying again by itself. If this stays, close this window and open GrabHawk again.", "Trying again by itself. If this stays, close this window and open GrabHawk again.", "Khud dobara koshish ho rahi hai. Agar ye rahe to window band kar ke GrabHawk dobara kholein.", "خود دوبارہ کوشش ہو رہی ہے۔ اگر یہ رہے تو ونڈو بند کر کے GrabHawk دوبارہ کھولیں۔"], ["Undo (Ctrl Z)", "Undo (Ctrl Z)", "Wapas karein (Ctrl Z)", "واپس کریں (Ctrl Z)"], ["What it says", "What it says", "Is mein kya likha ho", "اس میں کیا لکھا ہو"], ["Your text", "Your text", "Aap ka text", "آپ کا متن"], ["Your video is ready", "Your video is ready", "Aap ki video tayyar hai", "آپ کی ویڈیو تیار ہے"], ["Zoom out", "Zoom out", "Zoom kam karein", "زوم کم کریں"], ["Zoom the timeline", "Zoom the timeline", "Timeline zoom karein", "ٹائم لائن زوم کریں"]]);
+(function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[1];I18N.ro[r[0]]=r[2];I18N.ur[r[0]]=r[3]})})([["Copy", "Copy", "Copy", "کاپی"], ["Caption", "Caption", "Caption", "کیپشن"], ["Start here", "Start here", "Yahan se shuru", "یہاں سے شروع"], ["End here", "End here", "Yahan khatam", "یہاں ختم"]]);
 /* Translates every text line (and placeholder/title) that exactly matches a phrase. Keeps the English to switch back. */
 const ORIG=new WeakMap();
 function trNode(n){const raw=ORIG.has(n)?ORIG.get(n):n.nodeValue;const k=raw.trim();if(!k||k.length>260)return;
@@ -1966,7 +2111,7 @@ $('swatches').onclick=e=>{const b=e.target.closest('.swa');if(!b)return;S.settin
 $('s_fx').onchange=()=>{S.settings.fx=$('s_fx').value;applyTheme();api('settings',{fx:S.settings.fx})};
 
 /* ---------- navigation ---------- */
-function showPage(n){if(!$('p-'+n))n='home';document.querySelector('.main').dataset.page=n;if(typeof pageAnim==='function')setTimeout(()=>pageAnim(n));if(n!=='settings'&&typeof stHome==='function')stHome();if(n==='subtitles'&&window.sbEngine)sbEngine();if(n==='clips')ckOpen();if(typeof ckSub==='function')ckSub();$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('.nav[data-page]').forEach(b=>{const on=b.dataset.page===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+function showPage(n){if(!$('p-'+n))n='home';document.querySelector('.main').dataset.page=n;if(typeof pageAnim==='function')setTimeout(()=>pageAnim(n));if(n==='subtitles'&&typeof sbEngine==='function'){sbEngine();if(!SB.path)edDraft();else setTimeout(()=>{edFit();tlDraw()},60)}else if(typeof PV!=='undefined'&&!PV.paused)PV.pause();if(n==='clips')ckOpen();if(typeof ckSub==='function')ckSub();$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('.nav[data-page]').forEach(b=>{const on=b.dataset.page===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   const h=document.querySelector('#p-'+n+' h1, #p-'+n+' h2');if(h&&window.__ready){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 $$('.nav[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
@@ -2131,7 +2276,7 @@ function loadSettings(){
   $('s_template').innerHTML=S.templates.map(t=>`<option value="${esc(t)}" ${t===s.template?'selected':''}>${esc(t)}</option>`).join('');
   $('verline').textContent=`GrabHawk · yt-dlp ${S.ytdlp}`;
 
-  $('s_dockmin').checked=s.dock_min!==false;$('s_clipw').checked=s.clip_watch!==false;DOCK.on=s.dock_min!==false;
+  $('s_dockmin').checked=!!s.rail_min;RAIL.min=!!s.rail_min;railFit();$('s_clipw').checked=s.clip_watch!==false;
   syncAsk();initUi(s);
 }
 $('onb_install').onclick=()=>$('t_ffmpeg').click();
@@ -2140,7 +2285,7 @@ $('onb_go').onclick=async()=>{if(!$('onb_ok').checked){const l=$('onb_ok').close
 
 /* ---------- state loop ---------- */
 async function refresh(){
-  try{S=await api('state')}catch(e){return}
+  try{S=await api('state');lostSet(false)}catch(e){lostSet(true);return}
   if(firstLoad){loadSettings();firstLoad=false;quickDiag();S.tasks.forEach(t=>{if(t.status==='Done')seen.add(t.id)});bootDone()}
   inboxRun();dockMark();
 
@@ -2148,9 +2293,10 @@ async function refresh(){
   renderQueue();sbTick();
   const sig=S.history.length+'|'+(S.history[0]?S.history[0].time+S.history[0].title:'');if(sig!==histSig){histSig=sig;renderHistory();renderHome()}
   S.tasks.forEach(t=>{
-    if(t.status==='Done'&&!seen.has(t.id)){seen.add(t.id);if(t.job==='analyze')return;doneFx(t);if(S.settings.sound){beep();if('Notification' in window&&Notification.permission==='granted')new Notification('Download finished',{body:t.title,silent:true})}}
-    if(t.status==='Error'&&!seen.has('e'+t.id)){seen.add('e'+t.id);toast('Download failed','err')}});
+    if(t.status==='Done'&&!seen.has(t.id)){seen.add(t.id);if(t.job==='analyze'||(t.job==='transcribe'&&document.querySelector('.main').dataset.page==='subtitles'))return;doneFx(t);if(S.settings.sound){beep();if('Notification' in window&&Notification.permission==='granted')new Notification('Download finished',{body:t.title,silent:true})}}
+    if(t.status==='Error'&&!seen.has('e'+t.id)){seen.add('e'+t.id);toast(t.job&&t.job!=='download'?'That did not work. Open Queue to see why.':'Download failed','err')}});
 }
+let LOST=0;function lostSet(bad){LOST=bad?LOST+1:0;$('lost').classList.toggle('hidden',LOST<6)}
 setInterval(refresh,800);refresh();
 setInterval(()=>api('ping',{}).catch(()=>{}),4000);
 addEventListener('beforeunload',()=>navigator.sendBeacon&&navigator.sendBeacon('/api/bye',new Blob(['{}'],{type:'application/json'})));
@@ -2396,7 +2542,7 @@ function sbWords(s){if(s.words&&s.words.length&&s.words.map(w=>w.w).join(' ')===
 /* the screens */
 function sbView(){const on=!!(SB.path||SB.segs.length);$('sb_start').classList.toggle('hidden',on);$('sb_studio').classList.toggle('hidden',!on);$('sb_new').classList.toggle('hidden',!on);
   $('p-subtitles').classList.toggle('studio',on);
-  const edit=SB.segs.length>0&&!SB.task;$('sb_setup').classList.toggle('hidden',edit);$('sb_edit').classList.toggle('hidden',!edit)}
+  const edit=(SB.segs.length>0||SB.raw)&&!SB.task;$('sb_setup').classList.toggle('hidden',edit);$('sb_edit').classList.toggle('hidden',!edit);if(typeof edView==='function')edView()}
 function sbSetup(){
   $('sb_lang').value=SB.lang;$('sb_lcode').textContent=SB.lang==='auto'?'AUTO':SB.lang.toUpperCase();
   const ln=SB.lang==='auto'?'':tr(LANGN[SB.lang]);$('sb_go_t').textContent=ln?tf('Auto-subtitle in {l}',{l:ln}):tr('Auto-subtitle');
@@ -2411,12 +2557,12 @@ function sbRender(){sbView();sbSetup();
   $('sb_rows').innerHTML=SB.segs.map((s,k)=>`<div class="capr ${k===SB.sel?'on':''}" data-k="${k}"><div class="tt"><input type="text" value="${tfmt(s.start)}" data-f="start" aria-label="${esc(tr('a.caption'))} ${k+1} ${esc(tr('a.start'))}"><em>→</em><input type="text" value="${tfmt(s.end)}" data-f="end" aria-label="${esc(tr('a.caption'))} ${k+1} ${esc(tr('a.end'))}"></div><textarea class="tx" rows="1" data-f="text" dir="auto" aria-label="${esc(tr('a.caption'))} ${k+1}">${esc(s.text)}</textarea><button class="btn icon sm quiet x" data-x="1" title="${esc(tr('Delete'))}" aria-label="${esc(tr('Delete'))} ${k+1}">${ic('x')}</button></div>`).join('');
   $('sb_rows').querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
   $('sb_empty').classList.toggle('hidden',SB.segs.length>0);$('sb_head').textContent=SB.segs.length?tf('{n} captions',{n:SB.segs.length}):tr('Captions');
-  ['sb_export','sb_burn','sb_resplit','sb_shift','sb_aifix'].forEach(id=>$(id).disabled=!SB.segs.length);$('sb_burn').disabled=!SB.segs.length||!SB.path||!(SB.info&&SB.info.has_video);
+  ['sb_export','sb_burn','sb_resplit','sb_shift','sb_aifix'].forEach(id=>$(id).disabled=!SB.segs.length);$('sb_burn').disabled=(!SB.segs.length&&!SB.raw)||!SB.path||!(SB.info&&SB.info.has_video);
   $('sb_aifix').classList.toggle('hidden',!aiOK());
   sbStyleUi();sbExportUi();sbTrack();capDraw(true)}
 function sbStyleUi(){
   $('sb_scards').innerHTML=SB_STYLES.map(([k,p,d])=>`<button class="stc ${SB.style.style===k?'on':''}" aria-pressed="${SB.style.style===k}" data-k="${k}"><span class="demo">${d}</span><b>${esc(tr(p+'.t'))}</b><small>${esc(tr(p+'.d'))}</small></button>`).join('');
-  $('sb_pos').innerHTML=[['bottom','sb.pos.bottom'],['low','sb.pos.low'],['middle','sb.pos.middle'],['top','sb.pos.top']].map(([k,t])=>`<button class="chip ${SB.style.pos===k?'on':''}" aria-pressed="${SB.style.pos===k}" data-k="${k}">${esc(tr(t))}</button>`).join('');
+  $('sb_pos').innerHTML=[['bottom','sb.pos.bottom'],['low','sb.pos.low'],['middle','sb.pos.middle'],['top','sb.pos.top']].map(([k,t])=>`<button class="chip ${SB.style.pos===k&&!SB.style.at?'on':''}" aria-pressed="${SB.style.pos===k&&!SB.style.at}" data-k="${k}">${esc(tr(t))}</button>`).join('');
   $('sb_font').value=SB.style.font;$('sb_size').value=SB.style.size;$('sb_sz').textContent=SB.style.size;$('sb_c1').value=SB.style.color;$('sb_c2').value=SB.style.hl;$('sb_c3').value=SB.style.outline;$('sb_up').checked=SB.style.upper;$('sb_bold').checked=SB.style.bold}
 function sbExportUi(){
   $('sb_fmts').innerHTML=['SRT','VTT','ASS','TXT'].map(f=>`<button class="chip ${SB.fmts.has(f)?'on':''}" aria-pressed="${SB.fmts.has(f)}" data-v="${f}">${f}</button>`).join('');
@@ -2429,7 +2575,7 @@ document.querySelector('.sbtabs').addEventListener('keydown',e=>{const t=[...$$(
 async function sbEngine(){try{const e=SB.eng=await api('sub_engine',{});$('sb_install').classList.toggle('hidden',e.installed);
   $('sb_eng').textContent=e.installed?(e.models[SB.model]?'':tf('sb.engdl',{m:tr(MODELN[SB.model]),mb:MODELSZ[SB.model]})):tr('Speech engine not installed');
   if(!e.libass)$('sb_prevmsg').textContent=tr('Your FFmpeg cannot draw captions. Reinstall it (Settings > Check my setup).')}catch(x){}}
-async function sbOpen(path,keep){const i=await api('media_info',{path});SB.path=i.path;SB.info=i;if(!keep){SB.segs=[];SB.sel=-1}
+async function sbOpen(path,keep){const i=await api('media_info',{path});SB.path=i.path;SB.info=i;if(!keep){SB.segs=[];SB.sel=-1;if(!SB.opening)edReset()}
   $('sb_name').textContent=i.name;$('sb_info').textContent=[fmtDur(i.duration),i.width?`${i.width}×${i.height}`:tr('sound only'),fmtSize(i.size)].join(' · ');
   const v=$('sb_video');SB.playable=!!i.plays;v.pause();
   if(i.plays){v.src='/api/media?k='+i.stream;v.load()}else{v.removeAttribute('src');v.load()}
@@ -2442,7 +2588,7 @@ function sbPlayerMode(){const i=SB.info,audio=i&&!i.has_video;
 $('sb_noplay').addEventListener('click',e=>{if(e.target.closest('#sb_pickv'))sbPickFile(true)});
 async function sbPickFile(keep){try{const r=await api('pick_files',{kind:'media',multi:false});if(!r.paths.length)return;await sbOpen(r.paths[0],keep)}catch(e){toast(e.message,'err')}}
 $('sb_pick').onclick=()=>sbPickFile(false);$('sb_drop').onclick=e=>{if(!e.target.closest('button'))sbPickFile(false)};
-$('sb_new').onclick=()=>{if(SB.segs.length&&!confirm(tr('Open another video? The captions you have now will be closed.')))return;SB.path='';SB.info=null;SB.segs=[];SB.sel=-1;$('sb_video').pause();$('sb_video').removeAttribute('src');sbRender()};
+$('sb_new').onclick=()=>{if(SB.segs.length&&!confirm(tr('Close this video? You can continue it later from the start page.')))return;SB.path='';SB.info=null;SB.segs=[];SB.sel=-1;SB.raw=false;edReset();edDraft();$('sb_video').pause();$('sb_video').removeAttribute('src');sbRender()};
 async function sbImport(){try{const r=await api('pick_files',{kind:'subs',multi:false});if(!r.paths.length)return;const x=await api('sub_import',{path:r.paths[0]});SB.segs=x.segments;SB.sel=0;sbPlayerMode();sbRender();toast(tf('{n} captions opened',{n:x.segments.length}))}catch(e){toast(e.message,'err')}}
 $('sb_import').onclick=$('sb_import2').onclick=sbImport;
 $('sb_manual').onclick=()=>{const t=$('sb_video').currentTime||0;SB.segs=[{start:+t.toFixed(2),end:+(t+2).toFixed(2),text:tr('New caption')}];SB.sel=0;sbRender();const ta=$('sb_rows').querySelector('textarea');if(ta){ta.focus();ta.select()}};
@@ -2484,10 +2630,10 @@ $('sb_shift').onclick=()=>{const o=parseFloat($('sb_off').value);if(isNaN(o))ret
   SB.segs.forEach(s=>{s.start=Math.max(0,s.start+o);s.end=Math.max(s.start+0.1,s.end+o);if(s.words)s.words.forEach(w=>{w.s=Math.max(0,w.s+o);w.e=Math.max(w.s,w.e+o)})});sbRender();schedulePreview()};
 $('sb_resplit').onclick=async()=>{try{SB.segs=(await api('sub_rechunk',{segments:SB.segs,words:SB.words})).segments;SB.sel=0;sbRender();schedulePreview()}catch(e){toast(e.message,'err')}};
 $('sb_aifix').onclick=async()=>{SB.task='ai';sbView();$('sb_prog').classList.remove('hidden');$('sb_go').disabled=true;const ok=await sbAI('fix');SB.task=null;$('sb_prog').classList.add('hidden');$('sb_go').disabled=false;sbRender();if(ok)toast('Captions checked by your AI helper')};
-$('sb_redo').onclick=()=>{if(!confirm(tr('Make the subtitles again? Your changes to the words will be lost.')))return;SB.segs=[];SB.sel=-1;sbRender()};
+$('sb_redo').onclick=()=>{if(!confirm(tr('Make the subtitles again? Your changes to the words will be lost.')))return;SB.segs=[];SB.sel=-1;SB.raw=false;sbRender()};
 /* style */
 $('sb_scards').onclick=e=>{const b=e.target.closest('.stc');if(b){SB.style.style=b.dataset.k;sbStyleUi();capDraw(true);schedulePreview()}};
-$('sb_pos').onclick=e=>{const b=e.target.closest('.chip');if(b){SB.style.pos=b.dataset.k;sbStyleUi();capDraw(true);schedulePreview()}};
+$('sb_pos').onclick=e=>{const b=e.target.closest('.chip');if(b){SB.style.pos=b.dataset.k;delete SB.style.at;SB.segs.forEach(s=>delete s.at);sbStyleUi();capDraw(true);schedulePreview()}};
 const stOn=(id,fn)=>$(id).addEventListener('input',()=>{fn();capDraw(true);schedulePreview()});
 stOn('sb_font',()=>SB.style.font=$('sb_font').value);stOn('sb_size',()=>{SB.style.size=+$('sb_size').value;$('sb_sz').textContent=$('sb_size').value});
 stOn('sb_c1',()=>SB.style.color=$('sb_c1').value);stOn('sb_c2',()=>SB.style.hl=$('sb_c2').value);stOn('sb_c3',()=>SB.style.outline=$('sb_c3').value);
@@ -2502,71 +2648,275 @@ const PV=$('sb_video');
 function sbDur(){return (SB.info&&SB.info.duration)||PV.duration||(SB.segs.length?SB.segs[SB.segs.length-1].end:0)||1}
 function sbTrack(){const d=sbDur();$('sb_tcaps').innerHTML=SB.segs.map((s,k)=>`<i data-k="${k}" style="left:${(s.start/d*100).toFixed(3)}%;width:${Math.max(.3,(s.end-s.start)/d*100).toFixed(3)}%"></i>`).join('')}
 function capDraw(force){
-  const t=SB.playable?PV.currentTime:(SB.sel>=0&&SB.segs[SB.sel]?SB.segs[SB.sel].start+0.01:0),box=$('sb_capov'),st=SB.style,d=sbDur();
-  $('sb_thead').style.left=(Math.min(1,t/d)*100)+'%';$('sb_time').textContent=fmtDur(t)+' / '+fmtDur(d);
-  let k=SB.segs.findIndex(s=>t>=s.start&&t<s.end);if(!SB.playable)k=SB.sel;
+  const t=SB.playable?PV.currentTime:ED.on?ED.t||0:(SB.sel>=0&&SB.segs[SB.sel]?SB.segs[SB.sel].start+0.01:0),box=$('sb_capov'),st=SB.style,d=sbDur();
+  $('sb_thead').style.left=(Math.min(1,t/d)*100)+'%';$('sb_time').textContent=fmtDur(t)+' / '+fmtDur(d);if(typeof edFrame==='function')edFrame(t);
+  let k=SB.segs.findIndex(s=>t>=s.start&&t<s.end);if(!SB.playable&&!ED.on)k=SB.sel;
   if(k!==SB.cur||force){SB.cur=k;$$('#sb_tcaps i').forEach(i=>i.classList.toggle('on',+i.dataset.k===k));if(!PV.paused&&k>=0){SB.sel=k;$$('#sb_rows .capr').forEach(r=>r.classList.toggle('on',+r.dataset.k===k));const r=$('sb_rows').querySelector(`.capr[data-k="${k}"]`);if(r&&document.activeElement.closest&&!document.activeElement.closest('#sb_rows'))r.scrollIntoView({block:'nearest'})}}
   if(SB.path&&!SB.playable&&SB.info&&SB.info.has_video){box.innerHTML='';return}
   const s=SB.segs[k];if(!s){box.innerHTML='';return}
   const W=sbWords(s),font=`${st.bold?800:500} calc(${st.size} * 1cqh) "${st.font}",Arial,sans-serif`;
   box.className='capov '+(st.pos==='bottom'?'':st.pos);
-  box.style.cssText=`font:${font};color:${st.color};-webkit-text-stroke:calc(${st.size} * .07cqh) ${st.outline};paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.5);text-transform:${st.upper?'uppercase':'none'}`;
+  box.style.cssText=`font:${font};color:${st.color};-webkit-text-stroke:calc(${st.size} * .07cqh) ${st.outline};paint-order:stroke fill;text-shadow:0 2px 6px rgba(0,0,0,.5);text-transform:${st.upper?'uppercase':'none'}`+((s.at||st.at)?`;left:${(s.at||st.at)[0]*100}%;top:${(s.at||st.at)[1]*100}%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:max-content;max-width:88%`:'');
   const sig=k+'|'+st.style+'|'+(st.style==='pop'?W.findIndex(w=>t>=w.s&&t<w.e):'')+'|'+s.text;
   if(st.style==='pop'){let i=W.findIndex(w=>t>=w.s&&t<w.e);if(i<0)i=W.filter(w=>w.s<=t).length-1;if(i<0)i=0;
     if(box.dataset.sig!==sig||force){box.dataset.sig=sig;box.innerHTML=`<span class="ln"><span class="w pop" style="color:${st.hl};font-size:1.35em">${esc(W[i].w)}</span></span>`}return}
   if(box.dataset.sig!==sig||force){box.dataset.sig=sig;box.innerHTML=`<span class="ln" dir="auto">${W.map((w,i)=>`<span class="w" data-i="${i}">${esc(w.w)}</span>`).join('')}</span>`}
   box.querySelectorAll('.w').forEach((el,i)=>{const w=W[i];let c=st.color;if(st.style==='highlight'&&t>=w.s&&t<w.e)c=st.hl;if(st.style==='karaoke'&&t>=w.s)c=st.hl;el.style.color=c;el.style.transform=st.style==='highlight'&&t>=w.s&&t<w.e?'scale(1.08)':''})}
 let capRaf=0;function capLoop(){capDraw(false);if(!PV.paused)capRaf=requestAnimationFrame(capLoop)}
-PV.addEventListener('play',()=>{$('sb_player').classList.add('playing');$('sb_play').innerHTML=ic('pause');cancelAnimationFrame(capRaf);capLoop()});
-PV.addEventListener('pause',()=>{$('sb_player').classList.remove('playing');$('sb_play').innerHTML=ic('play');capDraw(true)});
+PV.addEventListener('play',()=>{$('sb_player').classList.add('playing');$('sb_play').innerHTML=$('tl_play').innerHTML=ic('pause');cancelAnimationFrame(capRaf);capLoop()});
+PV.addEventListener('pause',()=>{$('sb_player').classList.remove('playing');$('sb_play').innerHTML=$('tl_play').innerHTML=ic('play');capDraw(true)});
 PV.addEventListener('seeked',()=>capDraw(true));PV.addEventListener('loadedmetadata',()=>{sbTrack();capDraw(true)});
-PV.addEventListener('error',()=>{if(!SB.path||!PV.getAttribute('src'))return;SB.playable=false;sbPlayerMode();capDraw(true)});
+PV.addEventListener('error',()=>{if(!SB.path||!PV.getAttribute('src'))return;SB.playable=false;if(SB.info&&SB.info.has_video)edProxy();sbPlayerMode();capDraw(true)});
 const sbToggle=()=>{if(!SB.playable)return;PV.paused?PV.play().catch(()=>{}):PV.pause()};
 $('sb_play').onclick=$('sb_bigplay').onclick=sbToggle;PV.onclick=sbToggle;
 $('sb_track').onclick=e=>{const r=$('sb_track').getBoundingClientRect(),f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),t=f*sbDur();
   if(SB.playable){PV.currentTime=t}else{const k=SB.segs.findIndex(s=>t>=s.start&&t<s.end);if(k>=0){SB.sel=k;sbRender();schedulePreview()}}};
-document.addEventListener('keydown',e=>{if(document.querySelector('.main').dataset.page!=='subtitles'||!SB.playable)return;if(e.code==='Space'&&!['INPUT','TEXTAREA','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();sbToggle()}});
 /* export */
 $('sb_fmts').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;SB.fmts.has(b.dataset.v)?SB.fmts.delete(b.dataset.v):SB.fmts.add(b.dataset.v);if(!SB.fmts.size)SB.fmts.add('SRT');sbExportUi()};
 $('sb_save').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(await pickSave(SB,b))sbExportUi()};
 function sbFolder(){return SB.save==='same'?'':SB.save==='default'?S.settings.folder:SB.folder}
-$('sb_export').onclick=async()=>{try{const r=await api('sub_export',{path:SB.path,segments:SB.segs,formats:[...SB.fmts],style:SB.style,folder:sbFolder()});toast(r.files.length>1?tf('Saved {n} files',{n:r.files.length}):tr('Saved 1 file'));$('sb_saved').textContent=r.files.join('\n');$('sb_saved').classList.remove('hidden')}catch(e){toast(e.message,'err')}};
+$('sb_export').onclick=async()=>{try{const r=await api('sub_export',{path:SB.path,segments:SB.segs,formats:[...SB.fmts],style:SB.style,edit:edState(),folder:sbFolder()});toast(r.files.length>1?tf('Saved {n} files',{n:r.files.length}):tr('Saved 1 file'));$('sb_saved').textContent=r.files.join('\n');$('sb_saved').classList.remove('hidden')}catch(e){toast(e.message,'err')}};
 $('sb_burn').onclick=async()=>{if(!SB.path)return toast('Choose the video file first.','err');if(S&&!S.ffmpeg)return toast('FFmpeg is missing, so videos and sound cannot be converted yet.','err');
-  try{await api('sub_burn',{path:SB.path,segments:SB.segs,style:SB.style,opts:{fmt:SB.bf,quality:SB.bq,speed:'Balanced'},folder:sbFolder()});toast('Adding captions to the video');showPage('queue');refresh()}catch(e){toast(e.message,'err')}};
+  try{await api('sub_burn',{path:SB.path,segments:SB.segs,style:SB.style,opts:{fmt:SB.bf,quality:SB.bq,speed:'Balanced'},edit:edState(),folder:sbFolder()});toast('Making your video');showPage('queue');refresh()}catch(e){toast(e.message,'err')}};
+/* ================================================================ the subtitle editor: timeline, cuts, texts, shape, undo, draft */
+const ED={pps:40,sel:null,snap:true,ripple:false,hist:[],hi:-1,cuts:[],texts:[],ratio:'original',fill:'blur',speed:1,volume:1,fade:false,wave:null,strip:null,only:false,drag:null,on:false,dur:0,proxy:'',draft:null};
+const tlsc=$('tl_sc'),tlin=$('tl_in'),R2=x=>Math.round(x*100)/100;
+const edOn=()=>ED.on&&document.querySelector('.main').dataset.page==='subtitles';
+const edNow=()=>SB.playable?PV.currentTime:ED.t||0;
+function edSeek(t){t=Math.max(0,Math.min(sbDur()-.01,t));ED.t=t;if(SB.playable){PV.currentTime=t}else{const k=SB.segs.findIndex(s=>t>=s.start&&t<s.end);if(k>=0)SB.sel=k;schedulePreview()}capDraw(true);edHead(false)}
+const edTime=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+s.toFixed(1).padStart(4,'0')};
+const edOut=()=>Math.max(0,sbDur()-ED.cuts.reduce((a,c)=>a+Math.min(c[1],sbDur())-c[0],0))/ED.speed;
+const edState=()=>({cuts:ED.cuts,texts:ED.texts,ratio:ED.ratio,fill:ED.fill,speed:ED.speed,volume:ED.volume,fade:ED.fade});
+function edReset(){Object.assign(ED,{sel:null,hist:[],hi:-1,cuts:[],texts:[],ratio:'original',fill:'blur',speed:1,volume:1,fade:false,wave:null,strip:null,only:false,t:0,proxy:''});delete SB.style.at;PV.playbackRate=1;PV.volume=1}
+/* entering and leaving */
+function edView(){const on=(SB.segs.length>0||SB.raw)&&!SB.task&&!!SB.path;const p=$('p-subtitles');p.classList.toggle('edit',on);$('sb_studio').classList.toggle('ed',on);
+  if(on&&(!ED.on||ED.path!==SB.path)){ED.on=true;ED.path=SB.path;$('ed_name').textContent=SB.info?SB.info.name:'';edLoad();requestAnimationFrame(()=>{edFit();edZoomFit();edCommit(true)})}
+  else if(!on&&ED.on){ED.on=false;ED.path='';const cur=document.querySelector('.sbtabs [aria-selected=true]');if(cur&&cur.dataset.ed)$('sbt_subs').click();$('sb_player').style.width=$('sb_player').style.height='';edShape()}
+  if(on){edPanels();tlDraw()}}
+async function edLoad(){const path=SB.path;
+  if(!SB.playable&&SB.info&&SB.info.has_video)edProxy();
+  if(SB.info&&SB.info.has_audio)api('sub_wave',{path}).then(r=>{if(SB.path!==path)return;const b=atob(r.wave);ED.wave=Uint8Array.from(b,c=>c.charCodeAt(0));tlDraw()}).catch(()=>{});
+  if(SB.info&&SB.info.has_video)api('sub_strip',{path}).then(r=>{if(SB.path!==path||!r.image)return;const im=new Image();im.onload=()=>{ED.strip={im,n:r.n,w:r.w,h:r.h};tlDraw()};im.src=r.image}).catch(()=>{})}
+/* a file the page cannot play gets a small copy that it can */
+async function edProxy(){const path=SB.path;if(ED.proxy===path)return;ED.proxy=path;
+  for(;;){let r;try{r=await api('sub_proxy',{path})}catch(e){r={state:'error',msg:e.message}}
+    if(SB.path!==path)return;
+    if(r.state==='ready'){$('ed_msg').textContent='';const t=ED.t||0;SB.playable=true;PV.src='/api/media?k='+r.stream;PV.load();PV.addEventListener('loadedmetadata',()=>{PV.currentTime=t;PV.playbackRate=ED.speed},{once:true});sbPlayerMode();edShape();return}
+    if(r.state==='error'){$('ed_msg').textContent=tr(r.msg||'');return}
+    $('ed_msg').textContent=tf('Preparing a copy that plays here… {p}%',{p:Math.round((r.progress||0)*100)});await new Promise(z=>setTimeout(z,900))}}
+/* the picture: its shape and size on the stage */
+function edWH(){const i=SB.info||{},w=i.width||1280,h=i.height||720;const m={'9:16':9/16,'1:1':1,'4:5':4/5,'16:9':16/9};return m[ED.ratio]||w/h}
+function edFit(){if(!ED.on)return;const b=document.querySelector('.sbleft'),W=b.clientWidth-28,H=b.clientHeight-28,r=edWH();if(W<20||H<20)return;let w=W,h=W/r;if(h>H){h=H;w=H*r}
+  const p=$('sb_player');p.style.width=Math.floor(w)+'px';p.style.height=Math.floor(h)+'px'}
+new ResizeObserver(()=>edFit()).observe(document.querySelector('.sbleft'));
+function edShape(){const p=$('sb_player'),sh=ED.on&&ED.ratio!=='original';p.classList.toggle('edfit',sh);p.classList.toggle('fillcrop',sh&&ED.fill==='crop');p.classList.toggle('blurbg',sh&&ED.fill==='blur'&&SB.playable);if(ED.on)edFit();edBg()}
+function edBg(){const p=$('sb_player');if(!p.classList.contains('blurbg')||PV.readyState<2)return;const c=$('ed_bg'),r=edWH(),w=48,h=Math.round(48/r);if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const vw=PV.videoWidth,vh=PV.videoHeight,s=Math.max(w/vw,h/vh);c.getContext('2d').drawImage(PV,(w-vw*s)/2,(h-vh*s)/2,vw*s,vh*s)}
+['loadeddata','seeked'].forEach(n=>PV.addEventListener(n,()=>{if(ED.on)edBg()}));
+/* every picture frame: skip what is cut out, move the playhead, draw the added texts */
+function edFrame(t){if(!ED.on)return;
+  if(!PV.paused){const c=ED.cuts.find(c=>t>=c[0]-.01&&t<c[1]-.02);if(c){if(c[1]>=sbDur()-.05){PV.pause();PV.currentTime=c[0]>0.05?0:c[1]}else PV.currentTime=c[1]+.01}}
+  edBg();edTexts(t);edHead(!PV.paused)}
+let ED_TS='';function edTexts(t){const box=$('ed_txts'),L=ED.texts.map((x,k)=>[x,k]).filter(([x])=>t>=x.start&&t<x.end),sel=ED.sel&&ED.sel.t==='txt'?ED.sel.k:-1;
+  const sig=JSON.stringify([L,sel]);if(sig===ED_TS)return;ED_TS=sig;
+  box.innerHTML=L.map(([x,k])=>`<div data-k="${k}" class="${x.box?'box':''}${k===sel?' on':''}" style="left:${x.at[0]*100}%;top:${x.at[1]*100}%;font:${x.bold?700:400} ${x.size}cqh '${esc(x.font)}',Arial,sans-serif;color:${x.color};-webkit-text-stroke:.8cqh #000">${esc(x.text)}</div>`).join('')}
+function edHead(follow){const t=edNow(),x=t*ED.pps;$('tl_ph').style.transform=`translateX(${x}px)`;$('tl_t').innerHTML=`<b>${edTime(t)}</b> / ${edTime(sbDur())}`;
+  if(follow){const l=tlsc.scrollLeft,w=tlsc.clientWidth;if(x<l||x>l+w-60)tlsc.scrollLeft=Math.max(0,x-60)}
+  const k=SB.segs.findIndex(s=>t>=s.start&&t<s.end);if(k!==ED.nowk){ED.nowk=k;$$('#tl_c .blk').forEach(b=>b.classList.toggle('now',+b.dataset.k===k))}}
+/* ---------- drawing the timeline: only what is in view ---------- */
+let TLR=0;function tlDraw(){if(TLR)return;TLR=requestAnimationFrame(()=>{TLR=0;tlPaint()})}
+function tlPaint(){if(!ED.on)return;const d=sbDur(),vw=tlsc.clientWidth;if(!vw)return;tlin.style.width=Math.max(vw,d*ED.pps+40)+'px';
+  const l=tlsc.scrollLeft,a=l/ED.pps,b=(l+vw)/ED.pps,cs=getComputedStyle(document.documentElement),col=n=>cs.getPropertyValue(n).trim(),dpr=devicePixelRatio||1;
+  const fit=(c,h)=>{c.style.width=vw+'px';c.style.height=h+'px';c.width=vw*dpr;c.height=h*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);return g};
+  const rh=innerHeight<=640?20:24,g=fit($('tl_r'),rh);
+  const step=[.1,.5,1,2,5,10,15,30,60,120,300,600,1800].find(s=>s*ED.pps>=64)||3600,sub=step/5;
+  g.font='10.5px '+getComputedStyle(document.body).fontFamily;g.fillStyle=col('--muted');g.strokeStyle=col('--line2');g.beginPath();
+  for(let i=Math.floor(a/sub);i*sub<=Math.min(b,d+step);i++){const x=Math.round(i*sub*ED.pps-l)+.5,big=i%5===0;g.moveTo(x,rh);g.lineTo(x,rh-(big?9:4));if(big)g.fillText(step<1?edTime(i*sub):fmtDur(i*sub),x+4,11)}g.stroke();
+  const vh=$('tl_v').offsetHeight,v=fit($('tl_w'),vh),x0=-l,xe=d*ED.pps-l;v.save();v.beginPath();if(v.roundRect)v.roundRect(x0,1,d*ED.pps,vh-2,6);else v.rect(x0,1,d*ED.pps,vh-2);v.clip();v.fillStyle=col('--raise');v.fillRect(0,0,vw,vh);
+  if(ED.strip){const q=ED.strip,cw=q.w*(vh/q.h);for(let i=Math.floor(l/cw);i*cw<l+vw;i++){const t=(i+.5)*cw/ED.pps;if(t>d+cw/ED.pps)break;const f=Math.max(0,Math.min(q.n-1,Math.floor(t/d*q.n)));v.drawImage(q.im,f*q.w,0,q.w,q.h,i*cw-l,0,cw+.5,vh)}v.fillStyle='rgba(8,9,11,.42)';v.fillRect(0,0,vw,vh)}
+  if(ED.wave){v.fillStyle=ED.strip?'rgba(255,255,255,.62)':col('--acc-ink');const n=ED.wave.length;for(let x=Math.max(0,Math.floor(x0));x<Math.min(vw,xe);x+=2){const i0=Math.floor((x+l)/ED.pps*20),i1=Math.max(i0+1,Math.floor((x+2+l)/ED.pps*20));let m=0;for(let i=i0;i<i1&&i<n;i++)if(ED.wave[i]>m)m=ED.wave[i];const h=m/255*(vh-10)*Math.min(1.4,ED.volume||.05);v.fillRect(x,vh-3-Math.min(vh-6,h),1.4,Math.min(vh-6,h))}}v.restore();
+  const vis=(s,e)=>e>a-1&&s<b+1,B=(t,k,s,e,h)=>`<div class="blk${ED.sel&&ED.sel.t===t&&ED.sel.k===k?' sel':''}${t==='cap'&&k===ED.nowk?' now':''}" data-t="${t}" data-k="${k}" style="left:${(s*ED.pps).toFixed(1)}px;width:${Math.max(3,(e-s)*ED.pps-1).toFixed(1)}px" title="${esc(h)}"><span>${esc(h)}</span></div>`;
+  $('tl_c').innerHTML=SB.segs.map((s,k)=>vis(s.start,s.end)?B('cap',k,s.start,s.end,s.text):'').join('');
+  $('tl_tx').innerHTML=ED.texts.map((s,k)=>vis(s.start,s.end)?B('txt',k,s.start,s.end,s.text.replace(/\n/g,' ')):'').join('');
+  $('tl_cuts').innerHTML=ED.cuts.map((c,k)=>vis(c[0],c[1])?B('cut',k,c[0],Math.min(c[1],d),tr('Cut out')):'').join('');
+  $('tl_zoom').value=Math.round(Math.log(ED.pps/edMin())/Math.log(400/edMin())*100)||0;edHead(false);edBtns()}
+const edMin=()=>Math.max(.05,Math.min(40,(tlsc.clientWidth-20)/sbDur()));
+function edZoom(p,at){const keep=at===undefined?edNow():at,x=keep*ED.pps-tlsc.scrollLeft;ED.pps=Math.max(edMin(),Math.min(400,p));tlin.style.width=Math.max(tlsc.clientWidth,sbDur()*ED.pps+40)+'px';tlsc.scrollLeft=keep*ED.pps-(x<0||x>tlsc.clientWidth?tlsc.clientWidth/2:x);tlDraw()}
+function edZoomFit(){ED.pps=Math.max(edMin(),Math.min(60,sbDur()<90?edMin():60));tlsc.scrollLeft=0;tlDraw()}
+tlsc.addEventListener('scroll',tlDraw,{passive:true});
+tlsc.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();edZoom(ED.pps*(e.deltaY<0?1.2:1/1.2),(e.clientX-tlsc.getBoundingClientRect().left+tlsc.scrollLeft)/ED.pps)}else if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();tlsc.scrollLeft+=e.deltaY}},{passive:false});
+addEventListener('resize',tlDraw);
+/* ---------- moving things on it ---------- */
+function edItem(sel){if(!sel)return null;if(sel.t==='cap'){const s=SB.segs[sel.k];return s&&{get a(){return s.start},get b(){return s.end},o:s}}if(sel.t==='txt'){const s=ED.texts[sel.k];return s&&{get a(){return s.start},get b(){return s.end},o:s}}const c=ED.cuts[sel.k];return c&&{get a(){return c[0]},get b(){return c[1]},o:c}}
+function edPut(sel,a,b){a=Math.max(0,a);if(sel.t==='cut'){const c=ED.cuts[sel.k];c[0]=R2(a);c[1]=R2(Math.min(b,sbDur()));return}const s=sel.t==='cap'?SB.segs[sel.k]:ED.texts[sel.k];
+  if(sel.t==='cap'&&s.words&&s.words.length){const oa=s.start,ob=s.end,d=a-oa;if(Math.abs((b-a)-(ob-oa))<.004)s.words=s.words.map(w=>({...w,s:w.s+d,e:w.e+d}));
+    else{const W=s.words,ok=W[0].s>=a-.02&&W[W.length-1].s<b-.05;if(ok)s.words=W.map((w,i)=>({...w,e:i===W.length-1?Math.min(Math.max(w.e,w.s+.05),b):w.e}));else{const f=(b-a)/((ob-oa)||1);s.words=W.map(w=>({...w,s:a+(w.s-oa)*f,e:a+(w.e-oa)*f}))}}}
+  s.start=R2(a);s.end=R2(b)}
+function edSnap(v,skip){if(!ED.snap)return v;const th=8/ED.pps;let best=v,bd=th;const P=[edNow(),0,sbDur()];SB.segs.forEach((s,k)=>{if(skip.t==='cap'&&(k===skip.k||ED.ripple&&k>=skip.k))return;P.push(s.start,s.end)});ED.texts.forEach((s,k)=>{if(skip.t==='txt'&&k===skip.k)return;P.push(s.start,s.end)});ED.cuts.forEach((c,k)=>{if(skip.t==='cut'&&k===skip.k)return;P.push(c[0],c[1])});
+  for(const p of P){const d=Math.abs(p-v);if(d<bd){bd=d;best=p}}return best}
+tlin.addEventListener('pointerdown',e=>{if(e.button)return;const blk=e.target.closest('.blk'),x=e.clientX-tlin.getBoundingClientRect().left;
+  if(!blk){ED.drag={m:'scrub'};edPick(null);edSeek(x/ED.pps)}
+  else{const sel={t:blk.dataset.t,k:+blk.dataset.k},r=blk.getBoundingClientRect(),w=r.width,g=Math.min(9,w/3),m=e.clientX-r.left<g?'l':r.right-e.clientX<g?'r':'m',it=edItem(sel);edPick(sel);
+    ED.drag={m,sel,x,a:it.a,b:it.b,moved:false,later:SB.segs.map(s=>[s.start,s.end])}}
+  tlin.setPointerCapture(e.pointerId);e.preventDefault();if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur()});
+tlin.addEventListener('pointermove',e=>{const D=ED.drag;if(!D)return;const x=e.clientX-tlin.getBoundingClientRect().left;
+  if(D.m==='scrub')return edSeek(x/ED.pps);
+  if(!D.moved&&Math.abs(x-D.x)<3)return;D.moved=true;const d=(x-D.x)/ED.pps,{sel}=D,len=D.b-D.a,min=sel.t==='cut'?.1:.2;let a=D.a,b=D.b,lo=0,hi=sel.t==='cap'?1e6:sbDur();
+  if(sel.t==='cap'){const p=D.later[sel.k-1],n=D.later[sel.k+1];lo=p?p[1]:0;hi=n&&!ED.ripple?n[0]:Math.max(sbDur(),D.b)}
+  if(D.m==='m'){let na=D.a+d;const s1=edSnap(na,sel),s2=edSnap(na+len,sel)-len;na=Math.abs(s1-na)<=Math.abs(s2-na)&&s1!==na?s1:s2!==na?s2:na;na=Math.max(lo,Math.min(hi-len,na));a=na;b=na+len}
+  else if(D.m==='l')a=Math.max(lo,Math.min(D.b-min,edSnap(D.a+d,sel)));else b=Math.min(hi,Math.max(D.a+min,edSnap(D.b+d,sel)));
+  edPut(sel,a,b);
+  if(sel.t==='cap'&&ED.ripple&&D.m!=='l'){const sh=(D.m==='m'?a-D.a:b-D.b);for(let k=sel.k+1;k<SB.segs.length;k++)edPut({t:'cap',k},D.later[k][0]+sh,D.later[k][1]+sh)}
+  if(D.m==='r'&&SB.playable&&PV.paused)PV.currentTime=Math.max(0,b-.03);else if(D.m!=='m'&&SB.playable&&PV.paused)PV.currentTime=a+.01;
+  capDraw(true);tlDraw()});
+const edUp=()=>{const D=ED.drag;if(!D)return;ED.drag=null;if(D.moved){if(D.sel.t==='cut')edCutsTidy();if(D.sel.t==='cap')sbRender();else edPanels();edCommit()}else if(D.sel){const it=edItem(D.sel);if(it&&D.sel.t!=='cut'&&(edNow()<it.a||edNow()>=it.b))edSeek(it.a+.01)}tlDraw()};
+tlin.addEventListener('pointerup',edUp);tlin.addEventListener('pointercancel',edUp);
+tlin.addEventListener('dblclick',e=>{const b=e.target.closest('.blk');if(!b)return;if(b.dataset.t==='cap'){$('sbt_subs').click();const ta=document.querySelector(`#sb_rows .capr[data-k="${b.dataset.k}"] textarea`);if(ta){ta.focus();ta.select()}}else if(b.dataset.t==='txt'){$('sbt_text').click();$('ed_tt').focus();$('ed_tt').select()}});
+function edPick(sel){ED.sel=sel;if(sel&&sel.t==='cap'){SB.sel=sel.k;$$('#sb_rows .capr').forEach(r=>r.classList.toggle('on',+r.dataset.k===sel.k));const r=document.querySelector(`#sb_rows .capr[data-k="${sel.k}"]`);if(r)r.scrollIntoView({block:'nearest'})}if(sel&&sel.t==='txt'&&$('sbt_text').getAttribute('aria-selected')!=='true')$('sbt_text').click();edPanels();ED_TS='';edTexts(edNow());tlDraw()}
+function edCutsTidy(){const s=ED.cuts.map(c=>[Math.max(0,c[0]),Math.min(sbDur(),c[1])]).filter(c=>c[1]-c[0]>=.05).sort((a,b)=>a[0]-b[0]),o=[];s.forEach(c=>{const l=o[o.length-1];if(l&&c[0]<=l[1]+.02)l[1]=Math.max(l[1],c[1]);else o.push(c)});if(o.length!==ED.cuts.length&&ED.sel&&ED.sel.t==='cut')ED.sel=null;ED.cuts=o}
+/* ---------- what the buttons do ---------- */
+const edCap=()=>{const t=edNow();let k=ED.sel&&ED.sel.t==='cap'?ED.sel.k:-1;const h=SB.segs.findIndex(s=>t>=s.start&&t<s.end);return k>=0?k:h};
+const ACT={
+  split(){const t=edNow(),k=SB.segs.findIndex(s=>t>s.start+.08&&t<s.end-.08);if(k<0)return toast('Put the line inside a caption, then press Split.','err');const s=SB.segs[k],W=sbWords(s);let n=W.filter(w=>(w.s+w.e)/2<t).length;n=Math.max(1,Math.min(W.length-1,n));
+    if(W.length<2){SB.segs.splice(k,1,{...s,end:R2(t),words:undefined},{...s,start:R2(t),words:undefined})}
+    else{const A=W.slice(0,n),B=W.slice(n),mk=(w,a,b)=>({...s,start:R2(a),end:R2(b),text:w.map(x=>x.w).join(' '),words:w.map(x=>({...x,s:Math.max(a,Math.min(x.s,b-.02)),e:Math.max(a+.02,Math.min(x.e,b))}))});SB.segs.splice(k,1,mk(A,s.start,t),mk(B,t,s.end))}
+    edPick({t:'cap',k:k+1});edDone()},
+  merge(){const k=edCap(),s=SB.segs[k],n=SB.segs[k+1];if(!s||!n)return toast('Choose a caption that has another one after it.','err');SB.segs.splice(k,2,{...s,end:n.end,text:s.text+' '+n.text,words:[...sbWords(s),...sbWords(n)]});edPick({t:'cap',k});edDone()},
+  dup(){const q=ED.sel;if(q&&q.t==='txt'){const x=ED.texts[q.k],len=x.end-x.start,a=Math.min(x.end,Math.max(0,sbDur()-len));ED.texts.push({...x,at:[...x.at],start:R2(a),end:R2(a+len)});edPick({t:'txt',k:ED.texts.length-1});return edDone()}
+    const k=edCap(),s=SB.segs[k];if(!s)return toast('Choose a caption first.','err');const nx=SB.segs[k+1],len=s.end-s.start,room=(nx?nx.start:1e6)-s.end;if(room<.3)return toast('There is no space after this caption.','err');SB.segs.splice(k+1,0,{start:s.end,end:R2(s.end+Math.min(len,room)),text:s.text,...(s.at?{at:s.at}:{})});edPick({t:'cap',k:k+1});edDone()},
+  del(){const q=ED.sel;if(!q){const k=edCap();if(k<0)return;SB.segs.splice(k,1);return edDone()}if(q.t==='cap')SB.segs.splice(q.k,1);else if(q.t==='txt')ED.texts.splice(q.k,1);else ED.cuts.splice(q.k,1);ED.sel=null;edDone()},
+  addcap(){const t=edNow();if(SB.segs.some(s=>t>=s.start&&t<s.end-.05))return toast('There is a caption here already. Move the line to an empty place.','err');const n=SB.segs.find(s=>s.start>t),e=Math.min(t+2,n?n.start:t+2);if(e-t<.25)return toast('There is not enough space here.','err');
+    const s={start:R2(t),end:R2(e),text:tr('New caption')};SB.segs.push(s);SB.segs.sort((a,b)=>a.start-b.start);const k=SB.segs.indexOf(s);edDone();edPick({t:'cap',k});$('sbt_subs').click();const ta=document.querySelector(`#sb_rows .capr[data-k="${k}"] textarea`);if(ta){ta.focus();ta.select()}},
+  addtext(){const t=Math.min(edNow(),Math.max(0,sbDur()-1));ED.texts.push({start:R2(t),end:R2(Math.min(sbDur(),t+4)),text:tr('Your text'),size:8,at:[.5,.18],color:'#ffffff',font:'Arial',bold:true,box:false});edPick({t:'txt',k:ED.texts.length-1});edDone();$('ed_tt').focus();$('ed_tt').select()},
+  cut(){const t=edNow(),d=sbDur(),a=Math.max(0,Math.min(t,d-.3)),b=Math.min(d,a+Math.max(.5,Math.min(3,d/8)));ED.cuts.push([R2(a),R2(b)]);const c=ED.cuts[ED.cuts.length-1];edCutsTidy();edPick({t:'cut',k:Math.max(0,ED.cuts.findIndex(x=>x[0]<=c[0]&&x[1]>=c[1]))});edDone();toast('Drag the edges of the striped part to choose what is cut out.')},
+  tstart(){const t=edNow();if(t<.1)return;ED.cuts=ED.cuts.filter(c=>c[1]>t);ED.cuts.push([0,R2(t)]);edCutsTidy();edDone()},
+  tend(){const t=edNow(),d=sbDur();if(t>d-.1)return;ED.cuts=ED.cuts.filter(c=>c[0]<t);ED.cuts.push([R2(t),R2(d)]);edCutsTidy();edDone()},
+  capstart(){const k=edCap(),s=SB.segs[k];if(!s)return;const p=SB.segs[k-1];edPut({t:'cap',k},Math.max(p?p.end:0,Math.min(edNow(),s.end-.2)),s.end);edDone()},
+  capend(){const k=edCap(),s=SB.segs[k];if(!s)return;const n=SB.segs[k+1];edPut({t:'cap',k},s.start,Math.min(n?n.start:1e6,Math.max(edNow(),s.start+.2)));edDone()},
+  nudge(d){const k=edCap(),s=SB.segs[k];if(!s)return;const p=SB.segs[k-1],n=SB.segs[k+1],l=s.end-s.start,a=Math.max(p?p.end:0,Math.min((n?n.start:1e6)-l,s.start+d));edPut({t:'cap',k},a,a+l);edDone()},
+  undo(){edGo(-1)},redo(){edGo(1)},
+  zin(){edZoom(ED.pps*1.35)},zout(){edZoom(ED.pps/1.35)},fit(){edZoomFit()},
+  snap(){ED.snap=!ED.snap;edBtns()},ripple(){ED.ripple=!ED.ripple;edBtns();if(ED.ripple)toast('Moving a caption now also moves every caption after it.')}
+};
+function edDone(){SB.sel=Math.max(-1,Math.min(SB.sel,SB.segs.length-1));sbRender();edPanels();edCommit();tlDraw()}
+function edBtns(){const b=n=>document.querySelector(`#ed_tl [data-ed="${n}"]`);b('snap').setAttribute('aria-pressed',ED.snap);b('ripple').setAttribute('aria-pressed',ED.ripple);$('ed_undo').disabled=ED.hi<=0;$('ed_redo').disabled=ED.hi>=ED.hist.length-1;
+  b('merge').disabled=SB.segs.length<2;b('split').disabled=!SB.segs.length;b('del').disabled=!ED.sel&&edCap()<0;b('dup').disabled=!SB.segs.length&&!ED.texts.length}
+$('ed_tl').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b&&ACT[b.dataset.ed])ACT[b.dataset.ed]()});
+$('ed_undo').onclick=ACT.undo;$('ed_redo').onclick=ACT.redo;$('tl_zoom').oninput=()=>edZoom(edMin()*Math.pow(400/edMin(),$('tl_zoom').value/100));
+$('tl_play').onclick=()=>sbToggle();
+$('ed_close').onclick=()=>$('sb_new').click();$('ed_exp').onclick=()=>$('sbt_export').click();
+$('ed_help').onclick=()=>{$('help_t').textContent=tr('Keys in the editor');$('help_steps').innerHTML='<li class="edkeys">'+[['Space','Play or pause'],['← →','Move the line a little (Shift: one second)'],['S','Split the caption at the line'],['M','Join with the next caption'],['Delete','Delete what is chosen'],['Ctrl D','Make a copy'],['[ ]','Start or end the caption at the line'],['Alt ← →','Move the caption earlier or later'],['Ctrl Z','Undo'],['Ctrl Y','Redo'],['Ctrl + wheel','Zoom the timeline']].map(([k,t])=>`<kbd>${k}</kbd><span>${esc(tr(t))}</span>`).join('')+'</li>';$('help_txt').textContent=tr('Drag a caption on the timeline to move it, drag its edges to make it longer or shorter, and drag it on the video to place it.');openScrim('help');$('help_ok').focus()};
+/* ---------- undo, redo and the saved draft ---------- */
+const edSnapshot=()=>JSON.stringify({segs:SB.segs,style:SB.style,edit:edState()});
+let EDCT=0,EDST=0;function edCommit(first){if(!ED.on||ED.drag)return;const s=edSnapshot();if(s===ED.hist[ED.hi])return edBtns();ED.hist=ED.hist.slice(0,ED.hi+1);ED.hist.push(s);if(ED.hist.length>100)ED.hist.shift();ED.hi=ED.hist.length-1;edBtns();if(!first)edSaveSoon()}
+function edSaveSoon(){$('ed_saved').textContent=tr('Saving…');clearTimeout(EDST);EDST=setTimeout(async()=>{try{const r=await api('sub_draft',{draft:{path:SB.path,segs:SB.segs,style:SB.style,edit:edState()}});$('ed_saved').textContent=r.ok?tr('Saved'):''}catch(e){$('ed_saved').textContent=''}},900)}
+function edApply(o){SB.segs=o.segs.map(s=>{if(s.words===undefined)delete s.words;return s});SB.style={...o.style};if(!SB.style.at)delete SB.style.at;Object.assign(ED,o.edit);ED.sel=null;SB.sel=Math.min(SB.sel,SB.segs.length-1);PV.playbackRate=ED.speed;PV.volume=Math.min(1,ED.volume)}
+function edGo(d){edCommit();const h=ED.hist[ED.hi+d];if(!h)return;ED.hi+=d;edApply(JSON.parse(h));sbRender();sbStyleUi();edPanels();edShape();ED_TS='';capDraw(true);tlDraw();edSaveSoon()}
+const edLater=()=>{clearTimeout(EDCT);EDCT=setTimeout(()=>edCommit(),220)};
+['change','input','click','keyup'].forEach(ev=>$('sb_studio').addEventListener(ev,()=>{if(ED.on)edLater()}));
+async function edDraft(){try{const r=await api('sub_draft',{});ED.draft=r.draft}catch(e){ED.draft=null}const d=ED.draft,b=$('ed_draft');b.classList.toggle('hidden',!d||!d.path);if(d&&d.path)$('ed_draft_t').textContent=d.path.split(/[\\/]/).pop()+' · '+tf('{n} captions',{n:d.segs.length})}
+$('ed_draft_go').onclick=async()=>{const d=ED.draft;if(!d)return;try{edReset();SB.raw=true;await sbOpen(d.path);edApply({segs:d.segs,style:d.style,edit:d.edit});ED.hist=[];ED.hi=-1;SB.sel=0;sbRender();sbStyleUi();edPanels();edShape();edCommit(true)}catch(e){toast(e.message,'err')}};
+$('ed_draft_x').onclick=()=>{api('sub_draft',{clear:true}).catch(()=>{});$('ed_draft').classList.add('hidden')};
+/* ---------- the Text and Video tabs ---------- */
+function edPanels(){const q=ED.sel&&ED.sel.t==='txt'?ED.texts[ED.sel.k]:null;
+  $('ed_tlist').innerHTML=ED.texts.map((x,k)=>`<button class="it${q===x?' on':''}" data-k="${k}">${ic('text')}<span>${esc(x.text.replace(/\n/g,' '))}</span><em>${edTime(x.start)}</em><i data-x="1" title="${esc(tr('Delete'))}">${ic('trash')}</i></button>`).join('')||`<p class="edempty">${esc(tr('Add a title, a name or a call to action. Drag it on the video to place it.'))}</p>`;
+  $('ed_tprops').classList.toggle('hidden',!q);if(q){if(document.activeElement!==$('ed_tt'))$('ed_tt').value=q.text;$('ed_ts').value=q.size;$('ed_tsz').textContent=q.size;$('ed_tc').value=q.color;$('ed_tb').checked=q.bold;$('ed_tx').checked=q.box;$('ed_tf').value=q.font}
+  const ch=(id,L,cur)=>$(id).innerHTML=L.map(([v,l])=>`<button class="chip${String(v)===String(cur)?' on':''}" data-v="${v}" aria-pressed="${String(v)===String(cur)}">${esc(tr(l))}</button>`).join('');
+  ch('ed_ratio',[['original','Original'],['9:16','9:16 Shorts'],['1:1','1:1 Square'],['4:5','4:5 Post'],['16:9','16:9 Wide']],ED.ratio);ch('ed_fill',[['blur','Blurred edges'],['crop','Fill the screen'],['black','Black edges']],ED.fill);$('ed_fillrow').classList.toggle('hidden',ED.ratio==='original');
+  ch('ed_speed',[[.5,'0.5x'],[.75,'0.75x'],[1,'1x'],[1.25,'1.25x'],[1.5,'1.5x'],[2,'2x']],ED.speed);$('ed_vol').value=Math.round(ED.volume*100);$('ed_volt').textContent=Math.round(ED.volume*100);$('ed_fade').checked=ED.fade;
+  $('ed_cuts').innerHTML=ED.cuts.map((c,k)=>`<button class="it${ED.sel&&ED.sel.t==='cut'&&ED.sel.k===k?' on':''}" data-k="${k}">${ic('cut')}<span>${edTime(c[0])} – ${edTime(Math.min(c[1],sbDur()))}</span><em>${(Math.min(c[1],sbDur())-c[0]).toFixed(1)} s</em><i data-x="1" title="${esc(tr('Put it back'))}">${ic('undo')}</i></button>`).join('')||`<p class="edempty">${esc(tr('Nothing is cut out.'))}</p>`;
+  $('ed_len').textContent=tf('The finished video will be {t} long.',{t:fmtDur(edOut())});$('sb_burn').disabled=!SB.path||!(SB.info&&SB.info.has_video)}
+const edChip=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('.chip');if(!b)return;f(b.dataset.v);edPanels();edShape();capDraw(true);tlDraw()};
+edChip('ed_ratio',v=>ED.ratio=v);edChip('ed_fill',v=>ED.fill=v);edChip('ed_speed',v=>{ED.speed=+v;PV.playbackRate=ED.speed});
+$('ed_vol').oninput=()=>{ED.volume=$('ed_vol').value/100;PV.volume=Math.min(1,ED.volume);$('ed_volt').textContent=$('ed_vol').value;tlDraw()};$('ed_fade').onchange=()=>{ED.fade=$('ed_fade').checked};
+const edTx=f=>()=>{const q=ED.sel&&ED.sel.t==='txt'&&ED.texts[ED.sel.k];if(!q)return;f(q);ED_TS='';edTexts(edNow());tlDraw()};
+$('ed_tt').oninput=edTx(q=>{q.text=$('ed_tt').value||' '});$('ed_ts').oninput=edTx(q=>{q.size=+$('ed_ts').value;$('ed_tsz').textContent=q.size});$('ed_tc').oninput=edTx(q=>q.color=$('ed_tc').value);$('ed_tb').onchange=edTx(q=>q.bold=$('ed_tb').checked);$('ed_tx').onchange=edTx(q=>q.box=$('ed_tx').checked);$('ed_tf').onchange=edTx(q=>q.font=$('ed_tf').value);
+$('ed_tf').innerHTML=$('sb_font').innerHTML;
+$('ed_tadd').onclick=ACT.addtext;$('ed_cadd').onclick=ACT.cut;
+$('ed_tlist').onclick=e=>{const b=e.target.closest('.it');if(!b)return;const k=+b.dataset.k;if(e.target.closest('[data-x]')){ED.texts.splice(k,1);ED.sel=null;return edDone()}edPick({t:'txt',k});const x=ED.texts[k];if(edNow()<x.start||edNow()>=x.end)edSeek(x.start+.01)};
+$('ed_cuts').onclick=e=>{const b=e.target.closest('.it');if(!b)return;const k=+b.dataset.k;if(e.target.closest('[data-x]')){ED.cuts.splice(k,1);ED.sel=null;return edDone()}edPick({t:'cut',k});edSeek(ED.cuts[k][0])};
+$('ed_only').onchange=()=>{ED.only=$('ed_only').checked};
+/* ---------- placing captions and texts by dragging them on the video ---------- */
+$('sb_player').addEventListener('pointerdown',e=>{if(!ED.on)return;const tx=e.target.closest('.edtxts>div'),cp=!tx&&e.target.closest('.capov .ln');if(!tx&&!cp)return;e.preventDefault();e.stopPropagation();
+  const p=$('sb_player').getBoundingClientRect(),r=(tx||cp).getBoundingClientRect(),cx=(r.left+r.width/2-p.left)/p.width,cy=(r.top+r.height/2-p.top)/p.height,x0=e.clientX,y0=e.clientY;let on=false;
+  if(tx)edPick({t:'txt',k:+tx.dataset.k});else if(SB.cur>=0)edPick({t:'cap',k:SB.cur});if(!PV.paused)PV.pause();
+  const mv=ev=>{if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<4)return;on=true;let x=cx+(ev.clientX-x0)/p.width,y=cy+(ev.clientY-y0)/p.height;const gx=Math.abs(x-.5)<.018,gy=Math.abs(y-.5)<.018;if(gx)x=.5;if(gy)y=.5;$('ed_gv').classList.toggle('on',gx);$('ed_gh').classList.toggle('on',gy);
+    const at=[Math.max(.02,Math.min(.98,x)),Math.max(.02,Math.min(.98,y))].map(n=>Math.round(n*1e4)/1e4);
+    if(tx){const q=ED.sel&&ED.texts[ED.sel.k];if(q)q.at=at;ED_TS='';edTexts(edNow())}else{if(ED.only&&SB.segs[SB.cur])SB.segs[SB.cur].at=at;else{SB.style.at=at;SB.segs.forEach(s=>{if(!ED.only)delete s.at})}capDraw(true)}};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);$('ed_gv').classList.remove('on');$('ed_gh').classList.remove('on');if(on){sbStyleUi();edCommit()}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)},true);
+$('sb_capov').addEventListener('dblclick',()=>{if(ED.on&&SB.cur>=0){$('sbt_subs').click();const ta=document.querySelector(`#sb_rows .capr[data-k="${SB.cur}"] textarea`);if(ta){ta.focus();ta.select()}}});
+/* ---------- keys ---------- */
+document.addEventListener('keydown',e=>{if(document.querySelector('.main').dataset.page!=='subtitles'||document.querySelector('.scrim:not(.hidden)')||TOUR.on)return;const a=document.activeElement,inText=a&&(a.tagName==='TEXTAREA'||a.tagName==='SELECT'||(a.tagName==='INPUT'&&!['checkbox','range','color'].includes(a.type)));
+  const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase(),go=f=>{e.preventDefault();f()};
+  if(inText){if(e.key==='Escape')a.blur();return}
+  if(e.code==='Space'){if(a&&a.tagName==='BUTTON'&&!ED.on)return;return go(sbToggle)}
+  if(!ED.on)return;
+  if(c&&k==='z')return go(e.shiftKey?ACT.redo:ACT.undo);if(c&&k==='y')return go(ACT.redo);if(c&&k==='d')return go(ACT.dup);if(c)return;
+  if(e.altKey&&e.key==='ArrowLeft')return go(()=>ACT.nudge(-.1));if(e.altKey&&e.key==='ArrowRight')return go(()=>ACT.nudge(.1));if(e.altKey)return;
+  if(e.key==='ArrowLeft'&&(!a||a.type!=='range'))return go(()=>edSeek(edNow()-(e.shiftKey?1:.1)));if(e.key==='ArrowRight'&&(!a||a.type!=='range'))return go(()=>edSeek(edNow()+(e.shiftKey?1:.1)));
+  if(k==='s')return go(ACT.split);if(k==='m')return go(ACT.merge);if(e.key==='Delete'||e.key==='Backspace')return go(ACT.del);if(k==='[')return go(ACT.capstart);if(k===']')return go(ACT.capend);if(k==='+'||k==='=')return go(ACT.zin);if(k==='-')return go(ACT.zout)});
+PV.addEventListener('seeked',()=>{edBg();edHead(false)});PV.addEventListener('loadeddata',()=>{edBg();tlDraw()});
+$('sb_raw').onclick=()=>{SB.raw=true;sbRender();$('sbt_video').click()};
+
 sbRender();
 
-/* ---------- the dock: the main menu at the bottom; it shrinks to dots while you work ---------- */
-const DOCK={min:false,t:null,on:true,hover:false};
+/* ---------- the side menu: full, or only icons; small windows get the icons by themselves ---------- */
 const PAGES=['home','download','clips','convert','subtitles','queue','history','settings'];
-function dockDots(){$('dock_dots').innerHTML='';dockMark()}
+const RAIL={min:false,over:false,narrow:false};
+function railFit(){const w=innerWidth;RAIL.narrow=w<1000;if(!RAIL.narrow)RAIL.over=false;const r=document.documentElement,min=RAIL.over?false:(RAIL.narrow||RAIL.min);
+  r.dataset.rail=min?'min':'full';r.classList.toggle('railover',RAIL.over);$('rail_scrim').hidden=!RAIL.over;$('rail_tog').setAttribute('aria-expanded',String(!min));
+  const top=$('ck_top'),sub=$('ck_sub'),home=$('dock_in').querySelector('.nav[data-page=clips]');
+  if(min&&sub.parentElement!==top)top.appendChild(sub);else if(!min&&sub.previousElementSibling!==home)home.after(sub);top.hidden=!min}
+function railSet(min){RAIL.min=!!min;if(S&&S.settings)S.settings.rail_min=RAIL.min;$('s_dockmin').checked=RAIL.min;railFit();setTimeout(glideAll,320);api('settings',{rail_min:RAIL.min}).then(()=>stSaved()).catch(()=>{})}
+function railToggle(){if(RAIL.narrow){RAIL.over=!RAIL.over;railFit();setTimeout(glideAll,320)}else railSet(!RAIL.min)}
+$('rail_tog').onclick=railToggle;$('rail_scrim').onclick=()=>{RAIL.over=false;railFit()};
+$('rail').addEventListener('click',e=>{if(RAIL.over&&e.target.closest('.nav,.sn')){RAIL.over=false;railFit()}});
 function dockMark(){const pg=document.querySelector('.main').dataset.page,busy=S&&S.tasks&&S.tasks.some(t=>['Starting','Downloading','Processing','Queued'].includes(t.status));
-  const navs=$$('#dock_in .nav'),k=navs.findIndex(n=>n.dataset.page===pg);
-  navs.forEach((n,i)=>{n.style.setProperty('--d',Math.abs(i-(k<0?0:k)));n.classList.toggle('busy',n.dataset.page==='queue'&&!!busy&&pg!=='queue')})}
-function dockSize(){const d=$('dock');if(DOCK.min){const n=$$('#dock_in .nav').length,seps=$$('#dock_in .dsep').length;d.style.width=(30+n*7+15+seps*5+(n+seps-1)*7+2)+'px';d.style.height='31px'}
-  else{if(!DOCK.full)dockMeasure();if(DOCK.full){d.style.width=DOCK.full[0]+'px';d.style.height=DOCK.full[1]+'px'}}}
-function dockMeasure(){const d=$('dock');if(DOCK.min){DOCK.full=null;return}const w=d.style.width,h=d.style.height;d.style.width='auto';d.style.height='auto';d.classList.add('measure');
-  const r=$('dock_in');DOCK.full=[r.offsetWidth+2,r.offsetHeight+2];d.classList.remove('measure');d.style.width=w;d.style.height=h}
-function dockSet(min){min=!!min&&DOCK.on;if(min===DOCK.min)return;DOCK.min=min;$('dock').classList.toggle('min',min);dockSize();if(!min)setTimeout(glideAll,580)}
-function dockLater(ms){clearTimeout(DOCK.t);if(!DOCK.on)return;DOCK.t=setTimeout(()=>{if(!DOCK.hover&&!$('dock').contains(document.activeElement))dockSet(true)},ms)}
-$('dock').addEventListener('pointerenter',()=>{DOCK.hover=true;clearTimeout(DOCK.t);dockSet(false)});
-$('dock').addEventListener('pointerleave',()=>{DOCK.hover=false;dockLater(1400)});
-$('dock').addEventListener('focusin',()=>{clearTimeout(DOCK.t);dockSet(false)});
-$('dock').addEventListener('focusout',()=>dockLater(1400));
-$('dock_dots').addEventListener('click',()=>{dockSet(false);dockLater(4000)});
-document.addEventListener('pointermove',e=>{if(!DOCK.min)return;if(e.clientY>innerHeight-70&&Math.abs(e.clientX-innerWidth/2)<300){dockSet(false);dockLater(2200)}},{passive:true});
-let DOCK_RT=0;addEventListener('resize',()=>{clearTimeout(DOCK_RT);DOCK_RT=setTimeout(()=>{if(!DOCK.min){dockMeasure();dockSize()}else DOCK.full=null},120)});
-dockDots();requestAnimationFrame(dockSize);
+  const q=document.querySelector('.nav[data-page=queue]');q.classList.toggle('busy',!!busy&&pg!=='queue')}
+/* while the window is being moved to a side or resized nothing animates, so the layout follows the window at once */
+let RSZ=0;addEventListener('resize',()=>{document.documentElement.classList.add('resizing');railFit();clearTimeout(RSZ);RSZ=setTimeout(()=>{document.documentElement.classList.remove('resizing');glideAll();winSave()},180)});
+/* the window opens next time with the size and place it has now */
+let WINSIG='';function winSave(){try{const max=outerWidth>=screen.availWidth-4&&outerHeight>=screen.availHeight-4,w=[Math.round(screenX),Math.round(screenY),outerWidth,outerHeight,max?1:0],k=w.join();
+  if(k===WINSIG||document.hidden||!S||outerWidth<300)return;WINSIG=k;api('settings',{win:w}).catch(()=>{})}catch(e){}}
+setInterval(winSave,5000);
+railFit();
+document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey)return;const k=e.key.toLowerCase();
+  if(k==='k'){e.preventDefault();palOpen()}else if(k==='b'){e.preventDefault();railToggle()}
+  else if(/^[1-8]$/.test(k)&&!document.querySelector('.scrim:not(.hidden)')){e.preventDefault();showPage(PAGES[+k-1])}});
+
+/* ---------- search everything (Ctrl K): pages, settings, actions, saved files, or a pasted link ---------- */
+const PAL={list:[],i:0};
+const PALA=[['nav.home','home',()=>showPage('home')],['nav.download','download',()=>showPage('download')],['nav.clips','scissors',()=>showPage('clips')],['nav.convert','convert',()=>showPage('convert')],
+  ['nav.subtitles','caption',()=>showPage('subtitles')],['nav.queue','list',()=>showPage('queue')],['nav.history','clock',()=>showPage('history')],['nav.settings','settings',()=>showPage('settings')]];
+function palItems(q){const out=[],ql=q.toLowerCase(),hit=t=>!ql||ql.split(/\s+/).every(w=>t.toLowerCase().includes(w));
+  if(/^https?:\/\/\S+$/i.test(q)){out.push({i:'download',t:tr('Download this link'),d:q,f:()=>{showPage('download');$('urls').value=q;onLinks()}});return out}
+  PALA.forEach(([k,i,f],n)=>{const t=tr(k);if(hit(t))out.push({i,t,d:tr('Page'),k:'Ctrl '+(n+1),f})});
+  [['Small menu','side',railToggle],['Dark','palette',()=>{S.settings.theme='dark';applyTheme();api('settings',{theme:'dark'})}],['Light','palette',()=>{S.settings.theme='light';applyTheme();api('settings',{theme:'light'})}],['Report a problem','info',()=>repOpen('')]]
+    .forEach(([k,i,f])=>{const t=tr(k);if(ql&&hit(t))out.push({i,t,d:tr('Action'),f})});
+  if(ql){$$('.stg .srow').forEach(r=>{const b=r.querySelector('b'),p=r.querySelector('p');if(!b)return;const g=r.closest('.stg');if(hit(b.textContent+' '+(p?p.textContent:'')))out.push({i:'settings',t:b.textContent,d:tr('Settings')+' · '+tr(g.dataset.t),f:()=>{showPage('settings');stOpen(g.dataset.g,r)}})});
+    if(S&&S.history)S.history.filter(h=>hit(h.title||'')).slice(0,6).forEach(h=>out.push({i:'folder',t:h.title,d:tr('Saved file'),f:()=>api('open',{path:h.file||h.folder})}))}
+  return out.slice(0,14)}
+function palDraw(){PAL.list=palItems($('pal_q').value.trim());PAL.i=Math.max(0,Math.min(PAL.i,PAL.list.length-1));
+  $('pal_l').innerHTML=PAL.list.map((x,k)=>`<button role="option" class="pal-o${k===PAL.i?' on':''}" aria-selected="${k===PAL.i}" data-k="${k}">${ic(x.i)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.k?`<kbd>${x.k}</kbd>`:''}</button>`).join('')||`<p class="pal-n">${esc(tr('Nothing found. Try another word.'))}</p>`;
+  const on=$('pal_l').querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+function palOpen(){if(!$('pal').classList.contains('hidden'))return palClose();if(document.querySelector('.scrim:not(.hidden)'))return;$('pal_q').value='';PAL.i=0;openScrim('pal');palDraw();$('pal_q').focus()}
+function palClose(){closeScrim('pal')}
+function palRun(k){const x=PAL.list[k];if(!x)return;palClose();x.f()}
+$('rail_find').onclick=palOpen;$('pal_q').oninput=()=>{PAL.i=0;palDraw()};
+$('pal').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();palClose()}else if(e.key==='ArrowDown'){e.preventDefault();PAL.i=(PAL.i+1)%Math.max(1,PAL.list.length);palDraw()}else if(e.key==='ArrowUp'){e.preventDefault();PAL.i=(PAL.i-1+PAL.list.length)%Math.max(1,PAL.list.length);palDraw()}else if(e.key==='Enter'){e.preventDefault();palRun(PAL.i)}});
+$('pal').addEventListener('click',e=>{if(e.target===$('pal'))return palClose();const b=e.target.closest('.pal-o');if(b)palRun(+b.dataset.k)});
 
 /* ---------- pages slide in from the side you are going to ---------- */
 let PREV_PAGE='';
 function pageAnim(n){const p=$('p-'+n);if(!p)return;const a=PAGES.indexOf(PREV_PAGE),b=PAGES.indexOf(n),cls=!PREV_PAGE||a<0?'in-f':b>a?'in-r':'in-l';
-  p.classList.remove('in-r','in-l','in-f');void p.offsetWidth;p.classList.add(cls);PREV_PAGE=n;if(TOUR.on&&TOUR.page!==n)tourEnd(true);tourMaybe(n);dockMark();dockSize();$('main-content').scrollTop=0;dockLater(2600)}
+  p.classList.remove('in-r','in-l','in-f');void p.offsetWidth;p.classList.add(cls);PREV_PAGE=n;if(TOUR.on&&TOUR.page!==n)tourEnd(true);tourMaybe(n);dockMark();$('main-content').scrollTop=0}
 $$('.page').forEach(p=>p.addEventListener('animationend',()=>p.classList.remove('in-r','in-l','in-f')));
 
 /* ---------- a finished job: a check that draws itself, a small burst and the two buttons you want next ---------- */
 let DONEFX=null;
 function doneFx(t){
-  const title=String(t.title||'').slice(0,80),kind=t.job==='convert'||t.job==='convert_img'||t.job==='convert_sub'||t.job==='convert_doc'?'Converted':'Downloaded';
+  const title=String(t.title||'').slice(0,80),kind=t.job==='burn'?'Your video is ready':t.job==='convert'||t.job==='convert_img'||t.job==='convert_sub'||t.job==='convert_doc'?'Converted':'Downloaded';
   if(typeof speakMsg==='function')speakMsg(tf('q.finished',{t:title.slice(0,60)}));
   if(DONEFX){DONEFX.remove();DONEFX=null}
   const cols=['var(--ok)','var(--accent2)','var(--warn)','var(--acc-ink)'];
@@ -2593,7 +2943,7 @@ var TOURS={
   home:[
     {el:'#qp_form',t:'Paste and go',d:'Paste any link here and press Download. That is all it takes.'},
     {el:'#p-home .tiles6',t:'Pick a job',d:'Each big button opens the right page for what you want to do.'},
-    {el:'#dock',t:'Your menu',d:'Every section lives down here. While you work it shrinks to small dots. Move the mouse down to open it again.'},
+    {el:'#rail',t:'Your menu',d:'Every section is here. The button at the top makes it small. Press Ctrl K to search for anything.'},
     {el:'#modeBtn',t:'Simple or full',d:'The simple view hides the extras. Press here when you want every option.'}],
   download:[
     {el:'#p-download .omni',t:'Paste one link or many',d:'Videos, reels, songs, playlists or whole channels. Put one link per line to queue them all.'},
@@ -2609,12 +2959,12 @@ var TOURS={
     {el:'#p-subtitles .sbshow',t:'Then make it yours',d:'Fix any word while it plays, pick a caption look and save a subtitle file or a video with the captions drawn in.'}],
   queue:[
     {el:'#qsum',t:'Everything that is running',d:'Downloads and conversions wait here in line. Pause, cancel or open them when they are done.'},
-    {el:'#dock',t:'Watch it from anywhere',d:'While something runs, this section blinks in the menu, so you can do other things meanwhile.'}],
+    {el:'#rail .nav[data-page=queue]',t:'Watch it from anywhere',d:'The number in the menu shows how many jobs are running, so you can do other things meanwhile.'}],
   history:[
     {el:'#hsearch',t:'Find anything you saved',d:'Type a few letters of a name or a site.'},
     {el:'#hlist',t:'Open it again',d:'Open a file or its folder from here, even weeks later.'}],
   settings:[
-    {el:'#st_home',t:'Every setting in one place',d:'Pick a group to see its options. Changes save by themselves.'},
+    {el:'#st_home',t:'Every setting in one place',d:'Pick a group, or type in the search box. Changes save by themselves.'},
     {el:'#diagchip',t:'If something is wrong',d:'This turns orange when GrabHawk needs something. Press it and it finds and fixes the usual problems.'}]
 };
 var TOUR={on:false,steps:[],i:0,page:'',el:null};
@@ -2628,7 +2978,7 @@ function tourMaybe(p){if(TOUR.on||!TOURS[p]||tourDone().includes(p))return;
     if(document.querySelector('.main').dataset.page!==p||tourDone().includes(p))return;tourStart(p)},900)}
 function tourLater(p){setTimeout(()=>tourMaybe(p),1500)}
 function tourStart(p){const steps=TOURS[p].filter(s=>tourVisible(s.el));if(!steps.length)return;
-  TOUR.on=true;TOUR.steps=steps;TOUR.i=0;TOUR.page=p;DOCK.hover=true;dockSet(false);
+  TOUR.on=true;TOUR.steps=steps;TOUR.i=0;TOUR.page=p;
   const ov=document.createElement('div');ov.className='tour';ov.innerHTML='<div class="tour-hole"></div><div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour_t"><div class="tour-top"><span class="tour-n"></span></div><b id="tour_t"></b><p></p><div class="tour-dots"></div><div class="tour-btns"><button class="tour-skip">'+esc(tr('Skip all tours'))+'</button><span class="tour-r"><button class="btn tour-back">'+esc(tr('Back'))+'</button><button class="btn primary tour-next"></button></span></div></div>';
   document.body.appendChild(ov);TOUR.el=ov;
   ov.querySelector('.tour-skip').onclick=()=>{tourOff();tourEnd()};ov.querySelector('.tour-back').onclick=()=>tourGo(TOUR.i-1);ov.querySelector('.tour-next').onclick=()=>tourGo(TOUR.i+1);
@@ -2651,7 +3001,7 @@ function tourGo(i){if(i<0)return;if(i>=TOUR.steps.length)return tourEnd();TOUR.i
     card.querySelector('.tour-next').focus({preventScroll:true});
     if(typeof speakMsg==='function'&&S&&S.settings&&S.settings.voice)speakMsg(tr(st.t)+'. '+tr(st.d));
   },i===0?60:260)}
-function tourEnd(cancel){if(!TOUR.on)return;if(!cancel)tourMark(TOUR.page);TOUR.on=false;DOCK.hover=false;dockLater(2200);const ov=TOUR.el;TOUR.el=null;if(ov){ov.classList.add('out');setTimeout(()=>ov.remove(),320)}}
+function tourEnd(cancel){if(!TOUR.on)return;if(!cancel)tourMark(TOUR.page);TOUR.on=false;const ov=TOUR.el;TOUR.el=null;if(ov){ov.classList.add('out');setTimeout(()=>ov.remove(),320)}}
 document.addEventListener('keydown',e=>{if(!TOUR.on)return;if(e.key==='Escape'){e.preventDefault();tourOff();tourEnd()}else if(e.key==='ArrowRight'){e.preventDefault();tourGo(TOUR.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tourGo(TOUR.i-1)}},true);
 addEventListener('resize',()=>{if(TOUR.on)tourGo(TOUR.i)});
 
@@ -2727,7 +3077,7 @@ setInterval(sbDemoTick,430);
 const BOOT={t0:Date.now(),done:false};
 function bootMsg(){if(BOOT.done)return;const s=(Date.now()-BOOT.t0)/1000;$('boot_msg').textContent=tr(s>12?'Still starting. The first start can take a little longer.':s>5?'Almost there…':s>2?'Getting your downloads ready…':'Starting GrabHawk…');setTimeout(bootMsg,700)}
 bootMsg();
-function bootDone(){if(BOOT.done)return;BOOT.done=true;setTimeout(()=>{$('boot').classList.add('done');requestAnimationFrame(()=>document.body.classList.remove('booting'));setTimeout(()=>tourMaybe(document.querySelector('.main').dataset.page),600);setTimeout(()=>$('boot').remove(),900);dockLater(3200)},260)}
+function bootDone(){if(BOOT.done)return;BOOT.done=true;setTimeout(()=>{$('boot').classList.add('done');requestAnimationFrame(()=>document.body.classList.remove('booting'));setTimeout(()=>tourMaybe(document.querySelector('.main').dataset.page),600);setTimeout(()=>$('boot').remove(),900)},260)}
 
 /* ---------- Home: greeting, quick paste, recent work ---------- */
 function homeHello(){const h=new Date().getHours();$('home_hello').textContent=tr(h<5?'Good evening':h<12?'Good morning':h<17?'Good afternoon':'Good evening')}
@@ -2751,17 +3101,26 @@ function renderHome(){
 }
 $('home_recent').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)api('open',{path:b.dataset.p}).then(r=>{if(!r.ok)toast('File not found. It may have been moved.','err')})});
 
-/* ---------- Settings: a button per group, each opens its own options ---------- */
-function stOpen(g){const box=$$('.stg').find(x=>x.dataset.g===g);if(!box)return;$$('.stg').forEach(x=>x.classList.toggle('hidden',x!==box));
-  $('st_home').classList.add('hidden');$('st_panel').classList.remove('hidden');$('st_title').textContent=tr(box.dataset.t);$('main-content').scrollTop=0;
-  const p=$('st_panel');p.classList.remove('in-r');void p.offsetWidth;p.classList.add('in-r');$('st_back').focus({preventScroll:true})}
-function stHome(){$('st_panel').classList.add('hidden');$('st_home').classList.remove('hidden')}
-$$('.stbtn').forEach(b=>b.onclick=()=>stOpen(b.dataset.g));$('st_back').onclick=stHome;
+/* ---------- Settings: groups on the left, their options on the right, and a search over all of them ---------- */
+const ST={g:'general'};
+function stOpen(g,row){const box=$$('.stg').find(x=>x.dataset.g===g);if(!box)return;ST.g=g;if($('st_q').value){$('st_q').value='';stFind()}
+  $$('.stg').forEach(x=>x.classList.toggle('hidden',x!==box));$$('.stl').forEach(b=>{const on=b.dataset.g===g;b.classList.toggle('on',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
+  $('main-content').scrollTop=0;if(row){row.scrollIntoView({block:'center'});row.classList.remove('found');void row.offsetWidth;row.classList.add('found')}}
+function stHome(){stOpen('general')}
+function stFind(){const q=$('st_q').value.trim().toLowerCase();$('st_qx').classList.toggle('hidden',!q);$('st_panel').classList.toggle('finding',!!q);
+  if(!q){$$('.stg .srow,.stg .card').forEach(r=>r.classList.remove('nomatch'));$('st_none').classList.add('hidden');$$('.stg').forEach(x=>x.classList.toggle('hidden',x.dataset.g!==ST.g));return}
+  let any=false;$$('.stg').forEach(g=>{const all=g.dataset.t.toLowerCase().includes(q)||tr(g.dataset.t).toLowerCase().includes(q);let n=0;
+    g.querySelectorAll('.card').forEach(c=>{const rows=[...c.querySelectorAll(':scope>.srow')];let m=0;if(rows.length)rows.forEach(r=>{const ok=all||r.textContent.toLowerCase().includes(q);r.classList.toggle('nomatch',!ok);if(ok)m++});else if(all||c.textContent.toLowerCase().includes(q))m=1;c.classList.toggle('nomatch',!m);n+=m});
+    g.classList.toggle('hidden',!n);if(n)any=true});$('st_none').classList.toggle('hidden',any)}
+$$('.stl').forEach(b=>b.onclick=()=>stOpen(b.dataset.g));
+$('st_q').oninput=stFind;$('st_qx').onclick=()=>{$('st_q').value='';stFind();$('st_q').focus()};
+stOpen('general');
+
 let stT=null;function stSaved(){const e=$('st_saved');e.classList.add('show');clearTimeout(stT);stT=setTimeout(()=>e.classList.remove('show'),1600)}
 ['s_folder','s_template','s_parallel','s_fragments','s_limit','s_cookies','s_proxy','s_auto_open','s_sound','s_auto_update','s_app_updates','s_hist','s_node','s_remote'].forEach(id=>{
   let t=null;$(id).addEventListener('change',()=>{clearTimeout(t);t=setTimeout(()=>$('s_save').click(),250)})});
 $('s_tours').onclick=()=>{tourReset();toast('The tours will show again.');};
-$('s_dockmin').onchange=()=>{DOCK.on=$('s_dockmin').checked;S.settings.dock_min=DOCK.on;api('settings',{dock_min:DOCK.on}).then(stSaved).catch(()=>{});if(!DOCK.on)dockSet(false)};
+$('s_dockmin').onchange=()=>railSet($('s_dockmin').checked);
 
 /* ---------- the Windows right-click menu: "Convert with GrabHawk…" and "Convert to …" ---------- */
 let INBOX_SEEN=+(sessionStorage.getItem('og_inbox')||0);
