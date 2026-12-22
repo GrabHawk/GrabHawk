@@ -92,6 +92,17 @@ jobs:
         with:
           name: GrabHawk
           path: out
+      - uses: actions/checkout@v4
+        with:
+          path: src
+      - name: Make the Mac and Linux download (the app with its installers)
+        run: |
+          cd src
+          chmod +x "Install on Mac.command" "Install on Linux.sh"
+          mkdir -p ../stage/GrabHawk
+          cp -r app docs packaging README.md LICENSE requirements.txt pyproject.toml "Install on Windows.bat" "Install on Mac.command" "Install on Linux.sh" ../stage/GrabHawk/
+          find ../stage -name __pycache__ -type d -prune -exec rm -rf {} +
+          cd ../stage && zip -qr -X ../out/GrabHawk-Mac-Linux.zip GrabHawk
       - name: Write the update details (version and checksums the app checks)
         env:
           NOTES: ${{ inputs.notes }}
