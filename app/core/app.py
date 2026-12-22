@@ -131,7 +131,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False, "rail_min": False, "win": [], "clip_watch": True, "tours": [], "tours_off": False,
+    "lang": "", "ui_mode": "easy", "speak": False, "rail_min": False, "win": [], "clip_watch": True, "tours": [], "tours_off": False, "cap_looks": [],
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -386,6 +386,18 @@ def pick_folder(initial):
     return ""
 
 
+def clean_looks(v):
+    """The caption looks a person saved: [{"n": name, "s": style}], at most 12."""
+    out = []
+    for x in (v if isinstance(v, list) else [])[:12]:
+        if isinstance(x, dict) and isinstance(x.get("s"), dict):
+            name = media.clean_caption_text(x.get("n"))[:30]
+            st = {k: q for k, q in media.clean_style(x["s"]).items() if k not in ("pos", "at", "kw")}
+            if name:
+                out.append({"n": name, "s": st})
+    return out
+
+
 def pick_files(kind, multi):
     if kind == "any":   # the Convert page: everything GrabHawk can convert
         from convert import formats as _fm
@@ -551,6 +563,7 @@ def clean_settings(raw):
     for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     s["tours"] = clean_tours(raw.get("tours"))
+    s["cap_looks"] = clean_looks(raw.get("cap_looks"))
     s["win"] = clean_win(raw.get("win"))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
         try:

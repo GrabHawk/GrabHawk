@@ -243,6 +243,8 @@ class QueueBase:
             new["win"] = clean_win(data["win"])
         if "tours" in data:
             new["tours"] = clean_tours(data["tours"])
+        if "cap_looks" in data:
+            new["cap_looks"] = clean_looks(data["cap_looks"])
         for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
             if k in data:
                 try:

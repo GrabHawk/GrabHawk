@@ -39,8 +39,26 @@ VP9 = {"High": 24, "Balanced": 32, "Small": 38}
 MPEG4Q = {"High": 2, "Balanced": 4, "Small": 8}
 PRESET = {"Fast": "veryfast", "Balanced": "medium", "Slow": "slow"}
 _RESERVED = {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-FONTS = ("Arial", "Segoe UI", "Impact", "Verdana", "Tahoma", "Georgia", "Trebuchet MS", "Comic Sans MS", "Courier New", "Times New Roman")
-STYLES = ("classic", "karaoke", "highlight", "pop")
+# Caption fonts that come with GrabHawk (free licences, next to the files), so a look is the same on every computer.
+OWN_FONTS = {"Montserrat Black": "MontserratBlack.ttf", "Poppins ExtraBold": "Poppins-ExtraBold.ttf", "Anton": "Anton-Regular.ttf",
+             "Archivo Black": "ArchivoBlack-Regular.ttf", "Bebas Neue": "BebasNeue.ttf", "Bangers": "Bangers.ttf", "Luckiest Guy": "LuckiestGuy.ttf",
+             "Fredoka Bold": "FredokaBold.ttf", "Rubik ExtraBold": "RubikExtraBold.ttf", "Oswald Bold": "OswaldBold.ttf",
+             "Permanent Marker": "PermanentMarker.ttf", "Caveat Bold": "CaveatBold.ttf"}
+FONTS = tuple(OWN_FONTS) + ("Arial", "Segoe UI", "Impact", "Verdana", "Tahoma", "Georgia", "Trebuchet MS", "Comic Sans MS", "Courier New", "Times New Roman")
+STYLES = ("classic", "karaoke", "highlight", "pop", "box", "reveal")
+EFFECTS = ("outline", "bar", "glow", "shadow", "none")
+
+
+def font_file(name):
+    """Where a caption font that comes with GrabHawk is, or "" (a font of the computer, or a name that is not ours)."""
+    if name not in OWN_FONTS:
+        return ""
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for base in (os.path.join(getattr(sys, "_MEIPASS", here), "studio", "fonts"), os.path.join(here, "clipping", "engine", "studio", "fonts")):
+        p = os.path.join(base, OWN_FONTS[name])
+        if os.path.isfile(p):
+            return p
+    return ""
 POSITIONS = ("bottom", "low", "middle", "top")
 # every language the speech engine (Whisper) understands
 LANGS = ('auto', 'en', 'zh', 'de', 'es', 'ru', 'ko', 'fr', 'ja', 'pt', 'tr', 'pl', 'ca', 'nl', 'ar', 'sv', 'it', 'id', 'hi', 'fi', 'vi', 'he', 'uk', 'el', 'ms', 'cs', 'ro', 'da', 'hu', 'ta', 'no', 'th', 'ur', 'hr', 'bg', 'lt', 'la', 'mi', 'ml', 'cy', 'sk', 'te', 'fa', 'lv', 'bn', 'sr', 'az', 'sl', 'kn', 'et', 'mk', 'br', 'eu', 'is', 'hy', 'ne', 'mn', 'bs', 'kk', 'sq', 'sw', 'gl', 'mr', 'pa', 'si', 'km', 'sn', 'yo', 'so', 'af', 'oc', 'ka', 'be', 'tg', 'sd', 'gu', 'am', 'yi', 'lo', 'uz', 'fo', 'ht', 'ps', 'tk', 'nn', 'mt', 'sa', 'lb', 'my', 'bo', 'tl', 'mg', 'as', 'tt', 'haw', 'ln', 'ha', 'ba', 'jw', 'su')
@@ -244,7 +262,20 @@ def clean_convert_opts(o):
         mb = max(0.0, min(2000.0, float(o.get("max_mb") or 0)))
     except (TypeError, ValueError):
         mb = 0.0
-    return {"fmt": fmt if fmt in ALL_FMTS else "MP4", "res": o.get("res") if o.get("res") in RES else "Original",
+
+    def num(k, lo, hi, d):
+        try:
+            v = float(o.get(k))
+        except (TypeError, ValueError):
+            return d
+        return max(lo, min(hi, v)) if v == v else d
+    start, end = round(num("start", 0, 1e6, 0), 3), round(num("end", 0, 1e6, 0), 3)
+    if end and end - start < 0.1:
+        raise ValueError("The end has to come after the start.")
+    return {"start": start, "end": end, "crf": int(num("crf", 0, 51, -1)), "vcodec": o.get("vcodec") if o.get("vcodec") in ("h264", "hevc") else "",
+            "fps": int(num("fps", 1, 120, 0)), "rotate": int(num("rotate", 0, 270, 0)) // 90 * 90, "volume": num("volume", 0, 300, 100) / 100, "mono": bool(o.get("mono")),
+            "q_num": int(num("q_num", 1, 100, 0)), "gray": bool(o.get("gray")), "dpi": int(num("dpi", 50, 400, 150)), "pages": re.sub(r"[^0-9,\- ]", "", str(o.get("pages") or ""))[:200],
+            "fmt": fmt if fmt in ALL_FMTS else "MP4", "res": o.get("res") if o.get("res") in RES else "Original",
             "quality": o.get("quality") if o.get("quality") in CRF else "Balanced",
             "speed": o.get("speed") if o.get("speed") in PRESET else "Balanced",
             "audio_kbps": abr if abr in (64, 96, 128, 192, 256, 320) else 128, "max_mb": mb,
@@ -259,6 +290,8 @@ COPY_A = {"MP4": {"aac", "mp3", "ac3", "alac"}, "M4V": {"aac", "mp3", "ac3", "al
 
 def can_copy(o, info):
     f = o["fmt"]
+    if o.get("start") or o.get("end") or o.get("crf", -1) >= 0 or o.get("vcodec") or o.get("fps") or o.get("rotate") or o.get("volume", 1) != 1 or o.get("mono"):
+        return False
     if f not in COPY_V or not o["copy"] or o["res"] != "Original" or o["max_mb"] > 0 or not info.get("has_video"):
         return False
     if COPY_V[f] is not None and info.get("vcodec") not in COPY_V[f]:
@@ -315,24 +348,37 @@ def convert_options(info, path=""):
             "long_gif": v and (info.get("duration") or 0) > 30}
 
 
+def convert_length(o, info):
+    """How long the new file is, in seconds, after the start and the end were chosen."""
+    dur, a, b = info.get("duration") or 0, o.get("start") or 0, o.get("end") or 0
+    if dur and a >= dur:
+        raise ValueError("The start is after the end of this file.")
+    return max(0.0, (min(b, dur) if b and dur else b or dur) - a)
+
+
 def build_convert(ff, src, out, o, info):
-    fmt, dur, ab = o["fmt"], info.get("duration") or 0, f"{o['audio_kbps']}k"
-    cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-i", src, "-progress", "pipe:1", "-nostats"]
+    fmt, ab = o["fmt"], f"{o['audio_kbps']}k"
+    a0, dur = o.get("start") or 0, convert_length(o, info)
+    cut = (["-ss", f"{a0:.3f}"] if a0 else []) + (["-t", f"{dur:.3f}"] if o.get("end") and dur > 0 else [])
+    cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file"] + cut + ["-i", src, "-progress", "pipe:1", "-nostats"]
+    turn = {90: ["transpose=1"], 180: ["hflip,vflip"], 270: ["transpose=2"]}.get(o.get("rotate"), [])
+    sound = ([f"volume={o['volume']:.2f}"] if o.get("volume", 1) != 1 else [])
+    afx = (["-af", ",".join(sound)] if sound else []) + (["-ac", "1"] if o.get("mono") else [])
     if fmt in AUDIO_FMTS:
         cmd += ["-vn", "-map", "0:a:0"] + {"MP3": ["-c:a", "libmp3lame", "-b:a", ab], "M4A": ["-c:a", "aac", "-b:a", ab], "WAV": ["-c:a", "pcm_s16le"],
                                            "FLAC": ["-c:a", "flac"], "OPUS": ["-c:a", "libopus", "-b:a", ab], "OGG": ["-c:a", "libvorbis", "-b:a", ab],
                                            "AAC": ["-c:a", "aac", "-b:a", ab], "WMA": ["-c:a", "wmav2", "-b:a", ab], "AIFF": ["-c:a", "pcm_s16be"],
-                                           "AC3": ["-c:a", "ac3", "-b:a", f"{max(192, o['audio_kbps'])}k"]}[fmt]
+                                           "AC3": ["-c:a", "ac3", "-b:a", f"{max(192, o['audio_kbps'])}k"]}[fmt] + afx
     elif fmt in FRAME_FMTS:   # one sharp picture from the video, a second in (or the very start of a short one)
-        at = 1.0 if dur > 2 else 0.0
+        at = a0 if a0 else 1.0 if dur > 2 else 0.0
         cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-ss", f"{at:.2f}", "-i", src,
                "-progress", "pipe:1", "-nostats", "-frames:v", "1", "-map", "0:v:0"]
-        if RES[o["res"]]:
-            cmd += ["-vf", f"scale=-2:'min({RES[o['res']]},ih)'"]
+        vf = turn + ([f"scale=-2:'min({RES[o['res']]},ih)'"] if RES[o["res"]] else [])
+        cmd += ["-vf", ",".join(vf)] if vf else []
         cmd += ["-q:v", "2"] if fmt == "JPG" else []
     elif fmt == "GIF":
         h = min(RES[o["res"]] or 480, 480)
-        cmd += ["-t", "30", "-an", "-vf", f"fps=12,scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
+        cmd += ["-t", f"{min(60.0, dur) if o.get('end') and dur else 30:g}", "-an", "-vf", ",".join(turn + [""]) + f"fps={min(30, o.get('fps') or 12)},scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
     else:
         cmd += ["-map", "0:v:0"] + ([] if o["no_audio"] else ["-map", "0:a:0?"]) + ["-sn", "-dn", "-map_metadata", "0"]
         if can_copy(o, info):
@@ -344,8 +390,9 @@ def build_convert(ff, src, out, o, info):
                 vbr = max(80, int(o["max_mb"] * 8 * 1024 * 0.94 / dur - a))
             q = o["quality"]
             if fmt in ("MP4", "MKV", "MOV", "M4V", "TS", "FLV", "3GP"):
-                cmd += ["-c:v", "libx264", "-preset", PRESET[o["speed"]], "-pix_fmt", "yuv420p"]
-                cmd += ["-b:v", f"{vbr}k", "-maxrate", f"{int(vbr * 1.5)}k", "-bufsize", f"{vbr * 2}k"] if vbr else ["-crf", str(CRF[q])]
+                hevc = o.get("vcodec") == "hevc" and fmt in ("MP4", "MKV", "MOV")
+                cmd += ["-c:v", "libx265" if hevc else "libx264", "-preset", PRESET[o["speed"]], "-pix_fmt", "yuv420p"] + (["-tag:v", "hvc1", "-x265-params", "log-level=error"] if hevc else [])
+                cmd += ["-b:v", f"{vbr}k", "-maxrate", f"{int(vbr * 1.5)}k", "-bufsize", f"{vbr * 2}k"] if vbr else ["-crf", str(o["crf"] if o.get("crf", -1) >= 0 else CRF[q] + (4 if hevc else 0))]
             elif fmt == "WEBM":
                 cmd += ["-c:v", "libvpx-vp9", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4", "-pix_fmt", "yuv420p"]
                 cmd += ["-b:v", f"{vbr}k"] if vbr else ["-b:v", "0", "-crf", str(VP9[q])]
@@ -353,15 +400,19 @@ def build_convert(ff, src, out, o, info):
                 cmd += ["-c:v", "mpeg4", "-vtag", "xvid"] + (["-b:v", f"{vbr}k"] if vbr else ["-q:v", str(MPEG4Q[q])])
             else:  # WMV
                 cmd += ["-c:v", "wmv2", "-b:v", f"{vbr}k" if vbr else {"High": "4M", "Balanced": "2M", "Small": "1M"}[q]]
+            vf = list(turn)
             if RES[o["res"]]:
-                cmd += ["-vf", f"scale=-2:'min({RES[o['res']]},ih)'"]
+                vf.append(f"scale=-2:'min({RES[o['res']]},ih)'")
             elif (info.get("width") or 0) % 2 or (info.get("height") or 0) % 2:   # H.264 needs even sizes (some GIFs and phone videos)
-                cmd += ["-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2"]
+                vf.append("scale=trunc(iw/2)*2:trunc(ih/2)*2")
+            if o.get("fps"):
+                vf.append(f"fps={o['fps']}")
+            cmd += ["-vf", ",".join(vf)] if vf else []
             if o["no_audio"]:
                 cmd += ["-an"]
             else:
                 cmd += ["-c:a", {"MP4": "aac", "MKV": "aac", "MOV": "aac", "M4V": "aac", "TS": "aac", "FLV": "aac", "3GP": "aac",
-                                 "WEBM": "libopus", "AVI": "libmp3lame", "WMV": "wmav2"}[fmt], "-b:a", ab]
+                                 "WEBM": "libopus", "AVI": "libmp3lame", "WMV": "wmav2"}[fmt], "-b:a", ab] + afx
         if fmt in ("MP4", "MOV", "M4V"):
             cmd += ["-movflags", "+faststart"]
     return cmd + [out]
@@ -509,6 +560,7 @@ def clean_style(o):
             "size": size, "pos": o.get("pos") if o.get("pos") in POSITIONS else "bottom",
             "color": col("color", "#FFFFFF"), "hl": col("hl", "#FFD400"), "outline": col("outline", "#000000"),
             "upper": bool(o.get("upper")), "bold": bool(o.get("bold", True)), "at": clean_point(o.get("at")),
+            "fx": o.get("fx") if o.get("fx") in EFFECTS else "outline", "fxc": col("fxc", "#000000"), "italic": bool(o.get("italic")),
             "kw": o.get("kw") if isinstance(o.get("kw"), str) and HEX.match(o.get("kw")) else ""}  # colour for key words, "" = off
 
 
@@ -610,7 +662,7 @@ def edit_filters(info, ed, ass=True):
             out.append(f"{v}split[bg][fg];[bg]scale={sw}:{sh}:force_original_aspect_ratio=increase,crop={sw}:{sh},boxblur=5:2,eq=brightness=-0.08,scale={W}:{H}:flags=bilinear,setsar=1[bgb];"
                        f"[fg]scale={W}:{H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[fgs];[bgb][fgs]overlay=(W-w)/2:(H-h)/2[fit]")
         v = "[fit]"
-    chain = ["ass=subs.ass"] if ass else []
+    chain = ["ass=subs.ass:fontsdir=f"] if ass else []
     keep = "*".join(f"not(gte(t,{a})*lt(t,{b}))" for a, b in ed["cuts"])
     gone = "+".join(f"gte(T,{b - 0.0005:.4f})*{b - a:.4f}" for a, b in ed["cuts"]) or "0"
     left = max(0.1, (info.get("duration") or 0) - sum(b - a for a, b in ed["cuts"])) / ed["speed"]
@@ -695,25 +747,49 @@ def make_proxy(ff, src, out, info, on_progress, cancelled):
 
 
 def build_ass(segs, st, W, H, shift=0.0, anim=True, texts=()):
+    """The captions as an ASS file. A look is: how the words come (style), what is behind them (fx) and the colours."""
     st = clean_style(st)
     size = max(16, int(H * st["size"] / 100))
-    outline = max(2, round(size * 0.07))
+    fx, own = st["fx"], st["font"] in OWN_FONTS
+    outline = 0 if fx in ("none", "bar") else max(2, round(size * 0.07))
+    if fx == "shadow":
+        outline = max(2, round(size * 0.05))
     align = {"bottom": 2, "low": 2, "middle": 5, "top": 8}[st["pos"]]
     mv, mx = int(H * (0.24 if st["pos"] == "low" else 0.07)), int(W * 0.06)  # "low" sits above the Shorts/Reels buttons
     kar = st["style"] == "karaoke"
     prim, sec_ = (_bgr(st["hl"]), _bgr(st["color"])) if kar else (_bgr(st["color"]), _bgr(st["hl"]))
+    bold, ital = 0 if own or not st["bold"] else -1, -1 if st["italic"] else 0
+    tail = f"{align},{mx},{mx},{mv},1"
+    shade = max(3, round(size * 0.09)) if fx == "shadow" else 0
+    puff = max(6, round(size * (0.2 if fx == "bar" else 0.17)))      # how far a box reaches past its letters
+    halo = max(4, round(size * 0.13))
+    base = f"{st['font']},{size}"
+    hide = "&HFF000000"
     out = [f"[Script Info]\nScriptType: v4.00+\nPlayResX: {W}\nPlayResY: {H}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n"
            "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
            "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-           f"Style: Default,{st['font']},{size},&H00{prim},&H00{sec_},&H00{_bgr(st['outline'])},&H80000000,{-1 if st['bold'] else 0},0,0,0,100,100,0,0,1,"
-           f"{outline},0,{align},{mx},{mx},{mv},1\n" + _text_styles(H) + "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"]
+           f"Style: Default,{base},&H00{prim},&H00{sec_},&H00{_bgr(st['outline'])},&H00{_bgr(st['fxc'])},{bold},{ital},0,0,100,100,0,0,1,{outline},{shade},{tail}\n"
+           # the same letters again, underneath: only their light (Glow), their box (Bar), or one word's box (Box)
+           f"Style: Glow,{base},{hide},{hide},&H20{_bgr(st['fxc'])},{hide},{bold},{ital},0,0,100,100,0,0,1,{halo},0,{tail}\n"
+           f"Style: Bar,{base},{hide},{hide},&H18{_bgr(st['fxc'])},{hide},{bold},{ital},0,0,100,100,0,0,3,{puff},0,{tail}\n"
+           f"Style: Box,{base},{hide},{hide},{hide},{hide},{bold},{ital},0,0,100,100,0,0,3,{max(3, round(size * 0.1))},0,{tail}\n"
+           + _text_styles(H) + "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"]
 
     here = [""]
+    soft = f"\\blur{max(3, round(size * 0.08))}"
 
-    def ev(a, b, text):
+    def line(a, b, text, style="Default", layer=2, pre=""):
         a, b = a - shift, b - shift
         if b > 0 and b > a:
-            out.append(f"Dialogue: 0,{_t(a)},{_t(b)},Default,,0,0,0,,{here[0]}{text}\n")
+            out.append(f"Dialogue: {layer},{_t(a)},{_t(b)},{style},,0,0,0,,{here[0]}{pre}{text}\n")
+
+    def ev(a, b, text, plain="", bar=True):
+        """One caption line. plain: the same words without colours, for the box under the whole line."""
+        if fx == "glow":
+            line(a, b, text.replace("\\r", "\\rGlow" + soft), "Glow", 1, f"{{{soft}}}")
+        if fx == "bar" and bar:
+            line(a, b, plain or re.sub(r"\{[^}]*\}", "", text), "Bar", 0)
+        line(a, b, text)
     hl = f"\\1c&H{_bgr(st['hl'])}&"
     kw = f"\\1c&H{_bgr(st['kw'])}&" if st["kw"] else ""
 
@@ -724,32 +800,42 @@ def build_ass(segs, st, W, H, shift=0.0, anim=True, texts=()):
         words, up = s["words"], st["upper"]
         at = s.get("at") or st["at"]
         here[0] = f"{{\\an5\\pos({round(at[0] * W)},{round(at[1] * H)})}}" if at else ""
+        said = [(w, words[i + 1]["s"] if i + 1 < len(words) else s["end"]) for i, w in enumerate(words)]
+        plain = " ".join(_x(w["w"], up) for w in words)
+        if fx == "bar" and st["style"] in ("highlight", "box", "reveal") and words:   # one steady box for the whole line
+            line(words[0]["s"], s["end"], plain, "Bar", 0)
         if st["style"] == "classic":
-            line = wrap(_x(s["text"], up), 32).replace("\n", "\\N")
+            text = wrap(_x(s["text"], up), 32).replace("\n", "\\N")
             if kw and words:
-                line = " ".join(kx(x, up) for x in words)
-            ev(s["start"], s["end"], line)
+                text = " ".join(kx(x, up) for x in words)
+            ev(s["start"], s["end"], text)
         elif st["style"] == "karaoke":
-            parts = []
-            for i, w in enumerate(words):
-                nxt = words[i + 1]["s"] if i + 1 < len(words) else s["end"]
-                parts.append(f"{{\\kf{max(1, int(round((nxt - w['s']) * 100)))}}}{_x(w['w'], up)}")
-            ev(s["start"], s["end"], " ".join(parts))
+            parts = [f"{{\\kf{max(1, int(round((nxt - w['s']) * 100)))}}}{_x(w['w'], up)}" for w, nxt in said]
+            ev(s["start"], s["end"], " ".join(parts), plain)
         elif st["style"] == "highlight":
-            for i, w in enumerate(words):
-                nxt = words[i + 1]["s"] if i + 1 < len(words) else s["end"]
+            for i, (w, nxt) in enumerate(said):
                 txt = " ".join((f"{{{hl}\\fscx112\\fscy112}}{_x(x['w'], up)}{{\\r}}" if j == i else kx(x, up)) for j, x in enumerate(words))
-                ev(w["s"], nxt, txt)
+                ev(w["s"], nxt, txt, bar=False)
+        elif st["style"] == "box":   # the word being said sits on a box in the highlight colour
+            for i, (w, nxt) in enumerate(said):
+                c = _bgr(st["hl"])
+                line(w["s"], nxt, " ".join(f"{{\\3c&H{c}&\\3a&H00&\\ybord{max(1, round(size * 0.02))}}}{_x(x['w'], up)}{{\\rBox}}" if j == i else _x(x["w"], up)
+                                           for j, x in enumerate(words)), "Box", 1)
+                ev(w["s"], nxt, " ".join(f"{{\\bord0\\shad0}}{_x(x['w'], up)}{{\\r}}" if j == i else kx(x, up) for j, x in enumerate(words)), bar=False)
+        elif st["style"] == "reveal":   # words appear as they are said and stay; the newest one is coloured
+            for i, (w, nxt) in enumerate(said):
+                gone = "{\\alpha&HFF&}" + " ".join(_x(x["w"], up) for x in words[i + 1:]) if i + 1 < len(words) else ""
+                ev(w["s"], nxt, " ".join([kx(x, up) for x in words[:i]] + [f"{{{hl}}}{_x(w['w'], up)}{{\\r}}"] + ([gone] if gone else [])), bar=False)
         else:  # pop: one word at a time with a small pop-in
-            for i, w in enumerate(words):
-                nxt = words[i + 1]["s"] if i + 1 < len(words) else s["end"]
-                ev(w["s"], nxt, (f"{{\\fscx65\\fscy65\\t(0,110,\\fscx100\\fscy100)}}" if anim else "") + (f"{{{kw}}}" if (kw and w.get("k")) else "") + _x(w["w"], up))
+            for w, nxt in said:
+                ev(w["s"], nxt, (f"{{\\fscx65\\fscy65\\t(0,110,\\fscx100\\fscy100)}}" if anim else "") + (f"{{{kw}}}" if (kw and w.get("k")) else "") + _x(w["w"], up),
+                   _x(w["w"], up))
     for t in texts:
         a, b = t["start"] - shift, t["end"] - shift
         if b > 0 and b > a:
             fade = "\\fad(200,200)" if anim and t["end"] - t["start"] > 0.8 else ""
             body = "\\N".join(_x(line, False) for line in t["text"].split("\n"))
-            out.append(f"Dialogue: 1,{_t(a)},{_t(b)},{'TextBox' if t['box'] else 'TextPlain'},,0,0,0,,{{\\an5\\pos({round(t['at'][0] * W)},{round(t['at'][1] * H)})"
+            out.append(f"Dialogue: 4,{_t(a)},{_t(b)},{'TextBox' if t['box'] else 'TextPlain'},,0,0,0,,{{\\an5\\pos({round(t['at'][0] * W)},{round(t['at'][1] * H)})"
                        f"\\fn{t['font']}\\fs{max(12, int(H * t['size'] / 100))}\\b{1 if t['bold'] else 0}\\1c&H{_bgr(t['color'])}&{fade}}}{body}\n")
     return "".join(out)
 
@@ -760,6 +846,10 @@ def _with_ass(src_info, segs, style, shift, fn, anim=True, ed=None):
     try:
         with open(os.path.join(tmp, "subs.ass"), "w", encoding="utf-8") as f:
             f.write(build_ass(segs, style, W, H, shift, anim, ed["texts"] if ed else ()))
+        os.mkdir(os.path.join(tmp, "f"))
+        for name in {clean_style(style)["font"]} | {t["font"] for t in (ed["texts"] if ed else ())}:
+            if font_file(name):
+                shutil.copyfile(font_file(name), os.path.join(tmp, "f", OWN_FONTS[name]))
         return fn(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -772,7 +862,7 @@ def preview_png(ff, src, info, seg, style, t):
             cmd = [ff] + pre + ["-protocol_whitelist", "file", "-ss", f"{max(0.0, t):.3f}", "-i", src]
         else:
             cmd = [ff] + pre + ["-f", "lavfi", "-i", "color=c=0x101418:s=1280x720"]
-        cmd += ["-frames:v", "1", "-vf", "ass=subs.ass,scale=720:-2", "preview.png"]
+        cmd += ["-frames:v", "1", "-vf", "ass=subs.ass:fontsdir=f,scale=720:-2", "preview.png"]
         r = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, timeout=60, creationflags=NOWIN)
         if r.returncode != 0:
             msg = (r.stderr or "")[-400:]
