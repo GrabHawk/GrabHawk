@@ -57,6 +57,26 @@ for _ in range(60):
     if ct_.status in ("Done", "Error", "Cancelled"): break
     time.sleep(0.5)
 ok(ct_.status == "Done" and ct_.files and ct_.files[0].endswith(".mp3"), f"convert to MP3 {ct_.status}")
+# 5b every file with its own options, the quick tools, and the caption looks
+from core import media as og_media
+from convert import tools as og_tools
+def og_wait(n):
+    ts = og.engine.tasks[-n:]
+    for _ in range(160):
+        if all(x.status in ("Done", "Error", "Cancelled") for x in ts): break
+        time.sleep(0.25)
+    return ts
+og.engine.add_convert_items([{"path": src, "opts": {"fmt": "MP4", "start": 0.2, "end": 1.2, "rotate": 90, "volume": 50}}, {"path": src, "opts": {"fmt": "MP3", "mono": True}}])
+a_, b_ = og_wait(2); ok(a_.status == b_.status == "Done" and 0.8 < og_media.probe(a_.files[0])["duration"] < 1.5, f"two files with their own options ({a_.detail}, {b_.detail})")
+og.engine.add_tool({"tool": "join_videos", "files": [src, a_.files[0]]}); j_ = og_wait(1)[0]; ok(j_.status == "Done", f"join videos ({j_.detail})")
+og.engine.add_tool({"tool": "zip", "files": [src, b_.files[0]]}); z_ = og_wait(1)[0]; ok(z_.status == "Done" and z_.files[0].endswith(".zip"), f"make a ZIP ({z_.detail})")
+ok(og_tools.parse_pages("1-2, 4, 6-", 7) == [0, 1, 3, 5, 6], "PDF pages like 1-2, 4, 6-")
+for bad_ in ("file:///etc/passwd", "http://127.0.0.1/", "javascript:alert(1)"):
+    try: og.engine.add_tool({"tool": "web_pdf", "url": bad_}); ok(False, f"website tool took {bad_}")
+    except Exception: ok(True, f"website tool refuses {bad_}")
+sg_ = [{"start": 0, "end": 1, "text": "like this", "words": [{"w": "like", "s": 0, "e": .5}, {"w": "this", "s": .5, "e": 1}]}]
+ok(all("Dialogue" in og_media.build_ass(sg_, {"style": k_, "fx": f_, "font": "Bangers"}, 720, 1280) for k_ in og_media.STYLES for f_ in og_media.EFFECTS), "every caption look can be drawn")
+ok(all(og_media.font_file(n_) for n_ in og_media.OWN_FONTS), "every caption font is there")
 # 6 page served with the new modal
 st, _, d = req("GET", "/"); s = d.decode(); ok(st == 200 and 'id="ck_frame"' in s and "st_url" not in s, "page has the clip studio frame")
 st, _, d = req("POST", "/api/lang_pack", {"code": "hi"}); 
