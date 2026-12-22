@@ -62,11 +62,40 @@ def click(h, x, y):
     u.mouse_event(4, 0, 0, 0, 0)
 
 
+class Page:
+    """Talks to the page inside the window (Chrome DevTools protocol), so the check can read what is really there."""
+
+    def __init__(self, port=9333):
+        import urllib.request
+
+        import websocket
+        tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=10))
+        print("pages:", [(t["type"], t["title"], t["url"][:60]) for t in tabs])
+        t = next(t for t in tabs if t["type"] == "page" and "127.0.0.1" in t["url"])
+        self.ws, self.n, self.events = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=20), 0, []
+        for d in ("Inspector", "Runtime", "Log", "Network"):
+            self.call(d + ".enable")
+
+    def call(self, method, **params):
+        self.n += 1
+        self.ws.send(json.dumps({"id": self.n, "method": method, "params": params}))
+        while True:
+            m = json.loads(self.ws.recv())
+            if m.get("id") == self.n:
+                return m.get("result") or m
+            if m.get("method") in ("Inspector.targetCrashed", "Runtime.exceptionThrown", "Log.entryAdded", "Inspector.detached"):
+                self.events.append(json.dumps(m)[:400])
+
+    def js(self, code):
+        r = self.call("Runtime.evaluate", expression=code, returnByValue=True, awaitPromise=True)
+        return (r.get("result") or {}).get("value", str(r)[:300])
+
+
 home = os.path.expanduser("~/.grabhawk")
 os.makedirs(home, exist_ok=True)
 with open(os.path.join(home, "settings.json"), "w", encoding="utf-8") as f:   # past the language, terms and tours of a first start
     json.dump({"lang": "en", "accepted": True, "onboarded": True, "tours_off": True}, f)
-env = dict(os.environ, **({"GRABHAWK_WINDOW": "browser"} if BROWSER else {}))
+env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333 --remote-allow-origins=*", **({"GRABHAWK_WINDOW": "browser"} if BROWSER else {}))
 p = subprocess.Popen([sys.argv[1]], env=env)
 w = []
 for i in range(120):
@@ -98,12 +127,22 @@ if w:
         subprocess.Popen([sys.argv[1]], env=env).wait(30)
         time.sleep(3)
         check("minimised, then opened again: it comes back", not u.IsIconic(h))
-        before = im.resize((64, 48)).convert("L").tobytes()
-        click(h, 34, 236)       # Clips: this screen is narrow, so the side panel shows icons only
-        time.sleep(12)
-        im, box, n = look(h, "2-clips")
-        moved = sum(abs(a - b) > 12 for a, b in zip(before, im.resize((64, 48)).convert("L").tobytes()))
-        check("the Clips page opens", n > 60 and moved > 150, f"{n} colours, {moved} of 3072 dots changed")
+        try:
+            pg = Page()
+            for k, name in enumerate(("download", "convert", "subtitles", "queue", "history", "settings", "clips")):
+                pg.js(f"showPage('{name}')")
+                time.sleep(10 if name == "clips" else 2)
+                im, box, n = look(h, f"2{'abcdefg'[k]}-{name}")
+                t = pg.js("JSON.stringify([document.querySelector('.main').dataset.page,document.querySelector('.page.on').innerText.length,"
+                          "Math.round(document.querySelector('.rail2').getBoundingClientRect().width),innerWidth,innerHeight,document.visibilityState,"
+                          "[...document.querySelectorAll('iframe')].map(f=>[f.hidden,f.src.slice(0,40),f.offsetWidth,f.offsetHeight])])")
+                check(f"the {name} page is on the screen", n > 1100, f"{n} colours, {t}")
+            click(h, 34, 92)       # and with a real mouse click: Home in the narrow side panel
+            time.sleep(3)
+            check("a real click works", '"home"' in str(pg.js("JSON.stringify(document.querySelector('.main').dataset.page)")))
+            print("events:", *pg.events, sep="\n  ")
+        except Exception as ex:  # noqa: BLE001 - said below, and the check fails
+            check("the pages can be looked at", False, f"{type(ex).__name__}: {ex}")
     for name, x in (("left", 0), ("right", sw // 2)):
         u.ShowWindow(h, 9)
         u.MoveWindow(h, x, 0, sw // 2, sh - 48, True)
@@ -138,7 +177,7 @@ if not BROWSER:      # one small picture in the log, so a look needs no download
     from PIL import Image
     fs = sorted(glob.glob(os.path.join(OUT, "own-*.jpg")))
     sheet = Image.new("RGB", (840, 315 * ((len(fs) + 1) // 2)))
-    for i, f in enumerate(fs):
+    for i, f in enumerate(fs[:16]):
         sheet.paste(Image.open(f).resize((420, 315)), (i % 2 * 420, i // 2 * 315))
     sheet.save(os.path.join(OUT, "all.jpg"), quality=45)
     b = base64.b64encode(open(os.path.join(OUT, "all.jpg"), "rb").read()).decode()
