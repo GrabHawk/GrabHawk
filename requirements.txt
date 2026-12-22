@@ -15,3 +15,5 @@ httpx>=0.28,<1
 numpy>=2.2
 soundfile>=0.13
 python-multipart>=0.0.18
+# Windows: GrabHawk's own window (without it the app opens in an Edge or Chrome window)
+pywebview>=6.2,<7; sys_platform == "win32" and python_version >= "3.11"
