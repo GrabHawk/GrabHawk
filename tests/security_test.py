@@ -76,6 +76,8 @@ for bad in ("javascript:alert(1)", "file:///C:/Windows/System32/calc.exe", "http
     st, b, _ = req("POST", "/api/clipping_open", {"url": bad}); check(f"clip studio links: refuses {bad[:40]!r}", json.loads(b).get("ok") is False)
 st, b, _ = req("POST", "/api/clipping_open", {"url": f"http://127.0.0.1:{CK}/oauth/tiktok/start"}); st2, b2, _ = req("POST", "/api/clipping_open", {"url": "https://aistudio.google.com/apikey"})
 check("clip studio links: its own sign-in start and https pages open in the browser", json.loads(b).get("ok") and json.loads(b2).get("ok") and len(_opened) == 2)
+st, _, _ = ck("POST", "/api/handed", b'{"key":"/etc/passwd"}'); st2, _, _ = ck("POST", "/api/handed", b'{"path":"/etc/passwd"}'); check(f"clip studio takes a saved file only by its one-time key ({st}, {st2})", st == 404 and st2 == 404)
+st, _, _ = req("POST", "/api/clip_from", {"path": __file__}); check(f"only videos can be handed to the clip studio ({st})", st == 400)
 check("only GrabHawk's page may frame the clip studio", f"frame-ancestors http://127.0.0.1:{og.PORT}" in (_r.getheader("content-security-policy") or ""))
 # the old second AI helper and accounts are gone (the clip studio has the only ones)
 for old in ("/api/social_post", "/api/social_connect", "/api/social_ig", "/api/ai_test", "/api/post_open"):
