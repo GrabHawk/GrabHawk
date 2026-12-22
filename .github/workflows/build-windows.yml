@@ -77,6 +77,7 @@ jobs:
           python -m pip install -q websocket-client
           python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
       - name: The same with the Edge or Chrome window (used where WebView2 is missing)
+        if: always()
         shell: cmd
         continue-on-error: true
         run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe browser
