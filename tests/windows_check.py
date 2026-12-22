@@ -118,54 +118,50 @@ if w:
     check("the window has its own icon", u.SendMessageW(h, 0x7F, 1, 0) and u.SendMessageW(h, 0x7F, 0, 0))
     bar = ImageGrab.grab((0, sh - 48, sw, sh))
     check("the taskbar shows the orange hawk", orange(bar) > 60, f"{orange(bar)} orange dots")
-    def kids():
-        out = []
-
-        def each(c, _):
-            b, r = ctypes.create_unicode_buffer(100), wintypes.RECT()
-            u.GetClassNameW(c, b, 100)
-            u.GetWindowRect(c, ctypes.byref(r))
-            out.append((b.value[:34], bool(u.IsWindowVisible(c)), (r.left, r.top, r.right, r.bottom)))
-            return True
-        u.EnumChildWindows(h, ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)(each), 0)
-        return out
-
-    def see(tag):
-        n = look(h, tag)[2]
-        print("LAB", tag, n, flush=True)
-        return n
-
-    def do(what):
-        with open(os.path.join(home, "lab.txt"), "w") as f:
-            f.write(what)
-        time.sleep(2)
-        return see("after-" + what)
-    print("kids", kids())
-    see("0")
-    for r in range(3):
-        u.ShowWindow(h, 6)
-        time.sleep(4)
-        u.ShowWindow(h, 9)
-        time.sleep(3)
-        if see(f"taskbar{r}") < 1100:
-            break
-    print("kids", kids())
     if not BROWSER:
-        for what in ("info", "notify", "isvisible", "front", "blink", "zero", "readd"):
-            if do(what) > 1100:
-                print("LAB FIXED BY", what)
-                break
-        u.ShowWindow(h, 6)
-        time.sleep(2)
         subprocess.Popen([sys.argv[1]], env=env).wait(30)
         time.sleep(3)
-        see("second-start")
-        pg = Page()
-        import base64
-        d = pg.call("Page.captureScreenshot", format="jpeg", quality=50).get("data", "")
-        print("LAB page picture", len(d))
-        see("after-capture")
-        print("kids", kids())
+        check("opened twice, still one window", len(windows()) == 1 and p.poll() is None, len(windows()))
+        u.ShowWindow(h, 6)
+        time.sleep(1)
+        subprocess.Popen([sys.argv[1]], env=env).wait(30)
+        time.sleep(3)
+        im, box, n = look(h, "2-back")
+        check("minimised, then opened again: it comes back", not u.IsIconic(h) and n > 1100, f"{n} colours")
+        few = []
+        for k in range(4):
+            u.ShowWindow(h, 6)
+            time.sleep(2)
+            u.ShowWindow(h, 9)         # the way the taskbar does it
+            time.sleep(1.5)
+            few.append(look(h, "2-back2")[2])
+        check("minimised and back, four times", min(few) > 1100, few)
+        u.ShowWindow(h, 3)
+        time.sleep(2)
+        u.ShowWindow(h, 6)
+        time.sleep(2)
+        u.ShowWindow(h, 9)
+        time.sleep(1.5)
+        im, box, n = look(h, "2-back3")
+        check("the same with the window filling the screen", n > 1100 and box[2] - box[0] >= sw, f"{n} colours, {box}")
+        u.ShowWindow(h, 1)
+        time.sleep(1)
+        try:
+            pg = Page()
+            for k, name in enumerate(("download", "convert", "subtitles", "queue", "history", "settings", "clips")):
+                pg.js(f"showPage('{name}')")
+                time.sleep(10 if name == "clips" else 2)
+                im, box, n = look(h, f"2{'abcdefg'[k]}-{name}")
+                t = pg.js("JSON.stringify([document.querySelector('.main').dataset.page,document.querySelector('.page.on').innerText.length,"
+                          "Math.round(document.querySelector('.rail2').getBoundingClientRect().width),innerWidth,innerHeight,document.visibilityState,"
+                          "[...document.querySelectorAll('iframe')].map(f=>[f.hidden,f.src.slice(0,40),f.offsetWidth,f.offsetHeight])])")
+                check(f"the {name} page is on the screen", n > 1100, f"{n} colours, {t}")
+            click(h, 40, 149)      # and with a real mouse click: Home in the narrow side panel
+            time.sleep(3)
+            check("a real click works", '"home"' in str(pg.js("JSON.stringify(document.querySelector('.main').dataset.page)")))
+            print("events:", *pg.events, sep="\n  ")
+        except Exception as ex:  # noqa: BLE001 - said below, and the check fails
+            check("the pages can be looked at", False, f"{type(ex).__name__}: {ex}")
     for name, x in (("left", 0), ("right", sw // 2)):
         u.ShowWindow(h, 9)
         u.MoveWindow(h, x, 0, sw // 2, sh - 48, True)
@@ -200,7 +196,7 @@ if not BROWSER:      # one small picture in the log, so a look needs no download
     from PIL import Image
     fs = sorted(glob.glob(os.path.join(OUT, "own-*.jpg")))
     sheet = Image.new("RGB", (840, 315 * ((len(fs) + 1) // 2)))
-    for i, f in enumerate(fs[:6]):
+    for i, f in enumerate(fs[:16]):
         sheet.paste(Image.open(f).resize((420, 315)), (i % 2 * 420, i // 2 * 315))
     sheet.save(os.path.join(OUT, "all.jpg"), quality=45)
     b = base64.b64encode(open(os.path.join(OUT, "all.jpg"), "rb").read()).decode()
