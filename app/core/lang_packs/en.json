@@ -944,7 +944,6 @@
   "Urdu and Hindi in Roman letters too": "Urdu and Hindi in Roman letters too",
   "Fix any word": "Fix any word",
   "Edit the text and the timing": "Edit the text and the timing",
-  "Four looks, your colours and font": "Four looks, your colours and font",
   "Export": "Export",
   "What language is being spoken?": "What language is being spoken?",
   "Add translation": "Add translation",
@@ -1397,6 +1396,11 @@
   "This video uses {c}. Older phones and WhatsApp may not play it.": "This video uses {c}. Older phones and WhatsApp may not play it.",
   "This is a big file ({s}). 1080p looks the same on a phone and is much smaller.": "This is a big file ({s}). 1080p looks the same on a phone and is much smaller.",
   "Reset": "Reset",
-  "Move up": "Move up"
+  "Move up": "Move up",
+  "tile.pdf.t": "Work on a PDF",
+  "tile.pdf.d": "Join, shrink or split PDF files.",
+  "rail.full": "Full view",
+  "rail.easy": "Simple view",
+  "26 looks, your colours and font": "26 looks, your colours and font"
  }
 }
