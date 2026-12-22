@@ -128,6 +128,26 @@ def _tune(origin, log):
         log("window: ready")
     ec.EdgeChrome.on_webview_ready = on_ready
 
+    # The drawing engine stops when it believes nobody can see the window, and after "minimise, then bring it back" it can go on
+    # believing that: the window stays empty. CalculateNativeWinOcclusion is that guess; it is switched off. pywebview has no
+    # setting for this, so the start options are completed in the moment between their making and their use.
+    made = []
+    new_props, new_sem = ec.CoreWebView2CreationProperties, ec.Semaphore
+
+    def props():
+        made.append(new_props())
+        return made[-1]
+
+    def sem(n):
+        if made:
+            more = "--disable-features=ElasticOverscroll,CalculateNativeWinOcclusion"
+            port = os.environ.get("GRABHAWK_CHECK_PORT", "")      # only for tests/windows_check.py
+            if port.isdigit():
+                more += f" --remote-debugging-port={port} --remote-allow-origins=http://127.0.0.1:{port}"
+            made.pop().AdditionalBrowserArguments = more
+        return new_sem(n)
+    ec.CoreWebView2CreationProperties, ec.Semaphore = props, sem
+
 
 def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
     """Shows the window and stays here until it is closed. False: it could not be opened, use a browser window.
@@ -199,6 +219,24 @@ def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
         except Exception as ex:  # noqa: BLE001 - only the colours
             log(f"window shown: {type(ex).__name__}: {ex}")
 
+    def back():
+        """The window came back from the taskbar: if the page still thinks it is hidden, wake it up."""
+        STATE["box"][4] = 1 if is_max() else 0
+        time.sleep(0.35)
+        try:
+            if HIDDEN or ctypes.windll.user32.IsIconic(ctypes.c_void_p(HWND)) or win.evaluate_js("document.visibilityState") == "visible":
+                return
+            from System import Action
+            view = win.native.browser.webview
+
+            def blink():
+                view.Visible = False
+                view.Visible = True
+            win.native.Invoke(Action(blink))
+            log("window: woke the page")
+        except Exception as ex:  # noqa: BLE001 - only a safety net
+            log(f"window back: {type(ex).__name__}: {ex}")
+
     def guard():
         """A window that never asks for the page (a broken WebView2) is closed again, and the browser window opens."""
         t0 = time.time()
@@ -212,8 +250,8 @@ def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
 
     win.events.resized += resized
     win.events.moved += moved
-    win.events.maximized += lambda: STATE["box"].__setitem__(4, 1)
-    win.events.restored += lambda: STATE["box"].__setitem__(4, 1 if is_max() else 0)
+    win.events.maximized += back
+    win.events.restored += back
     win.events.closing += closing
     win.events.shown += shown
     WIN = win
