@@ -47,7 +47,7 @@ class SubtitleJobs:
         except sec.ValidationError:
             return self.settings["folder"]
 
-    def sub_export(self, path, segs, formats, style, folder):
+    def sub_export(self, path, segs, formats, style, folder, edit=None):
         segs = media.normalize_segments(segs)
         if not segs:
             raise ValueError("There are no captions to save.")
@@ -55,10 +55,15 @@ class SubtitleJobs:
         fol = self._out_folder(src, folder)
         os.makedirs(fol, exist_ok=True)
         info = media.probe(src) if src else {}
+        ed = media.clean_edit(edit, info.get("duration") or 0)
+        segs = media.shift_for_edit(segs, ed)
+        if not segs:
+            raise ValueError("There are no captions to save.")
+        W, H = media.edit_size({"width": info.get("width") or 1920, "height": info.get("height") or 1080}, ed)
         stem, files = (media.safe_stem(src) if src else "subtitles"), []
         for f in [x for x in dict.fromkeys(formats if isinstance(formats, list) else ["SRT"]) if x in ("SRT", "VTT", "ASS", "TXT")] or ["SRT"]:
             body = {"SRT": media.to_srt, "VTT": media.to_vtt, "TXT": media.to_txt}.get(f)
-            text = body(segs) if body else media.build_ass(segs, style, info.get("width") or 1920, info.get("height") or 1080)
+            text = body(segs) if body else media.build_ass(segs, style, W, H)
             out = media.unique_path(fol, stem, "", "." + f.lower())
             with open(out, "w", encoding="utf-8") as fh:
                 fh.write(text)
@@ -80,17 +85,18 @@ class SubtitleJobs:
         info = media.probe(src)
         return {"image": media.preview_png(ff, src, info, segs[0], style, max(0.0, min(tt, (info.get("duration") or tt)))) }
 
-    def add_burn(self, path, segs, style, opts, folder):
+    def add_burn(self, path, segs, style, opts, folder, edit=None):
         src = media.clean_media_path(path, media.VIDEO_EXT, EXTRA_FORBIDDEN)
         segs = media.normalize_segments(segs)
-        if not segs:
+        ed = media.clean_edit(edit)
+        if not segs and not (ed["cuts"] or ed["texts"] or ed["ratio"] != "original" or ed["speed"] != 1 or ed["volume"] != 1 or ed["fade"]):
             raise ValueError("There are no captions to add.")
         self._need_room(1)
         o = opts if isinstance(opts, dict) else {}
         b = {"fmt": o.get("fmt") if o.get("fmt") in ("MP4", "MKV", "MOV") else "MP4", "quality": o.get("quality") if o.get("quality") in media.CRF else "Balanced",
              "speed": o.get("speed") if o.get("speed") in media.PRESET else "Balanced"}
         t = self._local(src, {"kind": "Captions", "fmt": b["fmt"], "quality": "burned in", "folder": self._out_folder(src, folder),
-                              "burn": {"segments": segs, "style": media.clean_style(style), "opts": b}}, "burn", os.path.basename(src))
+                              "burn": {"segments": segs, "style": media.clean_style(style), "opts": b, "edit": ed}}, "burn", os.path.basename(src))
         with self.lock:
             self.tasks.append(t)
         return {"id": t.id}
@@ -124,6 +130,75 @@ class SubtitleJobs:
         threading.Thread(target=run, daemon=True).start()
         return dict(self.model_job)
 
+    # ---- the editor: pictures and sound for the timeline, a copy that plays, and the saved draft
+    def sub_wave(self, path):
+        src = media.clean_media_path(path, media.MEDIA_EXT, EXTRA_FORBIDDEN)
+        ff = media.tool("ffmpeg")
+        return {"wave": media.waveform(ff, src) if ff else "", "step": 0.05}
+
+    def sub_strip(self, path):
+        src = media.clean_media_path(path, media.VIDEO_EXT, EXTRA_FORBIDDEN)
+        ff = media.tool("ffmpeg")
+        return media.filmstrip(ff, src, media.probe(src)) if ff else {"image": "", "n": 0}
+
+    def sub_proxy(self, path):
+        """Starts (or reports on) the small copy used to play a file the page cannot play."""
+        src = media.clean_media_path(path, media.VIDEO_EXT, EXTRA_FORBIDDEN)
+        ff = media.tool("ffmpeg")
+        if not ff:
+            raise RuntimeError("FFmpeg is missing")
+        st = os.stat(src)
+        key = hashlib.sha256(f"{src}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()[:24]
+        out = os.path.join(APP_DIR, "previews", key + ".mp4")
+        if os.path.isfile(out):
+            return {"state": "ready", "file": out}
+        with self.lock:
+            job = self.__dict__.setdefault("proxies", {}).get(key)
+            if job and job["state"] == "busy":
+                return dict(job)
+            if job and job["state"] == "error":
+                self.proxies.pop(key)
+                return dict(job)
+            job = self.proxies[key] = {"state": "busy", "progress": 0.0}
+
+        def run():
+            tmp = out[:-4] + ".part.mp4"
+            try:
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                olds = sorted((os.path.join(os.path.dirname(out), f) for f in os.listdir(os.path.dirname(out))), key=os.path.getmtime)
+                for old in olds[:-5]:      # only the last few are kept
+                    os.remove(old)
+                media.make_proxy(ff, src, tmp, media.probe(src), lambda p, _s="": job.__setitem__("progress", p), lambda: False)
+                os.replace(tmp, out)
+                job["state"] = "ready"
+            except Exception as ex:  # noqa: BLE001 - the editor then works with still pictures
+                log(f"preview copy failed: {str(ex)[:300]}")
+                job.update(state="error", msg="This video cannot be played here. You can still edit it with still pictures.")
+        threading.Thread(target=run, daemon=True).start()
+        return dict(job)
+
+    def sub_draft(self, data=None):
+        """The last edit is kept on this computer, so a closed window or a power cut never loses work."""
+        f = os.path.join(APP_DIR, "subtitle-draft.json")
+        if data is None:
+            d = load_json(f, {})
+            ok = isinstance(d, dict) and isinstance(d.get("path"), str) and isinstance(d.get("segs"), list) and (not d["path"] or os.path.isfile(d["path"]))
+            return {"draft": d if ok else None}
+        if not data:
+            if os.path.isfile(f):
+                os.remove(f)
+            return {"ok": True}
+        if not self.settings.get("save_history", True):
+            return {"ok": False}
+        path = media.clean_media_path(data.get("path"), media.MEDIA_EXT, EXTRA_FORBIDDEN) if data.get("path") else ""
+        ed = data.get("edit") if isinstance(data.get("edit"), dict) else {}
+        try:
+            ed = media.clean_edit(ed)
+        except ValueError:
+            ed = media.clean_edit({})
+        save_json(f, {"path": path, "segs": media.normalize_segments(data.get("segs")), "style": media.clean_style(data.get("style")), "edit": ed, "time": time.time()})
+        return {"ok": True}
+
     def sub_engine(self):
         return {**media.engine_status(MODEL_DIR), "model_job": dict(self.model_job), "libass": libass_ok(), "ffmpeg": bool(media.tool("ffmpeg")),
                 "frozen": FROZEN}
@@ -135,9 +210,9 @@ class SubtitleJobs:
         if not info.get("has_video"):
             raise ValueError("Captions can only be added to a video file.")
         os.makedirs(o["folder"], exist_ok=True)
-        out = media.unique_path(o["folder"], media.safe_stem(t.src), " (captions)", "." + b["opts"]["fmt"].lower())
+        out = media.unique_path(o["folder"], media.safe_stem(t.src), " (captions)" if b["segments"] else " (edited)", "." + b["opts"]["fmt"].lower())
         try:
-            media.burn(ff, t.src, out, info, b["segments"], b["style"], b["opts"], self._prog(t, "Adding captions"), lambda: t.cancel)
+            media.burn(ff, t.src, out, info, b["segments"], b["style"], b["opts"], self._prog(t, "Adding captions"), lambda: t.cancel, b.get("edit"))
         except BaseException:
             if os.path.exists(out):
                 os.remove(out)
