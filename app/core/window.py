@@ -216,26 +216,43 @@ def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
             HWND = int(win.native.Handle.ToInt64())
             tint()
             log("window: GrabHawk's own window is open")
+            threading.Thread(target=in_place, daemon=True).start()
         except Exception as ex:  # noqa: BLE001 - only the colours
             log(f"window shown: {type(ex).__name__}: {ex}")
 
     def back():
-        """The window came back from the taskbar: if the page still thinks it is hidden, wake it up."""
         STATE["box"][4] = 1 if is_max() else 0
-        time.sleep(0.35)
-        try:
-            if HIDDEN or ctypes.windll.user32.IsIconic(ctypes.c_void_p(HWND)) or win.evaluate_js("document.visibilityState") == "visible":
-                return
-            from System import Action
-            view = win.native.browser.webview
 
-            def blink():
-                view.Visible = False
-                view.Visible = True
-            win.native.Invoke(Action(blink))
-            log("window: woke the page")
-        except Exception as ex:  # noqa: BLE001 - only a safety net
-            log(f"window back: {type(ex).__name__}: {ex}")
+    def in_place():
+        """Windows keeps a minimised window far off the screen (at -32000). When it comes back, the page inside can be left
+        32000 dots away from its frame, and the window looks empty. This looks every moment whether the page sits inside its
+        frame, and puts it back when it does not."""
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        while HWND:
+            time.sleep(0.15)
+            try:
+                view = win.native.browser.webview
+                frame, page = wintypes.RECT(), wintypes.RECT()
+                if HIDDEN or u.IsIconic(ctypes.c_void_p(HWND)) or not u.GetWindowRect(ctypes.c_void_p(HWND), ctypes.byref(frame)) \
+                        or not u.GetWindowRect(ctypes.c_void_p(int(view.Handle.ToInt64())), ctypes.byref(page)):
+                    continue
+                if abs(page.left - frame.left) < 200 and abs(page.top - frame.top) < 200:
+                    continue
+                from System import Action
+
+                def again():
+                    from System.Windows.Forms import Application
+                    view.Visible = False
+                    Application.DoEvents()
+                    view.Visible = True
+                win.native.Invoke(Action(again))
+                log("window: the page is back in its frame")
+                time.sleep(0.4)
+            except Exception as ex:  # noqa: BLE001 - the window is closing
+                if HWND:
+                    log(f"window in_place: {type(ex).__name__}: {str(ex)[:120]}")
+                    time.sleep(2)
 
     def guard():
         """A window that never asks for the page (a broken WebView2) is closed again, and the browser window opens."""
@@ -256,66 +273,6 @@ def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
     win.events.shown += shown
     WIN = win
     threading.Thread(target=guard, daemon=True).start()
-    if os.environ.get("GRABHAWK_CHECK_PORT"):
-        def lab():
-            f = os.path.join(folder, "lab.txt")
-            while True:
-                time.sleep(0.2)
-                if not os.path.exists(f):
-                    continue
-                todo = open(f).read().strip()
-                os.remove(f)
-                try:
-                    from System import Action
-                    from System.Drawing import Size
-                    from System.Reflection import BindingFlags
-                    import System.Windows.Forms as WF
-                    form, view = win.native, win.native.browser.webview
-
-                    def ctl():
-                        t = view.GetType()
-                        out = []
-                        while t is not None:
-                            for x in t.GetFields(BindingFlags.NonPublic | BindingFlags.Instance):
-                                if "ontroller" in x.Name:
-                                    out.append((x.Name, x.GetValue(view)))
-                            t = t.BaseType
-                        return out
-
-                    def run():
-                        if todo == "info":
-                            log(f"lab info form {form.WindowState} {form.Visible} {form.ClientSize} view {view.Visible} {view.Bounds} {view.Handle} ctl {[(n, getattr(c, 'IsVisible', None), str(getattr(c, 'Bounds', None))) for n, c in ctl()]}")
-                        elif todo == "blink":
-                            view.Visible = False
-                            WF.Application.DoEvents()
-                            view.Visible = True
-                        elif todo == "isvisible":
-                            for n, c in ctl():
-                                if c is not None:
-                                    c.IsVisible = False
-                                    WF.Application.DoEvents()
-                                    c.IsVisible = True
-                        elif todo == "notify":
-                            for n, c in ctl():
-                                if c is not None:
-                                    c.NotifyParentWindowPositionChanged()
-                        elif todo == "zero":
-                            view.Dock = getattr(WF.DockStyle, "None")
-                            view.Size = Size(10, 10)
-                            WF.Application.DoEvents()
-                            view.Dock = WF.DockStyle.Fill
-                        elif todo == "front":
-                            view.BringToFront()
-                            form.Refresh()
-                        elif todo == "readd":
-                            form.Controls.Remove(view)
-                            WF.Application.DoEvents()
-                            form.Controls.Add(view)
-                    form.Invoke(Action(run))
-                    log(f"lab {todo} done")
-                except Exception as ex:
-                    log(f"lab {todo}: {type(ex).__name__}: {str(ex)[:200]}")
-        threading.Thread(target=lab, daemon=True).start()
     try:
         webview.start(gui="edgechromium", private_mode=False, storage_path=os.path.join(folder, "webview"))
     except BaseException as ex:  # noqa: BLE001
