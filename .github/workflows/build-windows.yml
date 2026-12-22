@@ -73,7 +73,9 @@ jobs:
           "{0:N0} MB" -f ((Get-ChildItem dist/GrabHawk -Recurse | Measure-Object Length -Sum).Sum / 1MB)
       - name: Open the app on this Windows desktop and look at it (its own window, icon, sides, second start, closing)
         shell: cmd
-        run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
+        run: |
+          python -m pip install -q websocket-client
+          python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
       - name: The same with the Edge or Chrome window (used where WebView2 is missing)
         shell: cmd
         continue-on-error: true
