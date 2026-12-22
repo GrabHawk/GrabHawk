@@ -15,7 +15,7 @@ Where things are:
   posting/     connected YouTube / TikTok / Instagram accounts, captions and hashtags
   ui.html      the app's screen; this file runs the local server and opens the window
 
-Setup:   pip install -U yt-dlp        (optional: pip install pywebview)
+Setup:   pip install -r requirements.txt
 FFmpeg:  winget install Gyan.FFmpeg
 Run:     python app/grabhawk.py   (from the main GrabHawk folder)
 """
@@ -53,6 +53,33 @@ def _focus_window():
         return
 
 
+def _running(mark):
+    """Is GrabHawk open? The open one writes its process number in this file every second."""
+    import time as _t
+    try:
+        if _t.time() - os.path.getmtime(mark) > 6:
+            return False
+        with open(mark, "r", encoding="ascii") as f:
+            pid = int(f.read(12) or 0)
+        if pid <= 0 or pid == os.getpid():
+            return False
+        if not sys.platform.startswith("win"):
+            os.kill(pid, 0)
+            return True
+        import ctypes
+        k = ctypes.windll.kernel32
+        k.OpenProcess.restype = ctypes.c_void_p
+        h = k.OpenProcess(0x1000, False, pid)      # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        k.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code))
+        k.CloseHandle(ctypes.c_void_p(h))
+        return code.value == 259                    # STILL_ACTIVE
+    except (OSError, ValueError):
+        return False
+
+
 def _handoff():
     """The Windows right-click menu runs "GrabHawk.exe --convert MP3 <file>" or "GrabHawk.exe --open <file>".
     This runs before anything heavy loads: it leaves the job in ~/.grabhawk/inbox for GrabHawk to pick up.
@@ -76,12 +103,22 @@ def _handoff():
             return True
         job = {"action": "link", "url": url, "kind": kind if kind in ("video", "audio") else "video", "path": ""}
         _focus_window()
+    elif not a:
+        job = {"action": "show", "path": ""}     # opened again while it is already open: the same window comes back
     else:
         return False
     home = os.path.expanduser("~")
     base = os.path.join(home, ".omnigrab") if os.path.isdir(os.path.join(home, ".omnigrab")) and not os.path.exists(os.path.join(home, ".grabhawk")) else os.path.join(home, ".grabhawk")
     box = os.path.join(base, "inbox")
     os.makedirs(box, exist_ok=True)
+    alive = _running(os.path.join(box, ".alive"))
+    if job["action"] == "show":
+        if not alive:
+            return False
+        if sys.platform.startswith("win"):
+            import ctypes
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)   # the open GrabHawk may come to the front
+        _focus_window()
     name = f"{_t.time():.6f}-{_s.token_hex(4)}.json"
     with open(os.path.join(box, name + ".part"), "w", encoding="utf-8") as f:
         _j.dump(job, f)
@@ -92,7 +129,7 @@ def _handoff():
             return _t.time() - os.path.getmtime(p) < secs
         except OSError:
             return False
-    if fresh(os.path.join(box, ".alive"), 6):
+    if alive:
         return True
     start = os.path.join(box, ".starting")
     for _ in range(2):
@@ -121,6 +158,7 @@ from convert import tools as convert_tools  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new GrabHawk versions from GitHub Releases
 from core import winicon  # noqa: E402 - the window's own icon on Windows
+from core import window  # noqa: E402 - GrabHawk's own window on Windows
 from core import helpers  # noqa: E402 - copied links and the problem report
 import clipping  # noqa: E402 - The clip studio, the whole clip studio (clipping/engine)
 
@@ -205,6 +243,9 @@ def inbox_loop():
                     pass
                 if not isinstance(job, dict) or not isinstance(job.get("path"), str):
                     continue
+                if job.get("action") == "show":
+                    show_window()
+                    continue
                 if job.get("action") == "link":
                     u = str(job.get("url") or "")
                     if re.fullmatch(r"https?://[^\s<>\"']{3,1990}", u, re.I):
@@ -214,6 +255,8 @@ def inbox_loop():
                     opens.append(job["path"])
                 elif job.get("action") == "convert" and re.fullmatch(r"[A-Z0-9]{2,6}", str(job.get("fmt") or "")):
                     conv.setdefault(job["fmt"], []).append(job["path"])
+            if opens and window.HIDDEN:
+                show_window()
             if opens:
                 inbox_event("open", paths=opens[:50])
             for fmt, paths in conv.items():
@@ -361,6 +404,7 @@ class Handler(BaseHTTPRequestHandler):
             st["office"] = bool(convert_formats.office())
             st["sevenzip"] = bool(convert_formats.sevenzip())
             st["ai_ready"] = clipping.ai_ready()
+            st["native"] = window.HWND != 0
             self._send(200, st)
         else:
             self._send(404, {"error": "not found"})
@@ -734,6 +778,8 @@ class Handler(BaseHTTPRequestHandler):
             e.clear_finished()
         elif path == "/api/settings":
             e.save_settings(d)
+            if "theme" in d:
+                window.tint(str(e.settings.get("theme") or "dark"))
         elif path == "/api/folder_info":
             return folder_info(d.get("path", ""))
         elif path == "/api/pick_folder":
@@ -811,10 +857,20 @@ def work_area():
         return None
 
 
-def window_args(saved, area):
-    """Size and place of the window. It always fits on the screen: a window taller than a laptop's screen used to hang
-    over the edge. The size and place it had last time come back, unless it was snapped to a side or is off the screen."""
-    w, h, out = 1280, 860, []
+def screen_scale():
+    """How much Windows enlarges things (1.25 is common on laptops). 1 when Windows already hides that from this process."""
+    try:
+        import ctypes
+        return max(1.0, ctypes.windll.user32.GetDpiForSystem() / 96)
+    except Exception:  # noqa: BLE001 - older Windows
+        return 1.0
+
+
+def window_box(saved, area):
+    """(x, y, width, height, maximised) of the window; x is None when the system may choose. It always fits on the screen: a
+    window taller than a laptop's screen used to hang over the edge. The size and place it had last time come back, unless it
+    was snapped to a side or is off the screen."""
+    w, h = 1280, 860
     if area:
         ax, ay, aw, ah = area
         w, h = min(w, aw - 40), min(h, ah - 24)
@@ -822,19 +878,27 @@ def window_args(saved, area):
         if saved:
             sx, sy, sw, sh, big = saved
             if big:
-                out.append("--start-maximized")
-            elif 900 <= sw <= aw and 560 <= sh <= ah and ax - 8 <= sx and ay - 8 <= sy and sx + sw <= ax + aw + 16 and sy + sh <= ay + ah + 16:
+                return x, y, w, h, 1
+            if 900 <= sw <= aw and 560 <= sh <= ah and ax - 8 <= sx and ay - 8 <= sy and sx + sw <= ax + aw + 16 and sy + sh <= ay + ah + 16:
                 x, y, w, h = sx, sy, sw, sh
-        out.append(f"--window-position={x},{y}")
-    elif saved and not saved[4] and saved[2] >= 900 and saved[3] >= 560:
+        return x, y, w, h, 0
+    if saved and not saved[4] and saved[2] >= 900 and saved[3] >= 560:
         w, h = min(saved[2], 2400), min(saved[3], 1500)
-    return [f"--window-size={w},{h}"] + out
+    return None, None, w, h, 0
+
+
+def window_args(saved, area):
+    """The same, as Edge/Chrome options."""
+    x, y, w, h, big = window_box(saved, area)
+    return [f"--window-size={w},{h}"] + (["--start-maximized"] if big else []) + ([f"--window-position={x},{y}"] if x is not None else [])
 
 
 def app_windows():
     """Windows only: GrabHawk's own browser windows (a visible Chrome/Edge window showing our page)."""
     if not WIN:
         return []
+    if window.HWND:
+        return [window.HWND]
     found = []
     try:
         import ctypes
@@ -873,7 +937,7 @@ def splash_closer(started):
         if SEEN_PAGE and time.time() - SEEN_PAGE > 0.25:
             why = "page"
             break
-        if app_window_up():
+        if app_window_up() and not window.HWND:   # our own window is up before its page is: wait for the page
             why = "window"
             break
         if SEEN_UI or time.time() - started > 20:
@@ -883,17 +947,26 @@ def splash_closer(started):
     log(f"start-up picture closed after {time.time() - started:.1f}s ({why})")
 
 
+def working():
+    return bool(engine.active_count() or clipping.busy())
+
+
 def launch_ui(url):
-    try:
-        import webview  # optional: native window
-        webview.create_window(APP_NAME, url, width=1260, height=860, min_size=(980, 680))
-        close_splash()
-        webview.start()
-        os._exit(0)
-    except ImportError:
-        pass
-    except Exception as ex:
-        log(f"launch_ui: {type(ex).__name__}: {ex}")
+    """Windows: GrabHawk's own window (core/window.py), which stays here until it is closed. Everywhere else, and when that
+    window cannot open, an Edge or Chrome window without tabs."""
+    global LAST_PING, BYE
+    if WIN and os.environ.get("GRABHAWK_WINDOW") != "browser":
+        k, area = screen_scale(), work_area()
+        box = window_box(engine.settings.get("win"), tuple(int(v / k) for v in area) if area else None)
+        if window.open_window(url, APP_NAME, box, APP_DIR, engine.settings, working, lambda b: engine.save_settings({"win": b}),
+                              lambda: bool(SEEN_PAGE), log):
+            os._exit(0)
+        LAST_PING, BYE = time.time(), False
+    open_browser_window(url)
+
+
+def open_browser_window(url):
+    global WINDOW
     exe = find_browser()
     if exe:
         prof = os.path.join(APP_DIR, "profile")
@@ -902,11 +975,37 @@ def launch_ui(url):
         # window is dragged to a side it can guess wrong and stay blank, which looks like a crash.
         args = [exe, f"--app={url}", f"--user-data-dir={prof}", "--no-first-run", "--no-default-browser-check",
                 "--disable-features=CalculateNativeWinOcclusion"] + window_args(engine.settings.get("win"), work_area())
-        global WINDOW
         WINDOW = subprocess.Popen(args)
     else:
         import webbrowser
         webbrowser.open(url)
+
+
+def show_window():
+    """GrabHawk was opened again while it is running: bring its window back instead of starting a second app."""
+    if window.show():
+        return
+    if (app_window_up() if WIN else WINDOW is not None and WINDOW.poll() is None):
+        _focus_window()
+    elif BYE:
+        open_browser_window(f"http://127.0.0.1:{PORT}/")
+
+
+def watch():
+    """Exits by itself once the window is closed and nothing is being made."""
+    while True:
+        time.sleep(1)
+        if window.HWND:      # our own window: only closed-with-work-going-on is of interest
+            if window.HIDDEN and not working():
+                time.sleep(2)
+                if window.HIDDEN and not working():
+                    os._exit(0)
+            continue
+        idle = time.time() - LAST_PING
+        # A minimised or sleeping window stops calling. While it is still there the app stays on, so it is alive when it comes back.
+        there = not BYE and idle < 12 * 3600 and (app_window_up() if WIN else WINDOW is not None and WINDOW.poll() is None)
+        if idle > (8 if BYE else 180) and not there and not working():
+            os._exit(0)
 
 
 def auto_update():
@@ -942,14 +1041,10 @@ def main():
     threading.Thread(target=splash_closer, args=(time.time(),), daemon=True).start()
     if WIN:
         threading.Thread(target=winicon.keep, args=(app_windows, os.path.join(RES_DIR, "assets", "icon.ico"), log), daemon=True).start()
+    threading.Thread(target=watch, daemon=True).start()
     launch_ui(f"http://127.0.0.1:{PORT}/")
-    while True:  # exit automatically once the window is closed and nothing is downloading
-        time.sleep(1)
-        idle = time.time() - LAST_PING
-        # A minimised or sleeping window stops calling. While it is still there the app stays on, so it is alive when it comes back.
-        there = not BYE and idle < 12 * 3600 and (app_window_up() if WIN else WINDOW is not None and WINDOW.poll() is None)
-        if idle > (8 if BYE else 180) and not there and not engine.active_count() and not clipping.busy():
-            os._exit(0)
+    while True:      # a browser window: the work goes on in the other threads until watch() ends the app
+        time.sleep(60)
 
 
 if __name__ == "__main__":

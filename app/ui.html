@@ -3101,7 +3101,7 @@ function dockMark(){const pg=document.querySelector('.main').dataset.page,busy=S
 let RSZ=0;addEventListener('resize',()=>{document.documentElement.classList.add('resizing');railFit();clearTimeout(RSZ);RSZ=setTimeout(()=>{document.documentElement.classList.remove('resizing');glideAll();winSave()},180)});
 /* the window opens next time with the size and place it has now */
 let WINSIG='';function winSave(){try{const max=outerWidth>=screen.availWidth-4&&outerHeight>=screen.availHeight-4,w=[Math.round(screenX),Math.round(screenY),outerWidth,outerHeight,max?1:0],k=w.join();
-  if(k===WINSIG||document.hidden||!S||outerWidth<300)return;WINSIG=k;api('settings',{win:w}).catch(()=>{})}catch(e){}}
+  if(k===WINSIG||document.hidden||!S||S.native||outerWidth<300)return;WINSIG=k;api('settings',{win:w}).catch(()=>{})}catch(e){}}
 setInterval(winSave,5000);
 railFit();
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey)return;const k=e.key.toLowerCase();
