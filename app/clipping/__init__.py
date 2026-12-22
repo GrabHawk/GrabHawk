@@ -113,6 +113,19 @@ def busy():
         return False
 
 
+def hand_file(path):
+    """A video saved by GrabHawk, for the clip studio. Returns a one-time key, its name and its size."""
+    path = os.path.realpath(str(path or ""))
+    if not state["ready"]:
+        raise ValueError("The clip studio is still opening. Try again in a moment.")
+    from studio import server
+    if not os.path.isfile(path):
+        raise ValueError("That file is not there any more. It may have been moved.")
+    if os.path.splitext(path)[1].lower() not in server.VIDEO_TYPES:
+        raise ValueError("Clips can be made from MP4, MOV, MKV, WEBM, M4V, TS and FLV videos.")
+    return {"key": server.hand_over(path), "name": os.path.basename(path)[:120], "size": os.path.getsize(path)}
+
+
 def restart():
     """Try again after the missing parts were installed (only when it never started)."""
     if state["ready"] or not _args:
