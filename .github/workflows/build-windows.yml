@@ -34,7 +34,10 @@ jobs:
           python -m pip install -q bandit pip-audit "yt-dlp[default]"
           bandit -c pyproject.toml -r . -q
           { sed 's/ *#.*//' requirements.txt | grep -v '^$'; echo pyinstaller; } > /tmp/req.txt
-          pip-audit -r /tmp/req.txt --progress-spinner off
+          # CVE-2026-137940: Pillow can crash in ImageMath when it divides by -1. No fixed Pillow is on PyPI yet (22 Dec 2026)
+          # and GrabHawk never uses ImageMath; the next line stops the build if that ever changes. Remove both once a fix is out.
+          if grep -rn "ImageMath" app --include=*.py; then echo "ImageMath is used: the Pillow exception no longer holds"; exit 1; fi
+          pip-audit -r /tmp/req.txt --progress-spinner off --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Attack checks against the local server and the clip studio
         run: |
           python -m pip install -q -r requirements.txt
