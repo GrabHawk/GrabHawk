@@ -37,7 +37,7 @@ Clips
 - Choose the clips yourself: press "I pick", add the video, then play it and press "Clip starts here" and "Clip ends
   here" (keys I and O), or drag the edges on the timeline. Up to 10 clips from 3 seconds to 3 minutes each, then press
   Make clips. "Suggest parts" (F) marks the liveliest parts by sound for you to adjust. "Pick more" on a finished video lets you add more parts later.
-- Options: how many clips (up to 10 for a video), shortest and longest, caption style (Bounce, Hype, Clean), layout (Blurred fill, Zoomed in,
+- Options: how many clips (up to 10 for a video), shortest and longest, caption style (21 looks), layout (Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
 - Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them.
@@ -60,9 +60,14 @@ Speech engine
 
 Convert and Subtitles
 ---------------------
-- Convert: press Choose files and pick any video, song, picture, caption file or document. GrabHawk shows
-  every type that file can become, with the best choice first. Pick one, choose where to save (next to the
-  original, your GrabHawk folder, or any folder) and press Convert.
+- Convert: press Choose files and pick any videos, songs, pictures, caption files or documents. Every file gets its own
+  row: choose its type (there is a search box), press Options for the details, and press Convert once for all of them.
+  Say what you want: write it in your own words, in English or Roman Urdu: "small for WhatsApp", "only the sound",
+  "from 1:20 to 2:05", "720p without sound", "pehle 30 second". GrabHawk sets it up and shows what it understood.
+  Options: only a part of a file, picture size, a size limit, quality, H.264 or H.265, pictures per second, turning,
+  volume, mono, picture quality and size, black and white, and which PDF pages. The size of the new file is estimated.
+  Quick tools: make a PDF smaller, join PDFs, pick PDF pages, pictures to one PDF, make pictures smaller, join videos,
+  make a ZIP, and save a website as a PDF or a picture (this one uses the Edge or Chrome already on the computer).
   Videos: MP4, MKV, WEBM, MOV, AVI, WMV, M4V, FLV, TS, 3GP, GIF, or just the sound, or one picture from the video.
   Sound: MP3, M4A, WAV, FLAC, OPUS, OGG, AAC, WMA, AIFF, AC3. Pictures: JPG, PNG, WEBP, BMP, TIFF, GIF, ICO, PDF.
   Captions: SRT, VTT, ASS, TXT. Documents (Word, Excel, PowerPoint, text): PDF, DOCX, ODT, XLSX, CSV, PPTX and more.
@@ -78,6 +83,8 @@ Convert and Subtitles
   Text tab: add your own text on the video. Export: a video with the captions burned in, or SRT, VTT, ASS and TXT.
   Smart tab: cut out the quiet parts (long pauses, normal, or every pause), take out "um" and "uh", check the captions
   (too quick, too long, doubled, overlapping) and fix them in one press, and find and replace a word everywhere.
+  Style tab: 26 ready looks (Popular, Clean, Glow, Fun, Bold, Sing along) with 12 fonts that come with GrabHawk. Change
+  anything about a look and press "Save this look as mine" to keep it.
   Your work saves by itself; "Continue your last edit" brings it back. "Open the editor without captions" only edits.
 - One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
   History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,

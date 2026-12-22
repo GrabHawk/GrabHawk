@@ -81,3 +81,4 @@ If you find a security problem, please tell the person who gave you this app bef
 - Watermark: the typed text goes to FFmpeg through a file (`textfile=`), so no quoting or filter syntax can be injected; the marked copy lives in a temporary folder that is deleted after the upload.
 - The creator's notes for the AI are cut to 600 characters, stripped of control characters and `<`/`>`, and labelled in the prompt as a wish that never overrides the rules.
 - Known and accepted: CVE-2026-137940 in Pillow (a crash when ImageMath divides by -1). GrabHawk never uses ImageMath, and the build stops if that changes. The exception goes away once a fixed Pillow is on PyPI.
+- Website to PDF or picture: only public `http(s)` addresses (the same check as downloads). The computer's own Edge or Chrome opens the page in a fresh, empty, temporary profile that is deleted afterwards, so no sign-ins or cookies of the person are used.

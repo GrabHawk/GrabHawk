@@ -29,6 +29,8 @@ GrabHawk uses these open-source projects:
 All other trademarks mentioned belong to their respective owners.
 - Caption fonts in clipping/engine/studio/fonts, SIL Open Font License 1.1 (license texts next to them: OFL-*.txt):
   Poppins ExtraBold (Indian Type Foundry), Anton (Vernon Adams), Archivo Black (Omnibus-Type).
+  Montserrat Black, Bebas Neue, Bangers, Fredoka Bold, Rubik ExtraBold, Oswald Bold and Caveat Bold (their project authors).
+  Luckiest Guy and Permanent Marker: Apache License 2.0 (APACHE-*.txt). The Latin letters only, saved again as .ttf files.
 - Pillow (https://python-pillow.org), MIT-CMU license. Measures caption words so they line up exactly.
 - Used by the clip studio: FastAPI (MIT), Starlette (BSD-3-Clause), Uvicorn (BSD-3-Clause), SQLAlchemy (MIT),
   HTTPX (BSD-3-Clause), NumPy (BSD-3-Clause), python-soundfile (BSD-3-Clause, with libsndfile under LGPL-2.1),
