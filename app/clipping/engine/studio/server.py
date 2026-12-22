@@ -838,11 +838,11 @@ def hand_over(path: str) -> str:
 @app.post("/api/handed")
 def create_from_handed(body: dict = Body(...)):
     _need_verified()
-    _job_slots()
     key, creator = str(body.get("key") or ""), str(body.get("creator") or "")
     got = _handed.get(key)
     if not got or not Path(got[0]).is_file():
         raise HTTPException(404, "That file is not ready any more. Send it to Clips again.")
+    _job_slots()
     if creator and not creators.get(creator):
         raise HTTPException(404, "No such creator")
     src = Path(got[0])
