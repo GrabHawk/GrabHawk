@@ -71,6 +71,10 @@ jobs:
         run: |
           if (!(Test-Path dist/GrabHawk/GrabHawk.exe)) { throw "GrabHawk.exe was not made" }
           "{0:N0} MB" -f ((Get-ChildItem dist/GrabHawk -Recurse | Measure-Object Length -Sum).Sum / 1MB)
+      - name: Open the app on this Windows desktop and look at it (icon, window against a side)
+        shell: cmd
+        continue-on-error: true
+        run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
       - name: Make the installer and portable zip
         shell: pwsh
         run: |
