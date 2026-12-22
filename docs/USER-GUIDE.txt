@@ -23,6 +23,8 @@ Easy for everyone (new)
 -----------------------
 - When you open GrabHawk you pick your language: English, Roman Urdu or Urdu.
 - The Home screen has six big buttons. Press one and follow the three steps shown at the top of the page.
+- The side panel lists every section. The button at its top (or Ctrl B) makes it small. Ctrl K searches pages and
+  settings. Settings has its own list of groups and a search box, like a browser's settings.
 - Press the question mark for help, or the speaker button to hear the instructions read aloud.
 - Simple view hides the harder choices. Press "Show all options" if you want every setting.
 - It works with screen readers and with the keyboard (Tab, Space and Enter).
@@ -32,7 +34,10 @@ Clips
 - The Clips page is GrabHawk's clip studio. Its pages (Clips home, All videos, your creators, Clip settings) are
   under Clips in the sidebar. Paste a YouTube, Twitch or Kick link (or upload or drop a video file) and press Make
   clips. You get captioned 9:16 clips back, with a big hook title, a title, description and hashtags for each one.
-- Options: how many clips, shortest and longest, caption style (Bounce, Hype, Clean), layout (Blurred fill, Zoomed in,
+- Choose the clips yourself: press "I pick", add the video, then play it and press "Clip starts here" and "Clip ends
+  here" (keys I and O), or drag the edges on the timeline. Up to 10 clips from 3 seconds to 3 minutes each, then press
+  Make clips. "Suggest parts" (F) marks the liveliest parts by sound for you to adjust. "Pick more" on a finished video lets you add more parts later.
+- Options: how many clips (up to 10 for a video), shortest and longest, caption style (Bounce, Hype, Clean), layout (Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
 - Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them.
@@ -65,6 +70,18 @@ Convert and Subtitles
   PDF: every page as a PNG or JPG picture (many pages go into one folder), only the text, or an editable Word file.
   iPhone HEIC photos open like any picture. Archives (ZIP, TAR, 7Z, RAR) can be unpacked into a folder or changed to
   another archive type; 7Z and RAR need the free 7-Zip (the page offers to install it).
+- Subtitle editor: when the captions are ready, an editor opens with the video, a timeline and five tabs.
+  Move: drag a caption on the timeline to make it earlier or later, drag its edge to make it longer or shorter, or drag
+  it on the video to place it anywhere. "Move all later captions together" shifts everything after it.
+  Edit: Split (S), Join (M), Copy (Ctrl D), Delete, Undo (Ctrl Z), Redo (Ctrl Y). Double-check the words in the list.
+  Video tab: cut parts out, start and end, 9:16, 1:1, 4:5 or 16:9 with blurred or black edges, speed, volume, fade.
+  Text tab: add your own text on the video. Export: a video with the captions burned in, or SRT, VTT, ASS and TXT.
+  Smart tab: cut out the quiet parts (long pauses, normal, or every pause), take out "um" and "uh", check the captions
+  (too quick, too long, doubled, overlapping) and fix them in one press, and find and replace a word everywhere.
+  Your work saves by itself; "Continue your last edit" brings it back. "Open the editor without captions" only edits.
+- One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
+  History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,
+  Download tells you and offers to open it.
 - Right-click menu (Windows): when installing, keep "Add GrabHawk to the right-click menu" ticked. Then right-click
   a video, song, picture or document in File Explorer > GrabHawk > pick a type. The new file appears next to the old one.
   On Windows 11 it is under "Show more options".
