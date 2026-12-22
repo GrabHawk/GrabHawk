@@ -20,7 +20,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 
 from . import admin as admins
-from . import account, load
+from . import account, handpick, load
 from . import (accounts, ai, alerts, auth, config, creators, ctx, db, jobs, live, media, posting,
                niches, profiles, render, safe, transcribe, trends, usage)
 
@@ -968,6 +968,49 @@ def upload_cancel(upid: str):
     _up_get(upid)
     shutil.rmtree(_up_root() / f"up-{upid}", ignore_errors=True)
     return {"ok": True}
+
+
+def _pickable(jid: str):
+    job = _job_or_404(jid)
+    if job.get("kind") == "live":
+        raise HTTPException(409, "Clips of a recording are made with the Clip buttons.")
+    if job["status"] != "done":
+        raise HTTPException(409, "This video is still being worked on. Try again when it has finished.")
+    return job
+
+
+@app.get("/api/jobs/{jid}/pick")
+def pick_status(jid: str):
+    """Is this video ready to choose parts from? Asking also starts getting it ready."""
+    return handpick.status(_pickable(jid))
+
+
+@app.get("/api/jobs/{jid}/video")
+def pick_video(jid: str):
+    f = handpick.play_file(_pickable(jid))
+    if not f:
+        raise HTTPException(404)
+    kind = {".webm": "video/webm"}.get(f.suffix.lower(), "video/mp4")
+    return FileResponse(f, media_type=kind, headers={"Cache-Control": "private, max-age=300"})
+
+
+@app.get("/api/jobs/{jid}/wave")
+def pick_wave(jid: str):
+    f = jobs.job_dir(_pickable(jid)["id"]) / "wave.bin"
+    if not f.is_file():
+        raise HTTPException(404)
+    return FileResponse(f, media_type="application/octet-stream", headers={"Cache-Control": "private, no-store"})
+
+
+@app.post("/api/jobs/{jid}/clips")
+def pick_clips(jid: str, body: dict = Body(...)):
+    job = _pickable(jid)
+    _throttle("handpick:" + ctx.uid(), 20, 600, "That's a lot of clips in a short time. Wait a few minutes.")
+    try:
+        n = handpick.add(job, body.get("clips"), body.get("style"), body.get("layout"), body.get("captions"))
+    except (ValueError, TypeError) as e:
+        raise HTTPException(400, str(e) if isinstance(e, ValueError) else "Those times aren't valid.")
+    return {**jobs.public(job), "added": n}
 
 
 @app.post("/api/jobs/{jid}/clips/{cid}/render")

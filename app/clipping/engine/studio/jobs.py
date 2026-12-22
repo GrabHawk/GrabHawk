@@ -110,19 +110,19 @@ _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "blur", "quality": 720,
-            "range_start": None, "range_end": None, "captions": True}
+            "range_start": None, "range_end": None, "captions": True, "pick": False}   # pick: the person chooses the parts
 
 
-LIMITS = {"max_clips": (1, 20), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
+LIMITS = {"max_clips": (1, 10), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
 
 
 def clean_options(options) -> dict:
     """Only known settings, each inside its allowed range. Raises ValueError on nonsense."""
     out = {}
     for k, v in (options if isinstance(options, dict) else {}).items():
-        if k == "captions":
+        if k in ("captions", "pick"):
             if not isinstance(v, bool):
-                raise ValueError("Captions must be on or off.")
+                raise ValueError("Captions must be on or off." if k == "captions" else "Those options aren't valid.")
             out[k] = v
             continue
         if k not in DEFAULTS or v in ("", None):
@@ -294,6 +294,7 @@ def create(source: dict, options: dict, enqueue=True, creator=None, kind="video"
     else:
         d, base, creator = config.user_dir(ctx.uid()) / "jobs" / jid, dict(DEFAULTS), None
     opts = {**base, **clean_options(options)}
+    opts["max_clips"] = min(LIMITS["max_clips"][1], int(opts["max_clips"]))
     if opts["min_len"] >= opts["max_len"]:
         opts["min_len"] = max(5, opts["max_len"] - 5)
     job = {"id": jid, "user": ctx.uid(), "kind": kind, "creator": creator, "dir": str(d), "created": time.time(), "source": source,
@@ -588,7 +589,34 @@ def _facecam(job) -> list | None:
     return job["facecam"]
 
 
+def _run_pick(job):
+    """The person picks the parts: get the video ready to watch and stop there. handpick.add() makes the clips."""
+    from . import handpick
+    src = job["source"]
+    _set(job, status="running", stage="Getting the video", progress=0.05, error=None)
+    if src["type"] == "url":
+        meta = media.info(src["url"])
+        if meta["kind"] != "video":
+            raise RuntimeError("That link is a channel or playlist, not a single video. Paste the link of one video.")
+        if meta["is_live"]:
+            raise RuntimeError("This link is a live stream. Open the creator, put this link under Setup, and press Start recording instead.")
+        _set(job, title=meta["title"], uploader=meta["uploader"], duration=meta["duration"])
+        if not job.get("thumb") and media.save_thumb(Path(job["dir"]), url=src["url"]):
+            _set(job, thumb=True)
+    else:
+        info = media.probe(Path(src["path"]), silent_ok=True)
+        _set(job, silent=info["silent"], source_path=str(src["path"]), width=info["width"], height=info["height"], duration=info["duration"])
+        if not job.get("thumb") and media.save_thumb(Path(job["dir"]), video=Path(src["path"])):
+            _set(job, thumb=True)
+    if (job.get("duration") or 0) > config.MAX_VIDEO_HOURS * 3600:
+        raise RuntimeError(f"That video is longer than {config.MAX_VIDEO_HOURS:g} hours, which is the limit.")
+    handpick.prepare(job, lambda s, p: _set(job, stage=s, progress=p))
+    _set(job, status="done", stage="Ready. Choose the parts you want.", progress=1.0, plays=True)
+
+
 def _run_job(job):
+    if job["options"].get("pick"):
+        return _run_pick(job)
     import math
     from concurrent.futures import ThreadPoolExecutor
     d = Path(job["dir"])
@@ -923,9 +951,21 @@ def _worker(quick_only=False):
                 words = []
                 if clip.get("captions", True):
                     words = json.loads((Path(job["dir"]) / "words.json").read_text(encoding="utf-8"))
+                    if clip.get("hand"):
+                        from . import handpick
+                        clip["status"] = "rendering"
+                        save(job)
+                        words = handpick.words_for(job, clip, words)
+                if clip.get("hand") and not clip.get("title"):
+                    clip["title"] = (job.get("title") or "Clip")[:100]
                 render_one(job, clip, words)
         except Exception as e:  # noqa: BLE001
             (Path(job["dir"]) / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
+            if kind != "job":       # one clip failed before it was drawn: that clip says so, the video stays as it was
+                for c in job["clips"]:
+                    if c["id"] == cid and c.get("status") in ("queued", "rendering"):
+                        c.update(status="error", error=safe.friendly(e, 400))
+                save(job)
             if kind == "job":
                 for c in job["clips"]:
                     if c.get("status") in ("queued", "rendering"):

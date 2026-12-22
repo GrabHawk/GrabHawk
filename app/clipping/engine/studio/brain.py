@@ -301,7 +301,7 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
     while t < duration:
         windows.append((t, min(duration, t + WINDOW_SEC)))
         t += WINDOW_SEC - OVERLAP_SEC
-    per_window = max(2, min(8, int(np.ceil(max_clips * 1.5 / len(windows))) + 1))
+    per_window = max(2, min(14, int(np.ceil(max_clips * 1.5 / len(windows))) + 1))
     extra = _rules(game, niche)
     for a, b in windows:
         chunk = [l for l in lines if a <= l["s"] < b]
