@@ -98,10 +98,12 @@ if w:
         subprocess.Popen([sys.argv[1]], env=env).wait(30)
         time.sleep(3)
         check("minimised, then opened again: it comes back", not u.IsIconic(h))
-        click(h, 90, 226)       # Clips in the side panel
-        time.sleep(9)
+        before = im.resize((64, 48)).convert("L").tobytes()
+        click(h, 34, 236)       # Clips: this screen is narrow, so the side panel shows icons only
+        time.sleep(12)
         im, box, n = look(h, "2-clips")
-        check("the second page is drawn", n > 60, f"{n} colours")
+        moved = sum(abs(a - b) > 12 for a, b in zip(before, im.resize((64, 48)).convert("L").tobytes()))
+        check("the Clips page opens", n > 60 and moved > 150, f"{n} colours, {moved} of 3072 dots changed")
     for name, x in (("left", 0), ("right", sw // 2)):
         u.ShowWindow(h, 9)
         u.MoveWindow(h, x, 0, sw // 2, sh - 48, True)
@@ -135,10 +137,10 @@ if not BROWSER:      # one small picture in the log, so a look needs no download
     import glob
     from PIL import Image
     fs = sorted(glob.glob(os.path.join(OUT, "own-*.jpg")))
-    sheet = Image.new("RGB", (1280, 480 * ((len(fs) + 1) // 2)))
+    sheet = Image.new("RGB", (840, 315 * ((len(fs) + 1) // 2)))
     for i, f in enumerate(fs):
-        sheet.paste(Image.open(f).resize((640, 480)), (i % 2 * 640, i // 2 * 480))
-    sheet.save(os.path.join(OUT, "all.jpg"), quality=62)
+        sheet.paste(Image.open(f).resize((420, 315)), (i % 2 * 420, i // 2 * 315))
+    sheet.save(os.path.join(OUT, "all.jpg"), quality=45)
     b = base64.b64encode(open(os.path.join(OUT, "all.jpg"), "rb").read()).decode()
     for i in range(0, len(b), 4000):
         print("PIC " + b[i:i + 4000])
