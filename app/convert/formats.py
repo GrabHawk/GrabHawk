@@ -295,10 +295,15 @@ QUAL = {"High": 95, "Balanced": 85, "Small": 70}
 def convert_image(src, out, fmt, o):
     """One picture to another type. o: quality (High/Balanced/Small), max_side (0 = keep the size)."""
     from PIL import Image, ImageOps
-    q = QUAL.get(o.get("quality"), 85)
+    q = o.get("q_num") or QUAL.get(o.get("quality"), 85)
     side = int(o.get("max_side") or 0)
     with Image.open(src) as im:
         im = ImageOps.exif_transpose(im)
+        if o.get("rotate"):
+            im = im.convert("RGBA") if im.mode == "P" else im
+            im = im.transpose({90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180, 270: Image.Transpose.ROTATE_90}[o["rotate"]])
+        if o.get("gray"):
+            im = im.convert("LA" if im.mode in ("RGBA", "LA", "P") else "L").convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
         if side and max(im.size) > side:
             im.thumbnail((side, side), Image.LANCZOS)
         if fmt == "JPG":
@@ -412,7 +417,7 @@ def pdf_pages(src):
         return 0
 
 
-def pdf_to_images(src, out_base, fmt, progress, cancelled, dpi=150, max_side=0):
+def pdf_to_images(src, out_base, fmt, progress, cancelled, dpi=150, max_side=0, pages=""):
     """Every page as a picture. One page: out_base + .png. More pages: a folder out_base with page-001.png and so on.
     Returns the file or folder made."""
     doc = _pdf_open(src)
@@ -423,17 +428,22 @@ def pdf_to_images(src, out_base, fmt, progress, cancelled, dpi=150, max_side=0):
         if n > 2000:
             raise ValueError("This PDF has more than 2,000 pages. Split it first.")
         ext = ".jpg" if fmt == "JPG" else ".png"
+        which = list(range(n))
+        if str(pages or "").strip():
+            from .tools import parse_pages
+            which = parse_pages(pages, n)
+        n = len(which)
         if n == 1:
             targets = [out_base + ext]
             made = out_base + ext
         else:
             os.makedirs(out_base, exist_ok=False)
-            targets = [os.path.join(out_base, f"page-{i + 1:0{max(3, len(str(n)))}d}{ext}") for i in range(n)]
+            targets = [os.path.join(out_base, f"page-{i + 1:0{max(3, len(str(n)))}d}{ext}") for i in which] if len(set(which)) == n else [os.path.join(out_base, f"{k + 1:03d}{ext}") for k in range(n)]
             made = out_base
         for i in range(n):
             if cancelled():
                 raise media.Cancelled()
-            page = doc[i]
+            page = doc[which[i]]
             w, h = page.get_size()
             scale = min(dpi / 72.0, 9000 / max(1.0, w, h))   # never wider than 9,000 pixels
             if max_side:

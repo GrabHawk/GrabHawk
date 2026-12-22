@@ -3,6 +3,7 @@
 convert/formats.py decides what each file can become; this file puts the work on the queue and runs it."""
 from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 from convert import formats as fm
+from convert import tools
 
 fm.set_forbidden(EXTRA_FORBIDDEN)
 
@@ -38,7 +39,21 @@ class ConvertJobs:
                 "has_video": bool(info.get("has_video")), "has_audio": bool(info.get("has_audio")),
                 "vcodec": info.get("vcodec", ""), "acodec": info.get("acodec", ""), "thumb": thumb, "pages": extra.get("pages", 0), **t}
 
-    def add_convert(self, files, opts):
+    def add_convert_items(self, items):
+        """Many files at once, each with its own type and options: [{"path", "opts"}]. Nothing starts if one of them is wrong."""
+        if not isinstance(items, list) or not items:
+            raise ValueError("Choose at least one file.")
+        if len(items) > 50:
+            raise ValueError("Please convert at most 50 files at a time.")
+        self._need_room(len(items))
+        made = []
+        for x in items:
+            if not isinstance(x, dict):
+                raise ValueError("Choose at least one file.")
+            made += self.add_convert([x.get("path")], x.get("opts"), queue=False)
+        return self._start_made(made)
+
+    def add_convert(self, files, opts, queue=True):
         if not isinstance(files, list) or not files:
             raise ValueError("Choose at least one file.")
         if len(files) > 50:
@@ -100,6 +115,91 @@ class ConvertJobs:
                 fol = self.settings["folder"]
             made.append(self._local(p, {"kind": "Convert", "fmt": fmt, "quality": c["res"] if job == "convert" else "", "folder": fol, "conv": c},
                                     job, os.path.basename(p)))
+        return self._start_made(made) if queue else made
+
+    def add_tool(self, d):
+        """One of the small tools: {"tool", "files", "level", "pages", "url", "long", "folder", "same_folder"}."""
+        name = str(d.get("tool") or "")
+        if name not in tools.TOOLS:
+            raise ValueError("That tool is not there.")
+        kinds, least, _, _ = tools.TOOLS[name]
+        o = {"tool": name, "level": d.get("level") if d.get("level") in ("High", "Balanced", "Small") else "Balanced",
+             "pages": re.sub(r"[^0-9,\- ]", "", str(d.get("pages") or ""))[:200], "long": bool(d.get("long")), "url": ""}
+        files = []
+        if name.startswith("web_"):
+            url = str(d.get("url") or "").strip()
+            o["url"] = sec.clean_url(url if "://" in url else "https://" + url)
+        else:
+            files = list(dict.fromkeys(fm.clean_path(f) for f in (d.get("files") if isinstance(d.get("files"), list) else [])[:200]))
+            for f in files:
+                if kinds and fm.kind_of(f) not in kinds:
+                    raise ValueError(f"{os.path.basename(f)} is not the right kind of file for this tool.")
+            if len(files) < least:
+                raise ValueError("Choose at least two files." if least > 1 else "Choose at least one file.")
+        if name == "pages_pdf":
+            for f in files:
+                tools.parse_pages(o["pages"], max(1, fm.pdf_pages(f)))
+        if name == "join_videos" and len(files) > 20:
+            raise ValueError("Join at most 20 videos at a time.")
+        groups = [[f] for f in files] if name in tools.ONE_EACH else [files]
+        self._need_room(len(groups))
+        folder = None if d.get("same_folder") and files else sec.clean_folder(d.get("folder") or self.settings["folder"], EXTRA_FORBIDDEN)
+        made = []
+        for g in groups:
+            fol = folder or os.path.dirname(g[0])
+            try:
+                fol = sec.clean_folder(fol, EXTRA_FORBIDDEN)
+            except sec.ValidationError:
+                fol = self.settings["folder"]
+            title = o["url"] or (os.path.basename(g[0]) + (f" + {len(g) - 1}" if len(g) > 1 else ""))
+            fmt = {"small_pics": "", "zip": "ZIP", "join_videos": "MP4", "web_png": "PNG"}.get(name, "PDF")
+            t = self._local(g[0] if g else o["url"], {"kind": "Tool", "fmt": fmt or os.path.splitext(g[0])[1].lstrip(".").upper(), "quality": "", "folder": fol, "tool": dict(o, files=g)}, "tool", title)
+            made.append(t)
+        return self._start_made(made)
+
+    def run_tool(self, t):
+        o, name = t.opts["tool"], t.opts["tool"]["tool"]
+        g, prog, stop = o["files"], self._prog(t, "Working"), lambda: t.cancel
+        t.status, t.detail, t.progress = "Downloading", "Working", 0.05
+        os.makedirs(t.opts["folder"], exist_ok=True)
+        if shutil.disk_usage(t.opts["folder"]).free < 200 * 1048576:
+            raise ValueError("Not enough free disk space in this folder.")
+        _, _, ext, label = tools.TOOLS[name]
+        stem, suf = (media.safe_stem(g[0]), {"small_pdf": " (small)", "small_pics": " (small)", "pages_pdf": " (pages)"}[name]) if name in tools.ONE_EACH else (label, "")
+        if name.startswith("web_"):
+            stem = media.safe_stem(re.sub(r"^www\.", "", re.sub(r"^https?://", "", o["url"])).split("/")[0].split(":")[0] + ".x") or label
+        if name == "small_pics":
+            e = os.path.splitext(g[0])[1].lower()
+            ext = e if e in (".png", ".webp") else ".jpg"
+        out = media.unique_path(t.opts["folder"], stem, suf, ext)
+        try:
+            if name == "join_pdf":
+                tools.join_pdf(g, out, prog, stop)
+            elif name == "pages_pdf":
+                tools.join_pdf(g, out, prog, stop, tools.parse_pages(o["pages"], fm.pdf_pages(g[0])))
+            elif name == "small_pdf":
+                tools.small_pdf(g[0], out, o["level"], prog, stop)
+            elif name == "pics_pdf":
+                tools.pics_pdf(g, out, prog, stop)
+            elif name == "small_pics":
+                tools.small_pic(g[0], out, o["level"])
+            elif name == "zip":
+                tools.make_zip(g, out, prog, stop)
+            elif name == "join_videos":
+                ff = self._ready(t, "Reading the files")
+                infos = [media.probe(f) for f in g]
+                if not all(i.get("has_video") for i in infos):
+                    raise ValueError("One of these files has no video in it.")
+                media.run_ffmpeg(tools.join_cmd(ff, g, infos, out), sum(i.get("duration") or 0 for i in infos), self._prog(t, "Joining"), stop)
+            else:
+                tools.website(o["url"], out, o["long"])
+        except BaseException:
+            if os.path.exists(out):
+                os.remove(out)
+            raise
+        self._finish_local(t, out)
+
+    def _start_made(self, made):
         with self.lock:
             self.tasks.extend(made)
         for t in made:
@@ -128,7 +228,7 @@ class ConvertJobs:
             raise ValueError("Not enough free disk space in this folder.")
         out = media.unique_path(o["folder"], media.safe_stem(t.src), " (converted)", media.EXT.get(c["fmt"], "." + c["fmt"].lower()))
         try:
-            media.run_ffmpeg(media.build_convert(ff, t.src, out, c, info), info.get("duration") or 0, self._prog(t, f"Converting to {c['fmt']}"), lambda: t.cancel)
+            media.run_ffmpeg(media.build_convert(ff, t.src, out, c, info), media.convert_length(c, info), self._prog(t, f"Converting to {c['fmt']}"), lambda: t.cancel)
         except BaseException:
             if os.path.exists(out):
                 os.remove(out)
@@ -203,7 +303,7 @@ class ConvertJobs:
             n += 1
         made = ""
         try:
-            made = fm.pdf_to_images(t.src, base, c["fmt"], prog, lambda: t.cancel, max_side=int(c.get("max_side") or 0))
+            made = fm.pdf_to_images(t.src, base, c["fmt"], prog, lambda: t.cancel, max_side=int(c.get("max_side") or 0), dpi=c.get("dpi") or 150, pages=c.get("pages") or "")
         except BaseException:
             for p in (base, base + ext):
                 if os.path.isdir(p):
