@@ -20,7 +20,8 @@ datas += [
     (os.path.join(CK, "studio", "fonts"), os.path.join("studio", "fonts")),
 ]
 binaries = []
-hidden = collect_submodules("studio") + collect_submodules("uvicorn") + collect_submodules("sqlalchemy.dialects.sqlite") + [
+WINDOW = ["clr", "clr_loader", "webview.platforms.winforms", "webview.platforms.edgechromium"] if sys.platform == "win32" else []   # its own window
+hidden = WINDOW + collect_submodules("studio") + collect_submodules("uvicorn") + collect_submodules("sqlalchemy.dialects.sqlite") + [
     "multipart", "python_multipart", "core", "download", "convert", "subtitles", "posting", "clipping"]
 for pkg in ("yt_dlp", "yt_dlp_ejs", "sherpa_onnx", "soundfile", "_soundfile_data", "fastapi", "starlette", "anyio", "httpx", "httpcore",
             "pypdfium2", "pypdfium2_raw", "pi_heif"):
