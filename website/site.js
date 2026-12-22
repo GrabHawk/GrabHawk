@@ -2,24 +2,21 @@
 // After the first GitHub release, put "your-name/your-repo" in GITHUB_REPO and publish the site again.
 // Windows visitors then get the ready installer (GrabHawk-Setup.exe, made by the GitHub workflow) in one click,
 // and the Windows install steps switch to "open it and press Next". Mac and Linux keep the zip with their installer.
-const GITHUB_REPO = "OmniGrab/GrabHawk";
+const GITHUB_REPO = "GrabHawk/GrabHawk";
 const DOWNLOAD_URL = "downloads/GrabHawk.zip";
 
 document.documentElement.classList.add("js");
 const ua = navigator.userAgent || "", plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
 const os = /Mac|iPhone|iPad/.test(plat + ua) ? "mac" : /Linux|X11/.test(plat + ua) && !/Android/.test(ua) ? "lin" : /Win/.test(plat + ua) ? "win" : "";
 const setup = GITHUB_REPO && /^[\w.-]+\/[\w.-]+$/.test(GITHUB_REPO) ? `https://github.com/${GITHUB_REPO}/releases/latest/download/GrabHawk-Setup.exe` : "";
+// Mac and Linux: the app with its installers, attached to the same GitHub release (it does not depend on this site's own files).
+const zipRel = setup ? setup.replace("GrabHawk-Setup.exe", "GrabHawk-Mac-Linux.zip") : "";
 if (setup) document.documentElement.classList.add("rel");
 document.querySelectorAll("[data-dl]").forEach(a => {
   if (setup && (os === "win" || os === "")) { a.href = setup; a.removeAttribute("download"); }
+  else if (zipRel) { a.href = zipRel; a.removeAttribute("download"); }
   else { a.href = DOWNLOAD_URL; a.setAttribute("download", ""); }
 });
-
-const sha = document.getElementById("sha");
-if (sha) {
-  fetch("checksums.txt").then(r => r.ok ? r.text() : Promise.reject()).then(t => { sha.textContent = t.trim(); })
-    .catch(() => { sha.textContent = "Checksum not published yet."; });
-}
 
 // Sections fade in as they come into view. Without this script everything is simply visible.
 const rv = [...document.querySelectorAll(".rv")];
