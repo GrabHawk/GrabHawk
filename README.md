@@ -49,6 +49,7 @@ Subtitle Studio, so the 480 MB model is downloaded once.
   The generated half of the skin is re-made with `python app/clipping/make_skin.py`.
 - **Sidebar:** the studio's pages (Clips home, All videos, each creator with Rec/Live, New creator, AI, Clip settings,
   the tour) are listed under Clips in GrabHawk's sidebar. The two pages talk with `postMessage`.
+- **Clips by hand:** `studio/handpick.py` gets a video ready, and turns up to 10 parts marked by the person into clips.
 - Links and account sign-ins clicked inside it open in the computer's own browser.
 - **One settings place:** AI key, accounts clips are posted to and storage live in **Clips > Clip settings**.
 - GrabHawk stays open in the background while clips are still being made or a stream is being recorded.
