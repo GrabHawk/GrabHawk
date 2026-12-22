@@ -72,7 +72,7 @@ class Page:
         tabs = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json", timeout=10))
         print("pages:", [(t["type"], t["title"], t["url"][:60]) for t in tabs])
         t = next(t for t in tabs if t["type"] == "page" and "127.0.0.1" in t["url"])
-        self.ws, self.n, self.events = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=20), 0, []
+        self.ws, self.n, self.events = websocket.create_connection(t["webSocketDebuggerUrl"], timeout=20, origin=f"http://127.0.0.1:{port}"), 0, []
         for d in ("Inspector", "Runtime", "Log", "Network"):
             self.call(d + ".enable")
 
@@ -95,7 +95,7 @@ home = os.path.expanduser("~/.grabhawk")
 os.makedirs(home, exist_ok=True)
 with open(os.path.join(home, "settings.json"), "w", encoding="utf-8") as f:   # past the language, terms and tours of a first start
     json.dump({"lang": "en", "accepted": True, "onboarded": True, "tours_off": True}, f)
-env = dict(os.environ, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333 --remote-allow-origins=*", **({"GRABHAWK_WINDOW": "browser"} if BROWSER else {}))
+env = dict(os.environ, GRABHAWK_CHECK_PORT="9333", **({"GRABHAWK_WINDOW": "browser"} if BROWSER else {}))
 p = subprocess.Popen([sys.argv[1]], env=env)
 w = []
 for i in range(120):
@@ -113,7 +113,7 @@ if w:
     time.sleep(1)
     im, box, n = look(h, "1-start")
     check("the window is on the screen", box[0] >= -10 and box[1] >= -10 and box[2] <= sw + 10 and box[3] <= sh + 10, box)
-    check("the window is drawn", n > 60, f"{n} colours")
+    check("the window is drawn", n > 1100, f"{n} colours")
     u.SendMessageW.restype = ctypes.c_void_p
     check("the window has its own icon", u.SendMessageW(h, 0x7F, 1, 0) and u.SendMessageW(h, 0x7F, 0, 0))
     bar = ImageGrab.grab((0, sh - 48, sw, sh))
@@ -126,7 +126,14 @@ if w:
         time.sleep(1)
         subprocess.Popen([sys.argv[1]], env=env).wait(30)
         time.sleep(3)
-        check("minimised, then opened again: it comes back", not u.IsIconic(h))
+        im, box, n = look(h, "2-back")
+        check("minimised, then opened again: it comes back", not u.IsIconic(h) and n > 1100, f"{n} colours")
+        u.ShowWindow(h, 6)
+        time.sleep(5)
+        u.ShowWindow(h, 9)         # the way the taskbar does it
+        time.sleep(3)
+        im, box, n = look(h, "2-back2")
+        check("minimised, then back from the taskbar", n > 1100, f"{n} colours")
         try:
             pg = Page()
             for k, name in enumerate(("download", "convert", "subtitles", "queue", "history", "settings", "clips")):
@@ -148,7 +155,7 @@ if w:
         u.MoveWindow(h, x, 0, sw // 2, sh - 48, True)
         time.sleep(4)
         im, box, n = look(h, f"3-{name}")
-        check(f"put against the {name} side it is still drawn", n > 60, f"{n} colours, {box}")
+        check(f"put against the {name} side it is still drawn", n > (60 if BROWSER else 1100), f"{n} colours, {box}")
         check(f"the app is alive on the {name} side", windows() and p.poll() is None)
     if not BROWSER:
         check("it fits a half screen", box[2] - box[0] <= sw // 2 + 16, box)
