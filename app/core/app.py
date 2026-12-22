@@ -131,7 +131,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False, "dock_min": True, "clip_watch": True, "tours": [], "tours_off": False,
+    "lang": "", "ui_mode": "easy", "speak": False, "rail_min": False, "win": [], "clip_watch": True, "tours": [], "tours_off": False,
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -526,6 +526,14 @@ def clean_tours(v):
     return sorted({x for x in v if x in TOUR_PAGES}) if isinstance(v, list) else []
 
 
+def clean_win(v):
+    """Where the window was: [x, y, width, height, maximised], or [] when it does not make sense."""
+    if not isinstance(v, list) or len(v) != 5 or not all(isinstance(n, (int, float)) and not isinstance(n, bool) and abs(n) < 20000 for n in v):
+        return []
+    x, y, w, h, big = (int(n) for n in v)
+    return [x, y, w, h, 1 if big else 0] if w >= 300 and h >= 300 else []
+
+
 def clean_settings(raw):
     """Validate settings.json on load so a damaged or tampered file can never break or abuse the app."""
     raw = raw if isinstance(raw, dict) else {}
@@ -540,9 +548,10 @@ def clean_settings(raw):
     pick("ui_mode", ("easy", "pro"))
     s["lang"] = raw.get("lang") if raw.get("lang") in langpk.BUILTIN or raw.get("lang") in langpk.packs(LANG_DIRS) else ""
     s["fx"] = "reduced" if raw.get("fx") in ("reduced", "low", "off") else "full"
-    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch", "tours_off"):
+    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     s["tours"] = clean_tours(raw.get("tours"))
+    s["win"] = clean_win(raw.get("win"))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
         try:
             s[k] = max(lo, min(hi, int(raw.get(k, DEFAULT_SETTINGS[k]))))

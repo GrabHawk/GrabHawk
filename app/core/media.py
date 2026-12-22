@@ -411,6 +411,15 @@ def make_chunks(words, max_words=7, max_chars=42, max_dur=5.0, gap=0.7):
     return chunks
 
 
+def clean_point(v):
+    """[x, y] as parts of the picture (0 to 1), where the middle of a caption or text sits, or None."""
+    try:
+        x, y = (float(n) for n in v)
+    except (TypeError, ValueError):
+        return None
+    return [round(max(0.02, min(0.98, x)), 4), round(max(0.02, min(0.98, y)), 4)] if x == x and y == y else None
+
+
 def normalize_segments(segs, limit=5000):
     out = []
     for s in (segs if isinstance(segs, list) else [])[:limit]:
@@ -430,7 +439,11 @@ def normalize_segments(segs, limit=5000):
                 break
         if not words or " ".join(w["w"] for w in words) != text:
             words = words_from_text(text, a, b)
-        out.append({"start": round(a, 3), "end": round(b, 3), "text": text, "words": words})
+        seg = {"start": round(a, 3), "end": round(b, 3), "text": text, "words": words}
+        at = clean_point(s.get("at"))
+        if at:
+            seg["at"] = at
+        out.append(seg)
     return out
 
 
@@ -495,7 +508,7 @@ def clean_style(o):
     return {"style": o.get("style") if o.get("style") in STYLES else "highlight", "font": o.get("font") if o.get("font") in FONTS else "Arial",
             "size": size, "pos": o.get("pos") if o.get("pos") in POSITIONS else "bottom",
             "color": col("color", "#FFFFFF"), "hl": col("hl", "#FFD400"), "outline": col("outline", "#000000"),
-            "upper": bool(o.get("upper")), "bold": bool(o.get("bold", True)),
+            "upper": bool(o.get("upper")), "bold": bool(o.get("bold", True)), "at": clean_point(o.get("at")),
             "kw": o.get("kw") if isinstance(o.get("kw"), str) and HEX.match(o.get("kw")) else ""}  # colour for key words, "" = off
 
 
@@ -513,7 +526,175 @@ def _x(s, upper):
     return s.upper() if upper else s
 
 
-def build_ass(segs, st, W, H, shift=0.0, anim=True):
+def _text_styles(H):
+    """The two looks of the texts a person adds: with an outline, or on a dark box."""
+    o = max(2, round(H * 0.004))
+    base = "Arial,60,&H00FFFFFF,&H00FFFFFF"
+    return (f"Style: TextPlain,{base},&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,{o},0,5,20,20,20,1\n"
+            f"Style: TextBox,{base},&H60101010,&H60101010,-1,0,0,0,100,100,0,0,3,{max(6, round(H * 0.012))},0,5,20,20,20,1\n")
+
+
+# ------------------------------------------------------------------ the subtitle editor: cuts, shape, speed, sound and added texts
+RATIOS = {"original": None, "9:16": (9, 16), "1:1": (1, 1), "4:5": (4, 5), "16:9": (16, 9)}
+SPEEDS = (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
+
+
+def clean_edit(o, duration=0):
+    """What the editor asked for, checked: {"cuts": [[from, to]], "texts": [...], "ratio", "fill", "speed", "volume", "fade"}."""
+    o = o if isinstance(o, dict) else {}
+    end = duration if duration and duration > 0 else 1e6
+    cuts = []
+    for c in (o.get("cuts") if isinstance(o.get("cuts"), list) else [])[:200]:
+        try:
+            a, b = max(0.0, float(c[0])), min(end, float(c[1]))
+        except (TypeError, ValueError, IndexError, KeyError):
+            continue
+        if b - a >= 0.05:
+            cuts.append([round(a, 3), round(b, 3)])
+    cuts.sort()
+    merged = []
+    for a, b in cuts:
+        if merged and a <= merged[-1][1] + 0.02:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    if duration and sum(b - a for a, b in merged) > duration - 0.3:
+        raise ValueError("Everything is cut out. Leave a part of the video in.")
+    texts = []
+    for t in (o.get("texts") if isinstance(o.get("texts"), list) else [])[:60]:
+        if not isinstance(t, dict):
+            continue
+        try:
+            a, b, size = float(t.get("start")), float(t.get("end")), float(t.get("size", 7))
+        except (TypeError, ValueError):
+            continue
+        body = "\n".join(x for x in (clean_caption_text(x) for x in str(t.get("text") or "").split("\n")[:6]) if x)
+        if body and 0 <= a < b < 1e6 and size == size:
+            col = t.get("color")
+            texts.append({"start": round(a, 3), "end": round(b, 3), "text": body, "size": max(2.0, min(20.0, size)), "at": clean_point(t.get("at")) or [0.5, 0.2],
+                          "color": col if isinstance(col, str) and HEX.match(col) else "#FFFFFF", "font": t.get("font") if t.get("font") in FONTS else "Arial",
+                          "bold": bool(t.get("bold", True)), "box": bool(t.get("box"))})
+
+    def num(k, d, lo, hi):
+        try:
+            v = float(o.get(k, d))
+        except (TypeError, ValueError):
+            return d
+        return max(lo, min(hi, v)) if v == v else d
+    speed = num("speed", 1.0, 0.5, 2.0)
+    return {"cuts": merged, "texts": texts, "ratio": o.get("ratio") if o.get("ratio") in RATIOS else "original", "fill": o.get("fill") if o.get("fill") in ("blur", "crop", "black") else "blur",
+            "speed": min(SPEEDS, key=lambda x: abs(x - speed)), "volume": round(num("volume", 1.0, 0.0, 2.0), 2), "fade": bool(o.get("fade"))}
+
+
+def edit_size(info, ed):
+    """Width and height of the finished video."""
+    w, h = info.get("width") or 1280, info.get("height") or 720
+    r = RATIOS[ed["ratio"]]
+    if r:
+        short = max(240, min(1080, min(w, h) if min(w, h) >= 480 else 720))
+        w, h = (short, short * r[1] / r[0]) if r[0] <= r[1] else (short * r[0] / r[1], short)
+    return int(w) // 2 * 2, int(h) // 2 * 2
+
+
+def edit_filters(info, ed, ass=True):
+    """The FFmpeg picture and sound filters for one edit. Captions are drawn on the original times first; cuts and speed come after."""
+    W, H = edit_size(info, ed)
+    v, out = "[0:v]", []
+    if RATIOS[ed["ratio"]]:
+        if ed["fill"] == "crop":
+            out.append(f"{v}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1[fit]")
+        elif ed["fill"] == "black":
+            out.append(f"{v}scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1[fit]")
+        else:
+            sw, sh = max(2, W // 8 // 2 * 2), max(2, H // 8 // 2 * 2)   # blurred small, then enlarged: the same look, much quicker
+            out.append(f"{v}split[bg][fg];[bg]scale={sw}:{sh}:force_original_aspect_ratio=increase,crop={sw}:{sh},boxblur=5:2,eq=brightness=-0.08,scale={W}:{H}:flags=bilinear,setsar=1[bgb];"
+                       f"[fg]scale={W}:{H}:force_original_aspect_ratio=decrease:force_divisible_by=2,setsar=1[fgs];[bgb][fgs]overlay=(W-w)/2:(H-h)/2[fit]")
+        v = "[fit]"
+    chain = ["ass=subs.ass"] if ass else []
+    keep = "*".join(f"not(gte(t,{a})*lt(t,{b}))" for a, b in ed["cuts"])
+    gone = "+".join(f"gte(T,{b - 0.0005:.4f})*{b - a:.4f}" for a, b in ed["cuts"]) or "0"
+    left = max(0.1, (info.get("duration") or 0) - sum(b - a for a, b in ed["cuts"])) / ed["speed"]
+    achain = []
+    if ed["cuts"]:
+        chain += [f"select='{keep}'", f"setpts='PTS-({gone})/TB'"]
+        achain += [f"aselect='{keep}'", f"asetpts='PTS-({gone})/TB'", "aresample=async=1:first_pts=0"]
+    if ed["speed"] != 1:
+        chain.append(f"setpts=PTS/{ed['speed']}")
+        achain.append(f"atempo={ed['speed']}")
+    if ed["volume"] != 1:
+        achain.append(f"volume={ed['volume']}")
+    if ed["fade"] and left > 2:
+        chain += ["fade=t=in:st=0:d=0.5", f"fade=t=out:st={left - 0.5:.3f}:d=0.5"]
+        achain += ["afade=t=in:st=0:d=0.5", f"afade=t=out:st={left - 0.5:.3f}:d=0.5"]
+    out.append(f"{v}{','.join(chain) or 'null'}[vout]")
+    if info.get("has_audio") and achain:
+        out.append(f"[0:a]{','.join(achain)}[aout]")
+    return ";".join(out), bool(info.get("has_audio") and achain), left
+
+
+def waveform(ff, src, cancelled=lambda: False):
+    """The loudness of a file as one byte per 50 ms, for the editor's timeline."""
+    import array
+    p = subprocess.Popen([ff, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", src, "-vn", "-ac", "1", "-ar", "4000", "-f", "s16le", "-"],
+                         stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=NOWIN)
+    out, rest = bytearray(), b""
+    try:
+        while len(out) < 20 * 3600 * 8:
+            b = p.stdout.read(400 * 256)
+            if not b or cancelled():
+                break
+            b = rest + b
+            n = len(b) // 400 * 400
+            a = array.array("h", b[:n])
+            rest = b[n:]
+            for i in range(0, len(a), 200):
+                part = a[i:i + 200]
+                out.append(min(255, int((max(max(part), -min(part)) / 32768) ** 0.6 * 255)))
+    finally:
+        p.kill()
+        p.wait()
+        p.stdout.close()
+    return base64.b64encode(bytes(out)).decode()
+
+
+def filmstrip(ff, src, info, n=24):
+    """n small pictures of the video side by side in one JPG, for the timeline."""
+    dur, w, h = info.get("duration") or 0, info.get("width") or 16, info.get("height") or 9
+    tw = max(28, min(142, int(80 * w / h))) // 2 * 2
+    tmp = tempfile.mkdtemp(prefix="grabhawk_")
+    try:
+        from concurrent.futures import ThreadPoolExecutor
+
+        def one(i):
+            subprocess.run([ff, "-nostdin", "-v", "error", "-y", "-protocol_whitelist", "file", "-ss", f"{dur * (i + 0.5) / n:.2f}", "-i", src, "-frames:v", "1",
+                            "-vf", f"scale={tw}:80", "-q:v", "5", os.path.join(tmp, f"{i:03d}.jpg")], capture_output=True, timeout=40, creationflags=NOWIN)
+        with ThreadPoolExecutor(3) as ex:
+            list(ex.map(one, range(n)))
+        for i in range(n):     # a frame that could not be read repeats the one before it
+            f = os.path.join(tmp, f"{i:03d}.jpg")
+            if not os.path.isfile(f):
+                near = next((os.path.join(tmp, f"{j:03d}.jpg") for j in list(range(i, -1, -1)) + list(range(i, n)) if os.path.isfile(os.path.join(tmp, f"{j:03d}.jpg"))), None)
+                if not near:
+                    return {"image": "", "n": 0}
+                shutil.copyfile(near, f)
+        r = subprocess.run([ff, "-nostdin", "-v", "error", "-y", "-i", "%03d.jpg", "-vf", f"tile={n}x1", "-frames:v", "1", "-q:v", "5", "strip.jpg"], cwd=tmp,
+                           capture_output=True, timeout=40, creationflags=NOWIN)
+        if r.returncode:
+            return {"image": "", "n": 0}
+        with open(os.path.join(tmp, "strip.jpg"), "rb") as f:
+            return {"image": "data:image/jpeg;base64," + base64.b64encode(f.read()).decode(), "n": n, "w": tw, "h": 80}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def make_proxy(ff, src, out, info, on_progress, cancelled):
+    """A small copy of a video the page cannot play (MKV, AVI, HEVC...), only for watching in the editor."""
+    run_ffmpeg([ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-i", src, "-progress", "pipe:1", "-nostats", "-map", "0:v:0", "-map", "0:a:0?",
+                "-vf", "scale=-2:'min(480,ih)'", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "27", "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ac", "2",
+                "-movflags", "+faststart", out], info.get("duration") or 0, on_progress, cancelled)
+
+
+def build_ass(segs, st, W, H, shift=0.0, anim=True, texts=()):
     st = clean_style(st)
     size = max(16, int(H * st["size"] / 100))
     outline = max(2, round(size * 0.07))
@@ -525,12 +706,14 @@ def build_ass(segs, st, W, H, shift=0.0, anim=True):
            "[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, "
            "StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
            f"Style: Default,{st['font']},{size},&H00{prim},&H00{sec_},&H00{_bgr(st['outline'])},&H80000000,{-1 if st['bold'] else 0},0,0,0,100,100,0,0,1,"
-           f"{outline},0,{align},{mx},{mx},{mv},1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"]
+           f"{outline},0,{align},{mx},{mx},{mv},1\n" + _text_styles(H) + "\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n"]
+
+    here = [""]
 
     def ev(a, b, text):
         a, b = a - shift, b - shift
         if b > 0 and b > a:
-            out.append(f"Dialogue: 0,{_t(a)},{_t(b)},Default,,0,0,0,,{text}\n")
+            out.append(f"Dialogue: 0,{_t(a)},{_t(b)},Default,,0,0,0,,{here[0]}{text}\n")
     hl = f"\\1c&H{_bgr(st['hl'])}&"
     kw = f"\\1c&H{_bgr(st['kw'])}&" if st["kw"] else ""
 
@@ -539,6 +722,8 @@ def build_ass(segs, st, W, H, shift=0.0, anim=True):
         return f"{{{kw}}}{t}{{\\r}}" if (kw and x.get("k")) else t
     for s in segs:
         words, up = s["words"], st["upper"]
+        at = s.get("at") or st["at"]
+        here[0] = f"{{\\an5\\pos({round(at[0] * W)},{round(at[1] * H)})}}" if at else ""
         if st["style"] == "classic":
             line = wrap(_x(s["text"], up), 32).replace("\n", "\\N")
             if kw and words:
@@ -559,15 +744,22 @@ def build_ass(segs, st, W, H, shift=0.0, anim=True):
             for i, w in enumerate(words):
                 nxt = words[i + 1]["s"] if i + 1 < len(words) else s["end"]
                 ev(w["s"], nxt, (f"{{\\fscx65\\fscy65\\t(0,110,\\fscx100\\fscy100)}}" if anim else "") + (f"{{{kw}}}" if (kw and w.get("k")) else "") + _x(w["w"], up))
+    for t in texts:
+        a, b = t["start"] - shift, t["end"] - shift
+        if b > 0 and b > a:
+            fade = "\\fad(200,200)" if anim and t["end"] - t["start"] > 0.8 else ""
+            body = "\\N".join(_x(line, False) for line in t["text"].split("\n"))
+            out.append(f"Dialogue: 1,{_t(a)},{_t(b)},{'TextBox' if t['box'] else 'TextPlain'},,0,0,0,,{{\\an5\\pos({round(t['at'][0] * W)},{round(t['at'][1] * H)})"
+                       f"\\fn{t['font']}\\fs{max(12, int(H * t['size'] / 100))}\\b{1 if t['bold'] else 0}\\1c&H{_bgr(t['color'])}&{fade}}}{body}\n")
     return "".join(out)
 
 
-def _with_ass(src_info, segs, style, shift, fn, anim=True):
-    W, H = src_info.get("width") or 1280, src_info.get("height") or 720
+def _with_ass(src_info, segs, style, shift, fn, anim=True, ed=None):
+    W, H = edit_size(src_info, ed) if ed else (src_info.get("width") or 1280, src_info.get("height") or 720)
     tmp = tempfile.mkdtemp(prefix="grabhawk_")
     try:
         with open(os.path.join(tmp, "subs.ass"), "w", encoding="utf-8") as f:
-            f.write(build_ass(segs, style, W, H, shift, anim))
+            f.write(build_ass(segs, style, W, H, shift, anim, ed["texts"] if ed else ()))
         return fn(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -592,20 +784,39 @@ def preview_png(ff, src, info, seg, style, t):
                                                                   [seg], style, t, go, anim=False)).decode()
 
 
-def burn(ff, src, out, info, segs, style, o, on_progress, cancelled):
+def burn(ff, src, out, info, segs, style, o, on_progress, cancelled, edit=None):
+    ed = clean_edit(edit, info.get("duration") or 0)
+    graph, sound, left = edit_filters(info, ed, bool(segs or ed["texts"]))
+
     def go(tmp):
-        acopy = info.get("acodec") in ("aac", "mp3") and o["fmt"] in ("MP4", "MOV", "MKV")
+        acopy = not sound and info.get("acodec") in ("aac", "mp3")
         cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-i", src, "-progress", "pipe:1", "-nostats",
-               "-vf", "ass=subs.ass", "-c:v", "libx264", "-preset", PRESET[o["speed"]], "-crf", str(CRF[o["quality"]]), "-pix_fmt", "yuv420p"]
+               "-filter_complex", graph, "-map", "[vout]", "-map", "[aout]" if sound else "0:a:0?",
+               "-c:v", "libx264", "-preset", PRESET[o["speed"]], "-crf", str(CRF[o["quality"]]), "-pix_fmt", "yuv420p"]
         cmd += ["-c:a", "copy"] if acopy else ["-c:a", "aac", "-b:a", "160k"]
         cmd += (["-movflags", "+faststart"] if o["fmt"] in ("MP4", "MOV") else []) + [out]
         try:
-            run_ffmpeg(cmd, info.get("duration") or 0, on_progress, cancelled, cwd=tmp)
+            run_ffmpeg(cmd, left, on_progress, cancelled, cwd=tmp)
         except RuntimeError as e:
             if "No such filter" in str(e):
                 raise RuntimeError("Your FFmpeg does not include the caption renderer (libass). Reinstall it with: winget install Gyan.FFmpeg")
             raise
-    _with_ass(info, segs, style, 0.0, go)
+    _with_ass(info, segs, style, 0.0, go, ed=ed)
+
+
+def shift_for_edit(segs, ed):
+    """The captions as they are in the finished video: parts that were cut out are gone and the rest moved, for subtitle files."""
+    if not ed["cuts"] and ed["speed"] == 1:
+        return segs
+
+    def at(t):
+        return round((t - sum(max(0.0, min(t, b) - a) for a, b in ed["cuts"] if t > a)) / ed["speed"], 3)
+    out = []
+    for s in segs:
+        a, b = at(s["start"]), at(s["end"])
+        if b - a >= 0.08:
+            out.append({**s, "start": a, "end": b, "words": [{**w, "s": at(w["s"]), "e": at(w["e"])} for w in s["words"]]})
+    return out
 
 
 def clean_words(words, limit=20000):

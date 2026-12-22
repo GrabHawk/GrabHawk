@@ -98,7 +98,7 @@ def problem_report(app_version, ytdlp_version, log_file, settings, tools, note="
             lines = f.read().splitlines()[-80:]
     except OSError:
         lines = []
-    keep = ("language", "theme", "fx", "easy", "quality", "kind", "cookies_browser", "auto_update", "app_updates", "dock_min")
+    keep = ("language", "theme", "fx", "easy", "quality", "kind", "cookies_browser", "auto_update", "app_updates", "rail_min", "win")
     sets = ", ".join(f"{k}={settings.get(k)}" for k in keep if k in settings)
     parts = [
         "What happened (please write it here):",

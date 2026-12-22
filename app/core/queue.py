@@ -236,9 +236,11 @@ class QueueBase:
             if px and not PROXY_RE.match(px):
                 raise ValueError("The proxy address is not valid. Use something like http://127.0.0.1:8080")
             new["proxy"] = px
-        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "dock_min", "clip_watch", "tours_off"):
+        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
             if k in data:
                 new[k] = bool(data[k])
+        if "win" in data:
+            new["win"] = clean_win(data["win"])
         if "tours" in data:
             new["tours"] = clean_tours(data["tours"])
         for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
@@ -268,7 +270,8 @@ class QueueBase:
         with self.lock:
             self.history = []
             self.settings["recent_folders"] = []
-        for f in (HISTORY_FILE, QUEUE_FILE):
+        shutil.rmtree(os.path.join(APP_DIR, "previews"), ignore_errors=True)
+        for f in (HISTORY_FILE, QUEUE_FILE, os.path.join(APP_DIR, "subtitle-draft.json")):
             try:
                 os.remove(f)
             except OSError:
