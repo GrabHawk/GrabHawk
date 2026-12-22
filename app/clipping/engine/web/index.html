@@ -841,6 +841,7 @@ dialog[open]{animation:fadein .16s ease}
 .sw-empty{grid-column:1/-1;text-align:center;font-size:18px}
 @media (max-width:900px){.sw-wrap{grid-template-columns:1fr;justify-items:center;overflow:auto}.sw-side,.sw-side.l{align-items:center;text-align:center}.sw-vid{height:62vh}}
 #goBtn{margin-left:auto}
+.lp .th>svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;opacity:.7}
 </style>
 <style id="grabhawk-skin">
 /* Inside GrabHawk: GrabHawk's colours, font and sidebar. GrabHawk sends its live colours (theme and accent); these are its defaults. */
@@ -1809,9 +1810,9 @@ function drawAtt() {
       title: i.title, sub: esc(i.uploader || "Video link"),
       side: l.sending ? `<span class="ok up">Sending</span>` : i.is_live ? `<span class="ok live"><i></i>Live now</span>` : `<span class="ok">${ic("check")}Ready</span>`});
   }).join("");
-  h += A.files.map(f => rowHtml(A, {id: f.id, kind: "file", thumb: `<video src="${f.src}#t=1" muted preload="metadata" playsinline></video>`,
+  h += A.files.map(f => rowHtml(A, {id: f.id, kind: "file", thumb: f.key ? ic("scissors") : `<video src="${f.src}#t=1" muted preload="metadata" playsinline></video>`,
     len: f.dur ? fmtLen(f.dur) : "", title: f.file.name,
-    sub: f.state === "error" ? `<em>${esc(f.err)}</em>` : fmtSize(f.file.size) + " · uploaded file",
+    sub: f.state === "error" ? `<em>${esc(f.err)}</em>` : fmtSize(f.file.size) + (f.key ? " · from GrabHawk" : " · uploaded file"),
     side: f.state === "up" ? `<span class="ok up">${f.pct < 100 ? f.pct + "%" : "Starting"}</span>` : f.state === "error" ? "" : `<span class="ok">${ic("check")}Ready</span>`,
     bar: f.state === "up" ? f.pct : null})).join("");
   const n = batchUsed(A);
@@ -1920,6 +1921,7 @@ async function sendBig(f, who, options) {
   }
 }
 function sendFile(f, who, options) {
+  if (f.key) { f.pct = 100; drawAtt(); return send("/api/handed", {key: f.key, options, creator: who}); }
   if (S.status.upload_part_mb && f.file.size > S.status.upload_part_mb * 1048576) return sendBig(f, who, options);
   return new Promise((ok, fail) => {
     const x = new XMLHttpRequest(), fd = new FormData();
@@ -1967,7 +1969,7 @@ async function makeClips() {
     drawAtt();
   }
   A.links = A.links.filter(l => l.state !== "done");
-  A.files = A.files.filter(f => { if (f.state === "done") { URL.revokeObjectURL(f.src); return false; } return true; });
+  A.files = A.files.filter(f => { if (f.state === "done") { if (f.src) URL.revokeObjectURL(f.src); return false; } return true; });
   A.busy = false; drawAtt();
   if (started) {
     toast(`${started === 1 ? "Your video is" : started + " videos are"} ${opts.pick ? "getting ready. The picker opens by itself." : "being clipped now."}`, "ok");
@@ -2576,7 +2578,7 @@ async function openPicker(jid) {
         <button class="btn primary" data-pk="make" id="pkGo">${ic("scissors")}<span></span></button></div></div>
     <div class="pk-t"><div class="pk-b"><button class="btn primary play" data-pk="play" aria-label="Play or pause" title="Play or pause (Space)" id="pkPlay"></button><span class="pt" id="pkTime"></span>
         <button class="btn sm" data-pk="in" title="The clip starts at the line (I)">Clip starts here</button><button class="btn sm" data-pk="out" title="The clip ends at the line (O)">Clip ends here</button>
-        <button class="btn sm" data-pk="add" title="Add a 30 second clip at the line (A)">${ic("plus")}<span class="long">Add 30 seconds</span></button><span class="grow"></span>
+        <button class="btn sm" data-pk="add" title="Add a 30 second clip at the line (A)">${ic("plus")}<span class="long">Add 30 seconds</span></button><button class="btn sm" data-pk="find" title="Mark the liveliest parts for me (F)">${ic("bolt")}<span class="long">Suggest parts</span></button><span class="grow"></span>
         <button class="btn sm icon ghost" data-pk="zout" aria-label="Zoom out">${ic("minus")}</button><input type="range" id="pkZoom" min="0" max="100" value="0" aria-label="Zoom"><button class="btn sm icon ghost" data-pk="zin" aria-label="Zoom in">${ic("plus")}</button></div>
       <div class="pk-sc" id="pkSc"><div class="pk-in" id="pkIn"><canvas id="pkCv"></canvas><div id="pkR"></div><i class="pk-p" id="pkP"></i></div></div></div></div>`;
   fetch(`/api/jobs/${jid}/wave`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && PK.jid === jid) { PK.wave = new Uint8Array(b); pkDraw(); } }).catch(() => {});
@@ -2622,6 +2624,17 @@ function pkList() { const box = $("#pkL"); if (!box) return; const n = PK.parts.
   if (PK.tab === "words") { box.innerHTML = PK.lines.map((l, k) => `<button class="pk-w" data-pk="word" data-k="${k}"><small>${fmtLen(l.s)}</small>${esc(l.t)}</button>`).join(""); return pkWordNow(); }
   box.innerHTML = PK.parts.map((c, k) => `<div class="pk-c${k === PK.i ? " on" : ""}${pkBad(c) ? " bad" : ""}" data-pk="sel" data-k="${k}"><i>${k + 1}</i><div class="tm"><input data-t="start" value="${pkT(c.start)}" aria-label="Clip ${k + 1} starts"><span>–</span><input data-t="end" value="${pkT(c.end)}" aria-label="Clip ${k + 1} ends"><em>${c.end - c.start < 3 ? "too short" : c.end - c.start > 180 ? "over 3 min" : Math.round(c.end - c.start) + " s"}</em></div>
     <button data-pk="del" data-k="${k}" aria-label="Remove clip ${k + 1}" title="Remove">${ic("trash")}</button></div>`).join("") || `<div class="pk-e">Play the video. Where a good part begins, press <b>Clip starts here</b>. Where it finishes, press <b>Clip ends here</b>.<br><br>Do this for up to ${PK_MAX} clips. Drag the edges on the timeline to adjust them.<br><br>Keys: <b>Space</b> play, <b>I</b> start, <b>O</b> end, <b>A</b> add 30 seconds, arrows move the line.</div>`; }
+/* the liveliest parts by loudness: starts and ends are moved to a pause or to the edge of a sentence */
+function pkSuggest() { const W = PK.wave, F = 20; if (!W) return null; const D = Math.min(PK.dur, W.length / F), n = Math.floor(D); if (n < 8) return [];
+  const sec = Array.from({length: n}, (_, i) => { let s = 0; for (let k = i * F; k < (i + 1) * F; k++) s += W[k] || 0; return s / F; }), avg = sec.reduce((a, b) => a + b, 0) / n, sd = Math.sqrt(sec.reduce((a, b) => a + (b - avg) ** 2, 0) / n);
+  if (avg < 3 || sd < 2) return [];
+  const len = Math.max(8, Math.min(28, Math.floor(D / 3))), room = Math.min(PK_MAX - PK.parts.length, Math.max(1, Math.min(6, Math.round(D / 90) + 1)));
+  const c = []; for (let i = 0; i + len <= n; i++) { const w = sec.slice(i, i + len), m = w.reduce((a, b) => a + b, 0) / len, jump = Math.max(...w.map((v, k) => v - (sec[i + k - 2] ?? v))); c.push([m + .5 * jump, i]); }
+  c.sort((a, b) => b[0] - a[0]); const out = [], hit = (a, b) => [...PK.parts, ...out].some(p => a < p.end + 2 && b > p.start - 2);
+  const calm = (t, r) => { let best = t, q = 1e9; for (let k = Math.max(0, Math.floor((t - r) * F)); k <= Math.min(W.length - 1, (t + r) * F); k++) { const v = Math.max(W[k], W[k + 1] || 0, W[k + 2] || 0) + Math.abs(k / F - t) * 3; if (v < q) { q = v; best = k / F; } } return best; };
+  for (const [, i] of c) { if (out.length >= room) break; let a = calm(i, 2.5), b = calm(i + len, 2.5); const L = PK.lines; if (L.length) { const s = L.filter(l => Math.abs(l.s - a) < 4).sort((x, y) => Math.abs(x.s - a) - Math.abs(y.s - a))[0]; if (s) a = Math.max(0, s.s - .15); }
+    b = Math.min(D, b); if (b - a < 5 || hit(a, b)) continue; out.push({start: Math.round(a * 100) / 100, end: Math.round(b * 100) / 100}); }
+  return out; }
 function pkWordNow() { const t = pkNow(); let k = -1; PK.lines.forEach((l, i) => { if (l.s <= t) k = i; }); if (k === PK.wk) return; PK.wk = k; $$("#pkL .pk-w").forEach((b, i) => { b.classList.toggle("now", i === k); if (i === k) b.scrollIntoView({block: "nearest"}); }); }
 function pkAddPart(a, b) { if (PK.parts.length >= PK_MAX) return toast(`Up to ${PK_MAX} clips can be made from one video at a time.`, "bad"); a = Math.max(0, a); b = Math.min(PK.dur, b); if (b - a < 3) a = Math.max(0, b - 3); const c = {start: Math.round(a * 100) / 100, end: Math.round(b * 100) / 100}; PK.parts.push(c); PK.tab = "clips"; pkSort(c); }
 async function pkAct(a, d = {}) {
@@ -2632,6 +2645,8 @@ async function pkAct(a, d = {}) {
   if (a === "out") { if (PK.inAt !== null) { const s = PK.inAt; if (t - s < 3) return toast("A clip has to be at least 3 seconds long.", "bad"); if (t - s > 180) return toast("A clip can be up to 3 minutes long.", "bad"); PK.inAt = null; return pkAddPart(s, t); }
     if (c && t > c.start + 3 && t - c.start <= 180) { c.end = t; return pkSort(c); } return toast("Press Clip starts here first.", "bad"); }
   if (a === "add") return pkAddPart(t, t + 30);
+  if (a === "find") { const got = pkSuggest(); if (!got) return toast("Still reading the sound. Try again in a moment.", "bad"); if (!got.length) return toast("No lively part stands out here. Choose the parts yourself.", "bad");
+    PK.parts.push(...got); PK.tab = "clips"; pkSort(got[0]); pkSeek(PK.parts[PK.i].start); return toast(`${got.length} lively part${got.length === 1 ? "" : "s"} marked by sound. Watch them and move the edges.`, "ok"); }
   if (a === "del") { PK.parts.splice(+d.k, 1); PK.i = -1; pkList(); return pkDraw(); }
   if (a === "sel") { PK.i = +d.k; const p = PK.parts[PK.i]; pkSeek(p.start); PK.stop = p.end; v.play().catch(() => {}); pkList(); return pkDraw(); }
   if (a === "tab") { PK.tab = d.v; PK.wk = -2; return pkList(); }
@@ -2644,7 +2659,7 @@ $("#pickdlg").addEventListener("change", e => { const f = e.target.dataset.t; if
 $("#pickdlg").addEventListener("cancel", e => { e.preventDefault(); pkAct("close"); });
 $("#pickdlg").addEventListener("close", () => { $("#pickdlg").innerHTML = ""; PK.jid = null; });
 document.addEventListener("keydown", e => { if (!pkV() || $("#formdlg").open || /^(INPUT|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" && e.target.type !== "checkbox" || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), go = a => { e.preventDefault(); pkAct(a, {k: PK.i}); };
-  if (e.code === "Space") return go("play"); if (k === "i") return go("in"); if (k === "o") return go("out"); if (k === "a") return go("add"); if (k === "delete" && PK.i >= 0) return go("del"); if (k === "arrowleft" || k === "arrowright") { e.preventDefault(); pkSeek(pkNow() + (k === "arrowleft" ? -1 : 1) * (e.shiftKey ? 5 : 1)); } });
+  if (e.code === "Space") return go("play"); if (k === "i") return go("in"); if (k === "o") return go("out"); if (k === "a") return go("add"); if (k === "f") return go("find"); if (k === "delete" && PK.i >= 0) return go("del"); if (k === "arrowleft" || k === "arrowright") { e.preventDefault(); pkSeek(pkNow() + (k === "arrowleft" ? -1 : 1) * (e.shiftKey ? 5 : 1)); } });
 addEventListener("resize", () => { if (pkV()) { PK.pps = Math.max(pkMin(), PK.pps); pkDraw(); } });
 /* a video sent with "I pick the parts" opens the picker by itself once it is ready, if nothing else is open */
 function pkWanted() { for (const id of [...PK.want]) { const j = jobOf(id); if (!j) continue; if (j.status === "error") { PK.want.delete(id); continue; } if (j.status === "done") { PK.want.delete(id); if (!document.querySelector("dialog[open]") && !document.hidden) openPicker(id); } } }
@@ -3034,6 +3049,12 @@ if (document.documentElement.classList.contains("grabhawk")) (() => {
     if (e.source !== host) return;
     const d = e.data || {};
     if (d.grabhawk === "go" && typeof d.v === "string" && /^(overview|library|settings|usage|c:[\w-]{1,40})$/.test(d.v)) go(d.v);
+    else if (d.grabhawk === "file" && /^[0-9a-f]{32}$/.test(d.key) && typeof d.name === "string") {
+      const A = att(), file = {name: d.name.slice(0, 120), size: +d.size || 0};
+      if (A.files.some(x => x.file.name === file.name && x.file.size === file.size)) return;
+      if (batchUsed(A) >= batchMax()) return toast(`You can send up to ${batchMax()} videos at a time. Start these, then add more.`, "bad");
+      A.files.push({id: newId(), file, key: d.key, src: "", dur: 0, state: "ready", pct: 0, err: ""}); drawAtt(); toast("Video added. Choose AI picks or I pick, then start.", "ok"); }
+    else if (d.grabhawk === "link" && typeof d.url === "string" && d.url.length < 2000 && looksLink(d.url)) takeLink(att(), d.url, $("#url"));
     else if (d.grabhawk === "act" && ACTS.has(d.a)) { const b = document.createElement("button"); b.hidden = true; b.dataset.act = d.a; document.body.appendChild(b); b.click(); b.remove(); }
     else if (d.grabhawk === "theme") {
       const root = document.documentElement; root.classList.toggle("light", d.dark === false);
