@@ -287,7 +287,7 @@ label.ck input{accent-color:var(--brand);margin:0}
 .composer-bar{flex-wrap:nowrap}
 .composer-bar .grow{display:none}
 .composer-bar .hint{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-@media (max-width:560px){.composer-bar{flex-wrap:wrap}}
+html.grabhawk .composer-bar{flex-wrap:wrap;gap:8px}html.grabhawk .composer-bar .hint{display:none}html.grabhawk .composer-bar .grow{display:block;flex:1}
 .composer-opts{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s ease,opacity .25s ease}
 .composer-opts.open{grid-template-rows:1fr;opacity:1}
 .composer-opts>.og{min-height:0;overflow:hidden;padding:0 12px;transition:padding .32s ease}
@@ -840,6 +840,7 @@ dialog[open]{animation:fadein .16s ease}
 .sw-x{position:absolute;top:18px;right:18px}
 .sw-empty{grid-column:1/-1;text-align:center;font-size:18px}
 @media (max-width:900px){.sw-wrap{grid-template-columns:1fr;justify-items:center;overflow:auto}.sw-side,.sw-side.l{align-items:center;text-align:center}.sw-vid{height:62vh}}
+#goBtn{margin-left:auto}
 </style>
 <style id="grabhawk-skin">
 /* Inside GrabHawk: GrabHawk's colours, font and sidebar. GrabHawk sends its live colours (theme and accent); these are its defaults. */
@@ -1053,11 +1054,53 @@ html.grabhawk .hero>.og-glow{display:block;position:absolute;inset:-10% 10% 0;z-
 }
 @keyframes ogfloat{to{margin-top:-14px}}
 html.grabhawk #add{position:relative;z-index:2;transition:box-shadow .4s var(--og-ease),border-color .3s}
-html.grabhawk #add:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--og-accent) 16%,transparent),0 24px 60px -30px var(--og-accent)}
+html.grabhawk #add:focus-within #addform{box-shadow:0 0 0 4px color-mix(in srgb,var(--og-accent) 16%,transparent),0 24px 60px -30px var(--og-accent)}
 html.grabhawk .tiles .tile{position:relative;overflow:hidden}
 html.grabhawk .tiles .tile::after{content:"";position:absolute;inset:auto -20% -60% auto;width:70%;height:120%;border-radius:50%;
   background:radial-gradient(closest-side,color-mix(in srgb,var(--og-accent) 14%,transparent),transparent);pointer-events:none;transition:opacity .4s;opacity:.0}
 html.grabhawk .tiles .tile:hover::after{opacity:1}
+
+/* ===== choosing clips by hand: how many and who picks sit right under the link, and a full screen picker with a timeline ===== */
+.who{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--og-bg,#0d0e10);border:1px solid var(--og-line2,#31353b)}
+.who button{height:32px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--og-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.who button svg{width:15px;height:15px}.who button:hover{color:var(--og-text)}
+.who button[aria-pressed=true]{background:color-mix(in srgb,var(--og-accent) 18%,var(--og-raise));color:var(--og-acc-ink)}
+.many{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 5px 0 12px;border-radius:12px;border:1px solid var(--og-line2);font-size:13px;color:var(--og-muted)}
+.many button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--og-text);display:grid;place-items:center;cursor:pointer}.many button:hover{background:var(--og-raise)}.many button svg{width:13px;height:13px}
+.many input{width:24px!important;height:28px;padding:0!important;border:0!important;background:none!important;text-align:center;font-weight:700;font-size:14px;color:var(--og-text)!important;-moz-appearance:textfield;box-shadow:none!important}
+.many input::-webkit-inner-spin-button{appearance:none;margin:0}
+.composer.byhand .many,.composer.byhand .aionly{display:none!important}
+.pickcall{display:flex;align-items:center;gap:14px;margin-top:12px;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--og-accent) 45%,var(--og-line));background:color-mix(in srgb,var(--og-accent) 8%,transparent)}
+.pickcall p{flex:1;margin:0}
+#pickdlg{width:100vw;height:100vh;max-width:none;max-height:none;border:0;border-radius:0;background:var(--og-bg)!important;color:var(--og-text);overflow:hidden}
+#pickdlg:not([open]){display:none}
+.pk{display:grid;height:100vh;grid-template:"h h" 52px "v s" minmax(0,1fr) "t t" auto / minmax(0,1fr) clamp(290px,30%,380px)}
+.pk-h{grid-area:h;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--og-line);min-width:0}.pk-h b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.pk-v{grid-area:v;min-height:0;min-width:0;padding:14px;display:grid;place-items:center;background:color-mix(in srgb,#000 34%,var(--og-bg))}.pk-v video{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;border-radius:8px;cursor:pointer}
+.pk-s{grid-area:s;border-left:1px solid var(--og-line);display:flex;flex-direction:column;min-height:0;background:var(--og-panel)}
+.pk-tabs{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--og-line)}.pk-tabs button{flex:1;height:34px;border:0;border-radius:9px;background:none;color:var(--og-muted);font:inherit;font-weight:600;font-size:13px;cursor:pointer}.pk-tabs button[aria-pressed=true]{background:var(--og-raise);color:var(--og-text)}
+.pk-l{flex:1;overflow:auto;padding:12px;display:grid;gap:8px;align-content:start;scrollbar-width:thin}
+.pk-c{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;padding:10px 8px 10px 12px;border:1px solid var(--og-line);border-radius:11px;cursor:pointer}
+.pk-c.on{border-color:var(--og-acc-ink);background:color-mix(in srgb,var(--og-accent) 8%,transparent)}
+.pk-c>i{font-style:normal;font-weight:700;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--og-accent) 22%,var(--og-raise));color:var(--og-text)}
+.pk-c .tm{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}.pk-c .tm input{width:66px;height:28px;padding:0 6px;font-size:12.5px;border-radius:7px;text-align:center}.pk-c .tm em{font-style:normal;color:var(--og-muted);font-size:12px;white-space:nowrap}
+.pk-c button{width:30px;height:30px;border:0;border-radius:8px;background:none;color:var(--og-muted);display:grid;place-items:center;cursor:pointer}.pk-c button:hover{background:var(--og-raise);color:var(--og-text)}.pk-c button svg{width:15px;height:15px}
+.pk-c.bad .tm em{color:var(--og-err)}
+.pk-e{color:var(--og-muted);font-size:13.5px;line-height:1.55;padding:10px 6px}.pk-e b{color:var(--og-text)}
+.pk-w{display:block;width:100%;text-align:left;border:0;background:none;color:var(--og-text);font:inherit;font-size:13.5px;line-height:1.45;padding:6px 8px;border-radius:8px;cursor:pointer}.pk-w small{color:var(--og-muted);margin-right:8px;font-variant-numeric:tabular-nums}.pk-w:hover{background:var(--og-raise)}.pk-w.now{background:color-mix(in srgb,var(--og-accent) 15%,transparent)}
+.pk-o{border-top:1px solid var(--og-line);padding:12px;display:grid;gap:10px}.pk-o .two{gap:8px}.pk-o .btn{width:100%;height:42px}
+.pk-t{grid-area:t;border-top:1px solid var(--og-line);background:color-mix(in srgb,var(--og-panel) 75%,var(--og-bg));user-select:none;min-width:0}
+.pk-b{display:flex;align-items:center;gap:6px;height:48px;padding:0 12px;overflow-x:auto;scrollbar-width:none}.pk-b .btn{flex:none}.pk-b .pt{font-size:13px;color:var(--og-muted);font-variant-numeric:tabular-nums;padding:0 8px;white-space:nowrap}.pk-b .pt b{color:var(--og-text)}.pk-b .grow{flex:1}.pk-b input[type=range]{width:110px;accent-color:var(--og-accent);flex:none}
+.pk-b .play{width:38px;height:38px;border-radius:99px;padding:0}
+.pk-sc{position:relative;overflow:auto hidden;height:118px;border-top:1px solid var(--og-line);scrollbar-width:thin;touch-action:pan-x}
+.pk-in{position:relative;height:104px}.pk-in canvas{position:sticky;left:0;display:block}
+.pk-r{position:absolute;top:24px;height:76px;border-radius:8px;border:2px solid var(--og-acc-ink);background:color-mix(in srgb,var(--og-accent) 26%,transparent);cursor:grab;touch-action:none;min-width:6px}
+.pk-r.on{background:color-mix(in srgb,var(--og-accent) 42%,transparent);border-color:var(--og-text)}.pk-r.bad{border-color:var(--og-err)}
+.pk-r span{position:absolute;left:5px;top:4px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--og-btn);color:#fff;pointer-events:none}
+.pk-r::before,.pk-r::after{content:"";position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;background:color-mix(in srgb,var(--og-text) 35%,transparent)}.pk-r::before{left:0;border-radius:5px 0 0 5px}.pk-r::after{right:0;border-radius:0 5px 5px 0}
+.pk-p{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--og-text);pointer-events:none;z-index:3}.pk-p::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:9px solid var(--og-text);border-bottom:0}
+.pk-wait{display:grid;place-items:center;height:100vh;text-align:center;gap:12px;align-content:center}.pk-wait .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--og-line2);border-top-color:var(--og-accent);animation:pkspin .9s linear infinite}@keyframes pkspin{to{transform:rotate(1turn)}}
+@media (max-width:760px){.pk{grid-template:"h" 52px "v" minmax(150px,38vh) "t" auto "s" minmax(0,1fr) / minmax(0,1fr)}.pk-s{border-left:0;border-top:1px solid var(--og-line)}.pk-tabs{padding:5px}.pk-b .long{display:none}}
 </style>
 </head>
 <body>
@@ -1078,6 +1121,7 @@ html.grabhawk .tiles .tile:hover::after{opacity:1}
   </main>
 </div>
 <dialog id="clipdlg"></dialog>
+<dialog id="pickdlg" aria-label="Choose your clips"></dialog>
 <dialog id="formdlg"></dialog>
 <input type="file" id="file" accept="video/*" multiple hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -1621,19 +1665,20 @@ function setTab(t) {
 /* ============================================================ add bar */
 function drawAdd(variant) {
   const c = creator();
-  $("#add").innerHTML = `<form class="composer ${variant === "hero" ? "big" : "compact"}" id="addform">
+  $("#add").innerHTML = `<form class="composer ${variant === "hero" ? "big" : "compact"}${S.byHand ? " byhand" : ""}" id="addform">
     <div class="composer-input">${ic("link")}<input id="url" placeholder="Paste a YouTube, Twitch or Kick video link" autocomplete="off" aria-label="Video link"></div>
     <div class="att" id="att"><div><div class="att-in" id="attIn"></div></div></div>
     <div class="composer-bar">
+      <div class="who" role="group" aria-label="Who picks the clips"><button type="button" data-act="who" data-v="ai" aria-pressed="${!S.byHand}">${ic("bolt")}AI picks</button><button type="button" data-act="who" data-v="me" aria-pressed="${!!S.byHand}">${ic("scissors")}I pick</button></div>
+      <span class="many" title="How many clips to make, up to 10">Clips<button type="button" data-step="o_max" data-d="-1" aria-label="Fewer clips">${ic("minus")}</button><input id="o_max" type="number" min="1" max="10" step="1" value="${Math.min(10, c?.max_clips ?? 6)}" aria-label="How many clips"><button type="button" data-step="o_max" data-d="1" aria-label="More clips">${ic("plus")}</button></span>
       <button type="button" class="chip" data-act="pickfile">${ic("up")}Upload video</button>
       ${c ? "" : picker("o_creator", "File under creator", [{v:"", label:"No creator", icon:"user"}, ...S.creators.map(x => ({v:x.id, label:x.name, img:x.profile?.pic && x.profile.channel === x.channel ? avatarUrl(x) : ""}))], "")}
       <button type="button" class="chip" data-act="toggleopts" aria-expanded="false">${ic("sliders")}Options</button>
       <span class="grow"></span><span class="hint">or drop a video file here</span>
-      <button class="btn primary" id="goBtn">${ic("scissors")}Make clips</button>
+      <button class="btn primary" id="goBtn">${ic("scissors")}${S.byHand ? "Open video" : "Make clips"}</button>
     </div>
     <div class="composer-opts" inert><div class="og">
-      <div class="ob wide"><div class="ot">Clips</div><div class="nsteps">
-        ${stepper("o_max", "How many", c?.max_clips ?? 6, 1, 20, 1, "")}
+      <div class="ob wide aionly"><div class="ot">Length of each clip</div><div class="nsteps">
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 60, 10, 180, 5, "s")}
       </div></div>
@@ -1644,7 +1689,7 @@ function drawAdd(variant) {
       <div class="ob"><div class="ot">Video quality</div><input type="hidden" id="o_quality" value="720"><div class="seg" role="group" aria-label="Video quality">
         <button type="button" data-seg="o_quality" data-v="720" aria-pressed="true">720p<small>Fast</small></button>
         <button type="button" data-seg="o_quality" data-v="1080" aria-pressed="false">1080p<small>Sharper, about 2x slower</small></button></div></div>
-      <div class="ob"><div class="ot">Part of the video</div><div class="range">
+      <div class="ob aionly"><div class="ot">Part of the video</div><div class="range">
         <label>From<input id="o_from" type="number" min="0" placeholder="start" aria-label="From minute">min</label>${ic("arrowr")}
         <label>To<input id="o_to" type="number" min="0" placeholder="end" aria-label="Up to minute">min</label></div></div>
     </div></div></form>`;
@@ -1707,6 +1752,7 @@ const targetCreator = () => creatorId() || $("#o_creator")?.value || "";
 function jobOptions() {
   const n = id => { const v = $(id).value; return v === "" ? null : Number(v); };
   const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), captions:$("#o_captions").checked, style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality")};
+  if (S.byHand) return {...o, pick: true};
   if (n("#o_from") !== null) o.range_start = n("#o_from") * 60;
   if (n("#o_to") !== null) o.range_end = n("#o_to") * 60;
   return o;
@@ -1781,7 +1827,7 @@ function drawAtt() {
   const b = $("#goBtn");
   if (b) { b.disabled = A.busy;
     const k = A.files.length + A.links.filter(l => l.state === "ok").length;
-    b.innerHTML = A.busy ? `${ic("up")}Sending…` : A.queued ? `${ic("clock")}Finding video…` : `${ic("scissors")}Make clips${k > 1 ? ` (${k})` : ""}`; }
+    b.innerHTML = A.busy ? `${ic("up")}Sending…` : A.queued ? `${ic("clock")}Finding video…` : `${ic("scissors")}${S.byHand ? "Open video" : "Make clips"}${k > 1 ? ` (${k})` : ""}`; }
 }
 
 async function lookUp(u) {
@@ -1865,7 +1911,7 @@ async function sendBig(f, who, options) {
   };
   try {
     await Promise.all([worker(), worker()]);
-    await send(`/api/upload/${s.id}/finish`, {});
+    return await send(`/api/upload/${s.id}/finish`, {});
     f.pct = 100; drawAtt();
   } catch (e) {
     next = s.parts;                                   // stop the other sender
@@ -1882,7 +1928,7 @@ function sendFile(f, who, options) {
     x.upload.onprogress = e => { if (e.lengthComputable) { f.pct = Math.round(e.loaded / e.total * 100); drawAtt(); } };
     x.onload = () => {
       if (x.status === 401) { location.href = "/login"; return; }
-      if (x.status >= 200 && x.status < 300) return ok();
+      if (x.status >= 200 && x.status < 300) { let j = null; try { j = JSON.parse(x.responseText); } catch {} return ok(j); }
       let d = "Upload failed"; try { d = JSON.parse(x.responseText).detail || d; } catch {}
       fail(new Error(typeof d === "string" ? d : "Upload failed"));
     };
@@ -1910,13 +1956,13 @@ async function makeClips() {
   const who = targetCreator(), opts = jobOptions();
   for (const l of A.links.filter(x => x.state === "ok")) {
     l.sending = true; drawAtt();
-    try { await send("/api/jobs", {url: l.url, options: opts, creator: who}); l.state = "done"; started++; }
+    try { const j = await send("/api/jobs", {url: l.url, options: opts, creator: who}); if (opts.pick && j?.id) PK.want.add(j.id); l.state = "done"; started++; }
     catch (e) { l.state = "bad"; l.msg = e.message; failed++; }
     l.sending = false; drawAtt();
   }
   for (const f of A.files) {
     f.state = "up"; f.pct = 0; drawAtt();
-    try { await sendFile(f, who, opts); f.state = "done"; started++; }
+    try { const j = await sendFile(f, who, opts); if (opts.pick && j?.id) PK.want.add(j.id); f.state = "done"; started++; }
     catch (e) { f.state = "error"; f.err = e.message; failed++; }
     drawAtt();
   }
@@ -1924,7 +1970,7 @@ async function makeClips() {
   A.files = A.files.filter(f => { if (f.state === "done") { URL.revokeObjectURL(f.src); return false; } return true; });
   A.busy = false; drawAtt();
   if (started) {
-    toast(`${started === 1 ? "Your video is" : started + " videos are"} being clipped now.`, "ok");
+    toast(`${started === 1 ? "Your video is" : started + " videos are"} ${opts.pick ? "getting ready. The picker opens by itself." : "being clipped now."}`, "ok");
     if (!failed && S.view === "overview") go(who ? "c:" + who : "library"); else tick();
   } else if (failed) toast("Nothing was started. The reason is shown on the video.", "bad");
 }
@@ -2006,11 +2052,12 @@ function jobHtml(j) {
   const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
   return `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3>${esc(j.title || j.source.name)}</h3><p class="sub">${meta}</p></div></div>
       <div class="row" style="flex-wrap:nowrap;gap:4px">${busy ? "" : `
+        ${j.status === "done" && j.kind !== "live" && j.clips.length ? `<button class="btn sm" data-act="handpick" data-j="${j.id}" title="Choose parts of this video yourself">${ic("scissors")}Pick more</button>` : ""}
         ${j.clips.some(c => c.status === "done") ? `<button class="btn sm icon ghost" data-act="dlall" data-j="${j.id}" title="Download all clips of this video" aria-label="Download all clips of this video">${ic("down")}</button>` : ""}
         <button class="btn sm icon ghost" data-act="deljob" data-j="${j.id}" title="Delete" aria-label="Delete this video and its clips">${ic("trash")}</button>
         <label class="selck" title="Select this video and its clips"><input type="checkbox" data-sel="j:${j.id}" ${sel().has("j:" + j.id) ? "checked" : ""} aria-label="Select this video"></label>`}</div></div>
     ${busy ? `<div class="bar"><i style="width:${Math.round(j.progress * 100)}%"></i></div><p class="sub">${esc(j.stage)} · ${Math.round(j.progress * 100)}%</p>` : ""}
-    ${j.status === "done" && !j.clips.length ? `<p class="sub">${esc(j.stage)}</p>` : ""}
+    ${j.status === "done" && !j.clips.length ? j.kind === "live" ? `<p class="sub">${esc(j.stage)}</p>` : `<div class="pickcall"><p class="sub">${esc(j.stage)}</p><button class="btn primary" data-act="handpick" data-j="${j.id}">${ic("scissors")}Choose the clips</button></div>` : ""}
     ${j.error ? `<div class="err">${esc(j.error)}<button class="rep" data-act="report" data-ctx="${esc("Video failed: " + (j.title || j.source.name || "") + " | " + j.error)}">Report this</button></div>` : ""}${j.ai?.note ? `<p class="sub">${esc(j.ai.note)}</p>` : ""}
     ${j.clips.length ? `<div class="grid">${j.clips.map(c => clipHtml(j, c)).join("")}</div>` : ""}`;
 }
@@ -2135,7 +2182,7 @@ function drawCreatorForm() {
         <label class="f">Game<input data-k="game" value="${esc(c.game || "")}" placeholder="Read from the title"><small class="sub" style="font-weight:400">Left empty, the game is read from the stream's title. Set it for a streamer whose title says nothing: GTA 6, Fortnite, Elden Ring.</small></label>
         <label class="f">Shortest clip (seconds)<input data-k="min_len" type="number" value="${c.min_len}"></label>
         <label class="f">Longest clip (seconds)<input data-k="max_len" type="number" value="${c.max_len}"></label>
-        <label class="f">Clips per video<input data-k="max_clips" type="number" value="${c.max_clips}"></label>
+        <label class="f">Clips per video (up to 10)<input data-k="max_clips" type="number" min="1" max="10" value="${c.max_clips}"></label>
         <label class="f">Minutes of live stream to keep<input data-k="buffer_min" type="number" value="${c.buffer_min}"></label></div></div>
     <div class="card"><h2>Posting</h2><p class="help">${A.length ? "Choose the accounts this creator's clips go to. One account can be shared by several creators." : "No accounts are connected yet. Connect one in Settings, then come back."}</p>
       ${A.length ? `<div class="row" style="margin-bottom:16px">${A.map(a => `<label class="ck"><input type="checkbox" data-acc value="${esc(a.id)}" ${c.accounts.includes(a.id) ? "checked" : ""}>${esc(a.label)} · ${esc(a.name)}</label>`).join("")}</div>` : `<button class="btn" data-act="go" data-v="settings" style="margin-bottom:16px">${ic("cog")}Open Settings</button>`}
@@ -2500,12 +2547,115 @@ function drawClipDlg(full) {
 $("#clipdlg").addEventListener("close", () => { $("#clipdlg").innerHTML = ""; D.jid = null; });
 $("#clipdlg").addEventListener("click", e => { if (e.target === e.currentTarget) e.currentTarget.close(); });
 
+/* ============================================================ choosing clips by hand */
+const PK = {jid: null, parts: [], i: -1, pps: 4, wave: null, lines: [], dur: 0, tab: "clips", drag: null, inAt: null, want: new Set()};
+const PK_MAX = 10, pkT = t => { t = Math.max(0, t); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = (t % 60).toFixed(1).padStart(4, "0"); return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + s; };
+const pkParse = v => { const p = String(v).trim().split(":").map(Number); return !v.trim() || p.length > 3 || p.some(isNaN) ? NaN : p.reduce((a, b) => a * 60 + b, 0); };
+const pkBad = c => c.end - c.start < 3 || c.end - c.start > 180;
+const pkV = () => $("#pkVid"), pkNow = () => pkV()?.currentTime || 0;
+try { S.byHand = !!localStorage.getItem("byHand"); } catch {}
+async function openPicker(jid) {
+  const dlg = $("#pickdlg"), j = jobOf(jid); if (!j) return;
+  Object.assign(PK, {jid, parts: [], i: -1, wave: null, lines: [], dur: 0, tab: "clips", inAt: null, style: j.options?.style || "bounce", layout: j.options?.layout || "blur", captions: j.options?.captions !== false});
+  dlg.innerHTML = `<div class="pk-wait"><i class="spin"></i><b id="pkMsg">Getting the video ready</b><p class="sub">The first time, the whole video is fetched. It is quicker after that.</p><button class="btn" data-pk="close">Do this later</button></div>`;
+  if (!dlg.open) dlg.showModal();
+  for (;;) {
+    let r; try { r = await api(`/api/jobs/${jid}/pick`); } catch (e) { r = {state: "error", msg: e.message}; }
+    if (PK.jid !== jid || !dlg.open) return;
+    if (r.state === "ready") { PK.dur = r.duration; PK.lines = r.lines || []; PK.title = r.title; break; }
+    if (r.state === "error") { dlg.innerHTML = `<div class="pk-wait"><b>That video could not be opened</b><p class="sub" style="max-width:520px">${esc(r.msg)}</p><button class="btn" data-pk="close">Close</button></div>`; return; }
+    if ($("#pkMsg")) $("#pkMsg").textContent = r.msg + "…";
+    await new Promise(z => setTimeout(z, 1000));
+  }
+  dlg.innerHTML = `<div class="pk"><div class="pk-h"><button class="btn icon ghost" data-pk="close" aria-label="Close">${ic("x")}</button><b>${esc(PK.title || j.source.name)}</b><span class="sub" id="pkN"></span></div>
+    <div class="pk-v"><video id="pkVid" src="/api/jobs/${jid}/video" playsinline preload="auto"></video></div>
+    <div class="pk-s"><div class="pk-tabs"${PK.lines.length ? "" : ' style="display:none"'}><button data-pk="tab" data-v="clips" aria-pressed="true">Your clips</button><button data-pk="tab" data-v="words" aria-pressed="false">What is said</button></div>
+      <div class="pk-l" id="pkL"></div>
+      <div class="pk-o"><div class="two"><label class="f">Caption style<select id="pkStyle">${opts(S.status.styles, PK.style)}</select></label><label class="f">Layout<select id="pkLay">${opts(S.status.layouts, PK.layout)}</select></label></div>
+        <label class="sw"><input type="checkbox" id="pkCap" ${PK.captions ? "checked" : ""}>Generate captions</label>
+        <button class="btn primary" data-pk="make" id="pkGo">${ic("scissors")}<span></span></button></div></div>
+    <div class="pk-t"><div class="pk-b"><button class="btn primary play" data-pk="play" aria-label="Play or pause" title="Play or pause (Space)" id="pkPlay"></button><span class="pt" id="pkTime"></span>
+        <button class="btn sm" data-pk="in" title="The clip starts at the line (I)">Clip starts here</button><button class="btn sm" data-pk="out" title="The clip ends at the line (O)">Clip ends here</button>
+        <button class="btn sm" data-pk="add" title="Add a 30 second clip at the line (A)">${ic("plus")}<span class="long">Add 30 seconds</span></button><span class="grow"></span>
+        <button class="btn sm icon ghost" data-pk="zout" aria-label="Zoom out">${ic("minus")}</button><input type="range" id="pkZoom" min="0" max="100" value="0" aria-label="Zoom"><button class="btn sm icon ghost" data-pk="zin" aria-label="Zoom in">${ic("plus")}</button></div>
+      <div class="pk-sc" id="pkSc"><div class="pk-in" id="pkIn"><canvas id="pkCv"></canvas><div id="pkR"></div><i class="pk-p" id="pkP"></i></div></div></div></div>`;
+  fetch(`/api/jobs/${jid}/wave`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b && PK.jid === jid) { PK.wave = new Uint8Array(b); pkDraw(); } }).catch(() => {});
+  const v = pkV(), sc = $("#pkSc"), inn = $("#pkIn"), icon = () => { $("#pkPlay").innerHTML = v.paused ? `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>` : `<svg viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>`; };
+  icon(); let raf = 0; const loop = () => { pkHead(true); if (!v.paused && v.isConnected) raf = requestAnimationFrame(loop); };
+  v.addEventListener("play", () => { icon(); cancelAnimationFrame(raf); loop(); }); v.addEventListener("pause", () => { icon(); pkHead(); }); v.addEventListener("seeked", () => pkHead()); v.addEventListener("click", () => pkAct("play"));
+  v.addEventListener("loadedmetadata", () => { if (isFinite(v.duration) && v.duration > 0) PK.dur = v.duration; PK.pps = pkMin(); pkDraw(); pkList(); });
+  v.addEventListener("timeupdate", () => { if (PK.stop && v.currentTime >= PK.stop) { v.pause(); PK.stop = 0; } if (PK.tab === "words") pkWordNow(); });
+  sc.addEventListener("scroll", pkDraw, {passive: true});
+  sc.addEventListener("wheel", e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); pkZoom(PK.pps * (e.deltaY < 0 ? 1.25 : .8), (e.clientX - sc.getBoundingClientRect().left + sc.scrollLeft) / PK.pps); } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.preventDefault(); sc.scrollLeft += e.deltaY; } }, {passive: false});
+  $("#pkZoom").oninput = e => pkZoom(pkMin() * Math.pow(120 / pkMin(), e.target.value / 100));
+  inn.addEventListener("pointerdown", e => { if (e.button) return; const el = e.target.closest(".pk-r"), x = e.clientX - inn.getBoundingClientRect().left; PK.stop = 0; e.preventDefault(); document.activeElement?.blur?.();
+    if (!el) { PK.drag = {m: "scrub"}; pkSeek(x / PK.pps); }
+    else { const k = +el.dataset.k, r = el.getBoundingClientRect(), g = Math.min(12, r.width / 3), c = PK.parts[k]; PK.i = k; PK.drag = {m: e.clientX - r.left < g ? "l" : r.right - e.clientX < g ? "r" : "m", x, a: c.start, b: c.end, c}; pkList(); pkDraw(); }
+    inn.setPointerCapture(e.pointerId); });
+  inn.addEventListener("pointermove", e => { const D = PK.drag; if (!D) return; const x = e.clientX - inn.getBoundingClientRect().left; if (D.m === "scrub") return pkSeek(x / PK.pps);
+    if (!D.on && Math.abs(x - D.x) < 3) return; D.on = true; const d = (x - D.x) / PK.pps, c = D.c, n = pkNow(), near = t => Math.abs(t - n) * PK.pps < 8 ? n : t;
+    if (D.m === "m") { const len = D.b - D.a; c.start = Math.max(0, Math.min(PK.dur - len, D.a + d)); c.end = c.start + len; }
+    else if (D.m === "l") c.start = Math.max(0, Math.min(D.b - 3, near(D.a + d)), D.b - 180); else c.end = Math.min(PK.dur, Math.max(D.a + 3, near(D.b + d)), D.a + 180);
+    pkDraw(); pkList(); });
+  const up = () => { const D = PK.drag; PK.drag = null; if (D?.c) { if (!D.on) pkSeek(D.c.start); else if (D.m === "r") pkSeek(D.c.end - .05); else pkSeek(D.c.start); pkSort(D.c); } };
+  inn.addEventListener("pointerup", up); inn.addEventListener("pointercancel", up);
+  pkList(); pkDraw();
+}
+const pkMin = () => Math.max(.02, (($("#pkSc")?.clientWidth || 800) - 10) / (PK.dur || 1));
+function pkZoom(p, at = pkNow()) { const sc = $("#pkSc"), x = at * PK.pps - sc.scrollLeft; PK.pps = Math.max(pkMin(), Math.min(120, p)); $("#pkIn").style.width = Math.max(sc.clientWidth, PK.dur * PK.pps) + "px"; sc.scrollLeft = at * PK.pps - (x < 0 || x > sc.clientWidth ? sc.clientWidth / 2 : x); pkDraw(); }
+function pkSeek(t) { const v = pkV(); if (v) { v.currentTime = Math.max(0, Math.min(PK.dur - .05, t)); pkHead(); } }
+function pkHead(follow) { const p = $("#pkP"), sc = $("#pkSc"); if (!p) return; const t = pkNow(), x = t * PK.pps; p.style.transform = `translateX(${x}px)`; $("#pkTime").innerHTML = `<b>${pkT(t)}</b> / ${pkT(PK.dur)}`; if (follow && (x < sc.scrollLeft || x > sc.scrollLeft + sc.clientWidth - 50)) sc.scrollLeft = Math.max(0, x - 50); }
+let PKR = 0; function pkDraw() { if (PKR) return; PKR = requestAnimationFrame(() => { PKR = 0; const sc = $("#pkSc"), cv = $("#pkCv"); if (!sc) return;
+  const w = sc.clientWidth, l = sc.scrollLeft, H = 100, dpr = devicePixelRatio || 1, cs = getComputedStyle(document.documentElement), col = n => cs.getPropertyValue(n).trim(), g = cv.getContext("2d");
+  $("#pkIn").style.width = Math.max(w, PK.dur * PK.pps) + "px"; cv.style.width = w + "px"; cv.style.height = H + "px"; cv.width = w * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600].find(s => s * PK.pps >= 66) || 7200, sub = step / 5; g.font = "10.5px " + getComputedStyle(document.body).fontFamily; g.fillStyle = col("--og-muted"); g.strokeStyle = col("--og-line2"); g.beginPath();
+  for (let i = Math.floor(l / PK.pps / sub); i * sub * PK.pps < l + w; i++) { const x = Math.round(i * sub * PK.pps - l) + .5; g.moveTo(x, 22); g.lineTo(x, i % 5 ? 18 : 13); if (i % 5 === 0) g.fillText(fmtLen(i * sub), x + 4, 11); } g.stroke();
+  g.fillStyle = col("--og-raise"); g.fillRect(0, 26, Math.min(w, PK.dur * PK.pps - l), 72);
+  if (PK.wave) { g.fillStyle = col("--og-acc-ink"); g.globalAlpha = .75; const n = PK.wave.length; for (let x = 0; x < Math.min(w, PK.dur * PK.pps - l); x += 2) { const a = Math.floor((x + l) / PK.pps * 20), b = Math.max(a + 1, Math.floor((x + 2 + l) / PK.pps * 20)), st = Math.max(1, Math.floor((b - a) / 40)); let m = 0; for (let i = a; i < b && i < n; i += st) if (PK.wave[i] > m) m = PK.wave[i]; const h = Math.max(1, m / 255 * 64); g.fillRect(x, 62 - h / 2, 1.4, h); } g.globalAlpha = 1; }
+  if (PK.inAt !== null) { const x = PK.inAt * PK.pps - l, x2 = pkNow() * PK.pps - l; g.fillStyle = col("--og-ok"); g.globalAlpha = .25; if (x2 > x) g.fillRect(x, 26, x2 - x, 72); g.globalAlpha = 1; g.fillRect(x, 24, 2, 76); }
+  $("#pkR").innerHTML = PK.parts.map((c, k) => `<div class="pk-r${k === PK.i ? " on" : ""}${pkBad(c) ? " bad" : ""}" data-k="${k}" style="left:${c.start * PK.pps}px;width:${Math.max(6, (c.end - c.start) * PK.pps)}px"><span>${k + 1}</span></div>`).join("");
+  $("#pkZoom").value = Math.log(PK.pps / pkMin()) / Math.log(120 / pkMin()) * 100 || 0; pkHead(); }); }
+function pkSort(c) { PK.parts.sort((a, b) => a.start - b.start); PK.i = PK.parts.indexOf(c); pkList(); pkDraw(); }
+function pkList() { const box = $("#pkL"); if (!box) return; const n = PK.parts.length, bad = PK.parts.some(pkBad);
+  $("#pkN").textContent = `${n} of ${PK_MAX} clips`; $("#pkGo").disabled = !n || bad; $("#pkGo span").textContent = n ? `Make ${n} clip${n === 1 ? "" : "s"}` : "Choose a part first";
+  $$(".pk-tabs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === PK.tab)));
+  if (PK.tab === "words") { box.innerHTML = PK.lines.map((l, k) => `<button class="pk-w" data-pk="word" data-k="${k}"><small>${fmtLen(l.s)}</small>${esc(l.t)}</button>`).join(""); return pkWordNow(); }
+  box.innerHTML = PK.parts.map((c, k) => `<div class="pk-c${k === PK.i ? " on" : ""}${pkBad(c) ? " bad" : ""}" data-pk="sel" data-k="${k}"><i>${k + 1}</i><div class="tm"><input data-t="start" value="${pkT(c.start)}" aria-label="Clip ${k + 1} starts"><span>–</span><input data-t="end" value="${pkT(c.end)}" aria-label="Clip ${k + 1} ends"><em>${c.end - c.start < 3 ? "too short" : c.end - c.start > 180 ? "over 3 min" : Math.round(c.end - c.start) + " s"}</em></div>
+    <button data-pk="del" data-k="${k}" aria-label="Remove clip ${k + 1}" title="Remove">${ic("trash")}</button></div>`).join("") || `<div class="pk-e">Play the video. Where a good part begins, press <b>Clip starts here</b>. Where it finishes, press <b>Clip ends here</b>.<br><br>Do this for up to ${PK_MAX} clips. Drag the edges on the timeline to adjust them.<br><br>Keys: <b>Space</b> play, <b>I</b> start, <b>O</b> end, <b>A</b> add 30 seconds, arrows move the line.</div>`; }
+function pkWordNow() { const t = pkNow(); let k = -1; PK.lines.forEach((l, i) => { if (l.s <= t) k = i; }); if (k === PK.wk) return; PK.wk = k; $$("#pkL .pk-w").forEach((b, i) => { b.classList.toggle("now", i === k); if (i === k) b.scrollIntoView({block: "nearest"}); }); }
+function pkAddPart(a, b) { if (PK.parts.length >= PK_MAX) return toast(`Up to ${PK_MAX} clips can be made from one video at a time.`, "bad"); a = Math.max(0, a); b = Math.min(PK.dur, b); if (b - a < 3) a = Math.max(0, b - 3); const c = {start: Math.round(a * 100) / 100, end: Math.round(b * 100) / 100}; PK.parts.push(c); PK.tab = "clips"; pkSort(c); }
+async function pkAct(a, d = {}) {
+  const v = pkV(), t = pkNow(), c = PK.parts[PK.i];
+  if (a === "close") { if (PK.parts.length && !await ask("Leave without making the clips?", "The parts you chose will be forgotten.", "Leave")) return; PK.jid = null; $("#pickdlg").close(); return; }
+  if (a === "play") { PK.stop = 0; return v.paused ? v.play().catch(() => {}) : v.pause(); }
+  if (a === "in") { if (c && t > c.start - 90 && t < c.end - 3 && PK.inAt === null && (t >= c.start || c.end - t <= 180)) { c.start = t; return pkSort(c); } PK.inAt = t; PK.i = -1; pkList(); toast("Good. Now go to where it finishes and press Clip ends here."); return pkDraw(); }
+  if (a === "out") { if (PK.inAt !== null) { const s = PK.inAt; if (t - s < 3) return toast("A clip has to be at least 3 seconds long.", "bad"); if (t - s > 180) return toast("A clip can be up to 3 minutes long.", "bad"); PK.inAt = null; return pkAddPart(s, t); }
+    if (c && t > c.start + 3 && t - c.start <= 180) { c.end = t; return pkSort(c); } return toast("Press Clip starts here first.", "bad"); }
+  if (a === "add") return pkAddPart(t, t + 30);
+  if (a === "del") { PK.parts.splice(+d.k, 1); PK.i = -1; pkList(); return pkDraw(); }
+  if (a === "sel") { PK.i = +d.k; const p = PK.parts[PK.i]; pkSeek(p.start); PK.stop = p.end; v.play().catch(() => {}); pkList(); return pkDraw(); }
+  if (a === "tab") { PK.tab = d.v; PK.wk = -2; return pkList(); }
+  if (a === "word") return pkSeek(PK.lines[+d.k].s);
+  if (a === "zin") return pkZoom(PK.pps * 1.5); if (a === "zout") return pkZoom(PK.pps / 1.5);
+  if (a === "make") { const b = $("#pkGo"); b.disabled = true; try { const r = await send(`/api/jobs/${PK.jid}/clips`, {clips: PK.parts.map(p => ({start: p.start, end: p.end})), style: $("#pkStyle").value, layout: $("#pkLay").value, captions: $("#pkCap").checked}); PK.parts = []; PK.jid = null; $("#pickdlg").close(); toast(`${r.added} clip${r.added === 1 ? " is" : "s are"} being made.`, "ok"); if (!$("#jobs")) go("library"); tick(); } catch (e) { toast(e.message, "bad"); b.disabled = false; } }
+}
+$("#pickdlg").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (!b || (b.dataset.pk === "sel" && e.target.closest("input"))) return; pkAct(b.dataset.pk, b.dataset); });
+$("#pickdlg").addEventListener("change", e => { const f = e.target.dataset.t; if (!f) return; const k = +e.target.closest(".pk-c").dataset.k, c = PK.parts[k], v = pkParse(e.target.value); if (!isNaN(v)) { c[f] = Math.max(0, Math.min(PK.dur, v)); if (c.end <= c.start) { if (f === "start") c.end = Math.min(PK.dur, c.start + 15); else c.start = Math.max(0, c.end - 15); } } pkSort(c); });
+$("#pickdlg").addEventListener("cancel", e => { e.preventDefault(); pkAct("close"); });
+$("#pickdlg").addEventListener("close", () => { $("#pickdlg").innerHTML = ""; PK.jid = null; });
+document.addEventListener("keydown", e => { if (!pkV() || $("#formdlg").open || /^(INPUT|SELECT)$/.test(e.target.tagName) && e.target.type !== "range" && e.target.type !== "checkbox" || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), go = a => { e.preventDefault(); pkAct(a, {k: PK.i}); };
+  if (e.code === "Space") return go("play"); if (k === "i") return go("in"); if (k === "o") return go("out"); if (k === "a") return go("add"); if (k === "delete" && PK.i >= 0) return go("del"); if (k === "arrowleft" || k === "arrowright") { e.preventDefault(); pkSeek(pkNow() + (k === "arrowleft" ? -1 : 1) * (e.shiftKey ? 5 : 1)); } });
+addEventListener("resize", () => { if (pkV()) { PK.pps = Math.max(pkMin(), PK.pps); pkDraw(); } });
+/* a video sent with "I pick the parts" opens the picker by itself once it is ready, if nothing else is open */
+function pkWanted() { for (const id of [...PK.want]) { const j = jobOf(id); if (!j) continue; if (j.status === "error") { PK.want.delete(id); continue; } if (j.status === "done") { PK.want.delete(id); if (!document.querySelector("dialog[open]") && !document.hidden) openPicker(id); } } }
+
 /* ============================================================ render + polling */
 function render() {
   drawShell(); drawJobs(); drawStream(); drawSelBar();
   if (S.view === "overview") drawOverview();
   if ($("#clog")) drawLog();
   if (D.jid) drawClipDlg(false);
+  pkWanted();
 }
 async function tick() {
   try {
@@ -2722,6 +2872,8 @@ document.addEventListener("click", async e => {
       await send("/api/account/delete", {confirm: typed});
       location.href = "/"; return;
     }
+    if (a === "handpick") return openPicker(d.j);
+    if (a === "who") { S.byHand = d.v === "me"; $("#addform").classList.toggle("byhand", S.byHand); $$(".who button").forEach(x => x.setAttribute("aria-pressed", String((x.dataset.v === "me") === S.byHand))); drawAtt(); try { localStorage.setItem("byHand", S.byHand ? "1" : ""); } catch {} return; }
     if (a === "deljob") {
       if (!await ask("Delete this video?", "The video and all of its clips are permanently deleted. This cannot be undone.", "Delete", true)) return;
       await api(`/api/jobs/${d.j}`, {method:"DELETE"}); toast("Deleted"); return tick();
