@@ -9,6 +9,7 @@ APP = os.path.join(HERE, "app")                     # all of the app's code and 
 CK = os.path.join(APP, "clipping", "engine")
 datas = [
     (os.path.join(APP, "ui.html"), "."),
+    (os.path.join(APP, "assets"), "assets"),   # the window and taskbar icon
     (os.path.join(APP, "core", "lang_packs"), os.path.join("core", "lang_packs")),
 ]
 if os.path.exists(os.path.join(APP, "core", "build_info.json")):   # version + update source, written by packaging/stamp_build.py
