@@ -1102,6 +1102,13 @@ html.grabhawk .tiles .tile:hover::after{opacity:1}
 .pk-p{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;background:var(--og-text);pointer-events:none;z-index:3}.pk-p::before{content:"";position:absolute;top:0;left:-5px;border:6px solid transparent;border-top:9px solid var(--og-text);border-bottom:0}
 .pk-wait{display:grid;place-items:center;height:100vh;text-align:center;gap:12px;align-content:center}.pk-wait .spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--og-line2);border-top-color:var(--og-accent);animation:pkspin .9s linear infinite}@keyframes pkspin{to{transform:rotate(1turn)}}
 @media (max-width:760px){.pk{grid-template:"h" 52px "v" minmax(150px,38vh) "t" auto "s" minmax(0,1fr) / minmax(0,1fr)}.pk-s{border-left:0;border-top:1px solid var(--og-line)}.pk-tabs{padding:5px}.pk-b .long{display:none}}
+.cap-prev{background:linear-gradient(140deg,#3f5a66,#27303f 55%,#4a3444)!important;-webkit-text-stroke:0!important}
+.cappick{display:block}.capbtn{width:100%;display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:12px;border:1px solid var(--og-line2,var(--line));background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.capbtn:disabled{opacity:.5;cursor:default}.capbtn .cap-prev{width:104px;height:38px;flex:none}.capbtn .cap-prev>span{font-size:14px!important}.capbtn .cn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capbtn>svg{width:14px;height:14px;flex:none}
+.pk-o .capbtn{gap:7px}.pk-o .capbtn .cap-prev{width:58px;height:32px}.pk-o .capbtn .cap-prev>span{font-size:9.5px!important;-webkit-text-stroke-width:1.5px!important}
+.capdlg{width:min(860px,calc(100vw - 40px));max-height:calc(100vh - 60px);border:1px solid var(--og-line2,var(--line));border-radius:18px;padding:16px;background:var(--og-panel,var(--panel));color:inherit;overflow:auto}.capdlg::backdrop{background:rgba(0,0,0,.6)}
+.cd-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tiles3.capall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tiles3[aria-labelledby="o_style_label"]{max-height:268px;overflow:auto;padding:2px}
 </style>
 </head>
 <body>
@@ -1697,12 +1704,27 @@ function drawAdd(variant) {
   drawAtt();
 }
 const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
-const CAP_LOOK = {bounce:{font:"'Archivo Black'", hl:"#FFFF00", up:true}, hype:{font:"Anton", hl:"#FF3C3C", up:true}, clean:{font:"Poppins", hl:"#6BD7FF", up:false, w:800}};
+const CAPF = new Set();
 function capPrev(k) {
-  const s = CAP_LOOK[k] || {font:"inherit", hl:"#C6F432", up:true};
-  const t = s.up ? ["CLIP", "THIS"] : ["Clip", "this"];
-  return `<span class="cap-prev" style="font-family:${s.font},sans-serif;font-weight:${s.w || 400}">${t[0]}&nbsp;<b style="color:${s.hl}">${t[1]}</b></span>`;
+  const l = S.status.looks?.[k]; if (!l) return `<span class="cap-prev">Clip&nbsp;<b>this</b></span>`;
+  if (!CAPF.has(l.font)) { CAPF.add(l.font); try { const f = new FontFace(l.font, `url("/capfont/${encodeURIComponent(l.font)}")`); document.fonts.add(f); f.load().catch(() => {}); } catch {} }
+  const t = l.upper ? ["CLIP", "THIS"] : ["Clip", "this"];
+  const sh = l.glow ? `0 0 .14em ${l.glow},0 0 .34em ${l.glow},0 0 .6em ${l.glow}` : l.shadow ? `.09em .09em 0 ${l.shadow},.05em .05em 0 ${l.shadow}` : "none";
+  const word = l.box ? `background:${l.box};border-radius:.12em;padding:.02em .16em;-webkit-text-stroke:0;color:${l.active}` : `color:${l.active}`;
+  return `<span class="cap-prev"><span style="font-family:'${l.font}',sans-serif;font-weight:400;font-size:18px;color:${l.base};-webkit-text-stroke:${l.line ? "3px " + l.ink : "0"};paint-order:stroke fill;text-shadow:${sh};display:inline-flex;gap:.28em;align-items:center${l.bar ? `;background:${l.bar};padding:.14em .4em;border-radius:.16em` : ""}"><span>${t[0]}</span><b style="font-weight:400;${word}">${t[1]}</b></span></span>`;
 }
+/* every "Caption style" box shows its look: a button with a picture that opens the whole gallery */
+function capPick(attrs, val, off) {
+  return `<span class="cappick"><input type="hidden" ${attrs} value="${esc(val)}" data-caption-style ${off ? "disabled" : ""}><button type="button" class="capbtn" data-capopen="1" data-caption-style ${off ? "disabled" : ""} aria-haspopup="dialog">${capPrev(val)}<span class="cn">${esc(S.status.styles[val] || val)}</span>${ic("caret")}</button></span>`;
+}
+function capGallery(btn) {
+  const box = btn.closest(".cappick"), inp = box.querySelector("input"), d = document.createElement("dialog"); d.className = "capdlg";
+  d.innerHTML = `<div class="cd-h"><b>Caption style</b><button class="btn icon ghost" data-x="1" aria-label="Close">${ic("x")}</button></div><div class="tiles3 capall">${Object.entries(S.status.styles).map(([k, l]) => `<button type="button" class="tile-o" data-k="${esc(k)}" aria-pressed="${k === inp.value}">${capPrev(k)}${esc(l)}</button>`).join("")}</div>`;
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-x]")) return d.close(); const b = e.target.closest("[data-k]"); if (!b) return;
+    inp.value = b.dataset.k; btn.innerHTML = `${capPrev(b.dataset.k)}<span class="cn">${esc(S.status.styles[b.dataset.k])}</span>${ic("caret")}`; inp.dispatchEvent(new Event("change", {bubbles: true})); inp.dispatchEvent(new Event("input", {bubbles: true})); d.close(); });
+  d.addEventListener("close", () => { d.remove(); btn.focus(); }); document.body.appendChild(d); d.showModal(); d.querySelector('[aria-pressed="true"]')?.scrollIntoView({block: "center"});
+}
+document.addEventListener("click", e => { const b = e.target.closest("[data-capopen]"); if (b) { e.preventDefault(); capGallery(b); } });
 function picker(id, aria, items, val) {
   const cur = items.find(x => String(x.v) === String(val)) || items[0];
   const av = x => x.img ? `<img class="av" src="${x.img}" alt="">` : `<span class="av">${x.icon ? ic(x.icon) : esc((x.label || "?").trim().slice(0, 1).toUpperCase())}</span>`;
@@ -2176,7 +2198,7 @@ function drawCreatorForm() {
       </div></div>
     <div class="card"><h2>Clips</h2><p class="help">How this creator's clips look.</p>
       <div class="fields"><label class="sw span"><input type="checkbox" data-k="captions" data-caption-toggle ${c.captions === false ? "" : "checked"}>Generate captions</label>
-        <label class="f">Caption style<select data-k="style" data-caption-style ${c.captions === false ? "disabled" : ""}>${opts(S.status.styles, c.style)}</select></label>
+        <label class="f">Caption style${capPick('data-k="style"', c.style, c.captions === false)}</label>
         <label class="f">Layout<select data-k="layout">${opts(S.status.layouts, c.layout)}</select></label>
         <label class="f">Niche<select data-k="niche">${opts(S.status.niches || {auto: "Auto"}, c.niche || "auto")}</select><small class="sub" style="font-weight:400">Tells the AI what a good clip looks like for this kind of channel.</small></label>
         <label class="f span">Your notes for the AI<textarea data-k="niche_notes" rows="2" maxlength="600" placeholder="For example: clip his reactions to donations, skip the gameplay menus">${esc(c.niche_notes || "")}</textarea><small class="sub" style="font-weight:400">Optional. What to look for or skip. With Custom niche, this is the whole brief.</small></label>
@@ -2525,7 +2547,7 @@ function drawClipDlg(full) {
         <h3>On the video</h3>
         <label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
         <label class="sw"><input type="checkbox" data-f="captions" data-caption-toggle ${c.captions === false ? "" : "checked"}>Generate captions</label>
-        <div class="two"><label class="f">Caption style<select data-f="style" data-caption-style ${c.captions === false ? "disabled" : ""}>${opts(S.status.styles, c.style)}</select></label>
+        <div class="two"><label class="f">Caption style${capPick('data-f="style"', c.style, c.captions === false)}</label>
           <label class="f">Layout<select data-f="layout">${opts(S.status.layouts, c.layout)}</select></label></div>
         <div class="two"><label class="f">Start (seconds)<input data-f="start" type="number" step="0.5" value="${c.start}"></label>
           <label class="f">End (seconds)<input data-f="end" type="number" step="0.5" value="${c.end}"></label></div>
@@ -2573,7 +2595,7 @@ async function openPicker(jid) {
     <div class="pk-v"><video id="pkVid" src="/api/jobs/${jid}/video" playsinline preload="auto"></video></div>
     <div class="pk-s"><div class="pk-tabs"${PK.lines.length ? "" : ' style="display:none"'}><button data-pk="tab" data-v="clips" aria-pressed="true">Your clips</button><button data-pk="tab" data-v="words" aria-pressed="false">What is said</button></div>
       <div class="pk-l" id="pkL"></div>
-      <div class="pk-o"><div class="two"><label class="f">Caption style<select id="pkStyle">${opts(S.status.styles, PK.style)}</select></label><label class="f">Layout<select id="pkLay">${opts(S.status.layouts, PK.layout)}</select></label></div>
+      <div class="pk-o"><div class="two"><label class="f">Caption style${capPick('id="pkStyle"', PK.style, false)}</label><label class="f">Layout<select id="pkLay">${opts(S.status.layouts, PK.layout)}</select></label></div>
         <label class="sw"><input type="checkbox" id="pkCap" ${PK.captions ? "checked" : ""}>Generate captions</label>
         <button class="btn primary" data-pk="make" id="pkGo">${ic("scissors")}<span></span></button></div></div>
     <div class="pk-t"><div class="pk-b"><button class="btn primary play" data-pk="play" aria-label="Play or pause" title="Play or pause (Space)" id="pkPlay"></button><span class="pt" id="pkTime"></span>
