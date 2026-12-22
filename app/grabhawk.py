@@ -535,6 +535,8 @@ class Handler(BaseHTTPRequestHandler):
                 return {"ok": False, "msg": "The install failed: " + (tail[-1][:200] if tail else "check your internet connection.")}
             clipping.restart()
             return {"ok": True, "msg": "Installed. Starting the clip studio…"}
+        elif path == "/api/clip_from":   # a finished file goes to the clip studio by a one-time key; the studio's page never sees its path
+            return clipping.hand_file(d.get("path"))
         elif path == "/api/clipping_open":
             # A link clicked inside the clip studio: websites and account sign-ins open in the computer's browser.
             url = str(d.get("url") or "").strip()
