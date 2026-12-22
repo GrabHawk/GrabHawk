@@ -256,6 +256,66 @@ def open_window(url, title, box, folder, settings, busy, saved, page_seen, log):
     win.events.shown += shown
     WIN = win
     threading.Thread(target=guard, daemon=True).start()
+    if os.environ.get("GRABHAWK_CHECK_PORT"):
+        def lab():
+            f = os.path.join(folder, "lab.txt")
+            while True:
+                time.sleep(0.2)
+                if not os.path.exists(f):
+                    continue
+                todo = open(f).read().strip()
+                os.remove(f)
+                try:
+                    from System import Action
+                    from System.Drawing import Size
+                    from System.Reflection import BindingFlags
+                    import System.Windows.Forms as WF
+                    form, view = win.native, win.native.browser.webview
+
+                    def ctl():
+                        t = view.GetType()
+                        out = []
+                        while t is not None:
+                            for x in t.GetFields(BindingFlags.NonPublic | BindingFlags.Instance):
+                                if "ontroller" in x.Name:
+                                    out.append((x.Name, x.GetValue(view)))
+                            t = t.BaseType
+                        return out
+
+                    def run():
+                        if todo == "info":
+                            log(f"lab info form {form.WindowState} {form.Visible} {form.ClientSize} view {view.Visible} {view.Bounds} {view.Handle} ctl {[(n, getattr(c, 'IsVisible', None), str(getattr(c, 'Bounds', None))) for n, c in ctl()]}")
+                        elif todo == "blink":
+                            view.Visible = False
+                            WF.Application.DoEvents()
+                            view.Visible = True
+                        elif todo == "isvisible":
+                            for n, c in ctl():
+                                if c is not None:
+                                    c.IsVisible = False
+                                    WF.Application.DoEvents()
+                                    c.IsVisible = True
+                        elif todo == "notify":
+                            for n, c in ctl():
+                                if c is not None:
+                                    c.NotifyParentWindowPositionChanged()
+                        elif todo == "zero":
+                            view.Dock = getattr(WF.DockStyle, "None")
+                            view.Size = Size(10, 10)
+                            WF.Application.DoEvents()
+                            view.Dock = WF.DockStyle.Fill
+                        elif todo == "front":
+                            view.BringToFront()
+                            form.Refresh()
+                        elif todo == "readd":
+                            form.Controls.Remove(view)
+                            WF.Application.DoEvents()
+                            form.Controls.Add(view)
+                    form.Invoke(Action(run))
+                    log(f"lab {todo} done")
+                except Exception as ex:
+                    log(f"lab {todo}: {type(ex).__name__}: {str(ex)[:200]}")
+        threading.Thread(target=lab, daemon=True).start()
     try:
         webview.start(gui="edgechromium", private_mode=False, storage_path=os.path.join(folder, "webview"))
     except BaseException as ex:  # noqa: BLE001
