@@ -220,7 +220,7 @@ input[type=color]{width:42px;height:34px;padding:2px;border-radius:8px;border:1p
 .prevbox img{display:block;max-width:100%;border-radius:10px;border:1px solid var(--line)}
 .clip.sel{border-color:var(--acc-ink)}
 
-.skip{position:absolute;left:-999px;top:8px;z-index:200;padding:10px 16px;border-radius:10px;background:var(--btn);color:var(--onacc);font-weight:700;text-decoration:none}.skip:focus{left:8px}
+.skip{position:absolute;left:-999px;top:8px;z-index:200;padding:10px 16px;border-radius:10px;background:var(--btn);color:var(--onacc);font-weight:700;text-decoration:none}.kbd .skip:focus{left:8px}
 html[data-mode=pro] .easyonly{display:none!important}
 html[data-mode=easy] #btnMore,html[data-mode=easy] .promo,html[data-mode=easy] .feats,
 html[data-mode=easy] .card:has(#tl),html[data-mode=easy] .card:has(#gen_seg),html[data-mode=easy] .card:has(#ht_go),html[data-mode=easy] .card:has(#o2_fmt),html[data-mode=easy] #sb_saved{display:none!important}
@@ -296,8 +296,8 @@ label.tg.need{outline:2px solid var(--accent,#f05a1a);outline-offset:4px;border-
 .tiles6{grid-template-columns:repeat(2,1fr)}.bigtile[data-tile=files]{grid-column:1/-1;padding:14px 20px;background:transparent}@media (max-width:640px){.tiles6{grid-template-columns:1fr}}
 .sec2 h2.h3{font-size:15px;font-weight:650;margin:0}.foot,.foot span{color:var(--muted)}
 /* ---- Clip studio */
-@font-face{font-family:"OG Poppins";src:url(/api/font?f=poppins) format("truetype");font-weight:800;font-display:swap}
-@font-face{font-family:"OG Anton";src:url(/api/font?f=anton) format("truetype");font-display:swap}
+@font-face{font-family:"OG Poppins";src:url("/capfont?f=Poppins%20ExtraBold") format("truetype");font-weight:800;font-display:swap}
+@font-face{font-family:"OG Anton";src:url("/capfont?f=Anton") format("truetype");font-display:swap}
 /* ---- Clips: the clip studio's screen fills the page */
 #p-clips{max-width:none;padding:0}
 .main[data-page=clips]{overflow:hidden}
@@ -2233,6 +2233,8 @@ $('themeSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sett
 $('swatches').onclick=e=>{const b=e.target.closest('.swa');if(!b)return;S.settings.accent=b.dataset.acc;applyTheme();api('settings',{accent:b.dataset.acc})};
 $('s_fx').onchange=()=>{S.settings.fx=$('s_fx').value;applyTheme();api('settings',{fx:S.settings.fx})};
 
+/* the skip link is for people who move with the Tab key; when a window comes back Windows can put the focus on it by itself */
+addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kbd')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
 /* ---------- navigation ---------- */
 function showPage(n){if(!$('p-'+n))n='home';document.querySelector('.main').dataset.page=n;if(typeof pageAnim==='function')setTimeout(()=>pageAnim(n));if(n==='subtitles'&&typeof sbEngine==='function'){sbEngine();if(!SB.path)edDraft();else setTimeout(()=>{edFit();tlDraw()},60)}else if(typeof PV!=='undefined'&&!PV.paused)PV.pause();if(n==='clips')ckOpen();if(n==='history'&&typeof glideAll==='function')setTimeout(glideAll,30);if(n==='home'&&S&&typeof homeNext==='function')homeNext();if(typeof ckSub==='function')ckSub();$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('.nav[data-page]').forEach(b=>{const on=b.dataset.page===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   const h=document.querySelector('#p-'+n+' h1, #p-'+n+' h2');if(h&&window.__ready){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
