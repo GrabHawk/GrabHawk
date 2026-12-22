@@ -477,6 +477,23 @@ body{overflow-x:clip}
 .up{animation:up 1s var(--ease) both;animation-delay:var(--d,0s)}
 @keyframes up{from{opacity:0;transform:translateY(18px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+
+.lkhead{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-top:72px;flex-wrap:wrap}
+.lkhead h3{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;margin:8px 0 0;line-height:1.15}
+.lkin{position:relative;display:block;width:min(420px,100%)}
+.lkin input{width:100%;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit;font-family:inherit;font-weight:600;font-size:16px;padding:0 84px 0 18px;transition:border-color .2s,box-shadow .2s}
+.lkin input:focus{outline:0;border-color:#f2541b;box-shadow:0 0 0 4px rgba(242,84,27,.18)}
+.lkin i{position:absolute;right:10px;top:50%;translate:0 -50%;font-size:12px;font-weight:600;line-height:1;font-style:normal;color:#ffb08d;background:rgba(242,84,27,.16);border-radius:8px;padding:8px 10px;pointer-events:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.looks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px;min-height:470px}
+.lk{position:relative;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);height:150px;display:grid;place-items:center;padding:8px 14px 26px;text-align:center;isolation:isolate}
+.lk::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 70% at 25% 20%,rgba(255,255,255,.16),transparent 70%),var(--bg0);transition:scale .6s var(--ease)}
+.lk:hover::before{scale:1.12}
+.lk figcaption{position:absolute;left:14px;bottom:9px;font-size:12px;color:rgba(255,255,255,.72)}
+.lk p{margin:0;font-size:clamp(19px,2vw,27px);line-height:1.16;overflow-wrap:anywhere}
+.lk p b{font-weight:inherit;display:inline-block;transition:transform .16s var(--ease),color .1s;border-radius:.14em}
+@media (max-width:960px){.looks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.looks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:780px}.lk{height:122px;padding:6px 10px 24px}.lk p{font-size:18px}.lkhead{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -494,7 +511,7 @@ body{overflow-x:clip}
   <div class="bgfx" aria-hidden="true"><div class="topgrid"></div><div class="beams"></div><i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><div class="floor"></div><div id="gl"></div><div class="grain"></div></div>
   <div class="wrap">
     <div class="herocopy">
-    <span class="pill up" style="--d:.02s"><b>NEW</b>Clip studio, live recording and one-click updates</span>
+    <span class="pill up" style="--d:.02s"><b>NEW</b>Its own window, 26 caption looks and a smarter Convert</span>
     <h1><span class="up nb l1" style="--d:.1s;display:block">Grab it. Clip it.</span><span class="up grad l2" style="--d:.22s;display:inline-block;padding-bottom:.06em">Post it.</span></h1>
     <p class="sub up" style="--d:.34s">One free app that downloads from 1,000+ sites, turns long videos into captioned Shorts, writes subtitles in 99 languages and converts any file. All on your own computer.</p>
     <div class="cta up" style="--d:.46s">
@@ -597,14 +614,14 @@ body{overflow-x:clip}
       <li><i>2</i><div><b>It finds the moments worth posting</b><p>Every word is heard on your computer. With your free AI key the AI picks the best parts and writes titles; without one, clips are picked by the liveliest sound.</p></div></li>
       <li><i>3</i><div><b>Change anything, then post</b><p>Edit the text, captions, style, layout, start and end, and make it again. Connect YouTube, TikTok or Instagram and post from the app.</p></div></li>
     </ol>
-    <figure class="chartcard rv"><div class="cc-h"><span><b>Moments found</b><small>58 min podcast · example</small></span><span class="cc-k"><i></i>How lively each minute is</span></div><div id="vchart" class="vchart"><img src="img/app-clips.jpg" alt="GrabHawk's clip studio: a link box with Make clips, and counters for recording, clips today and posted" loading="lazy" width="2040" height="1275"></div><div class="cc-f"><span><b>92</b> The money mistake</span><span><b>88</b> Why it failed</span><span><b>85</b> One habit</span></div></figure>
+    <figure class="chartcard rv"><div class="cc-h"><span><b>Moments found</b><small>58 min podcast · example</small></span><span class="cc-k"><i></i>How lively each minute is</span></div><div id="vchart" class="vchart"><img src="img/app-clips.jpg" alt="GrabHawk's clip studio: three parts of a podcast marked on a timeline, ready to become clips" loading="lazy" width="2040" height="1275"></div><div class="cc-f"><span><b>92</b> The money mistake</span><span><b>88</b> Why it failed</span><span><b>85</b> One habit</span></div></figure>
     </div>
 
-  <div class="styles">
-    <div class="sty bounce rv"><div class="pv fr" style="--bgimg:url(img/cap-1.webp)"><p class="cap" data-text="This is how you save money every single month without trying" data-n="3"></p></div><div class="meta"><b>Bounce</b><span>Pops every word</span></div></div>
-    <div class="sty hype rv"><div class="pv fr" style="--bgimg:url(img/cap-2.webp)"><p class="cap" data-text="Nobody expected this to happen live on stream" data-n="2"></p></div><div class="meta"><b>Hype</b><span>Big, loud, gaming</span></div></div>
-    <div class="sty clean rv"><div class="pv fr" style="--bgimg:url(img/cap-3.webp)"><p class="cap" data-text="The one habit that changed my mornings was simple" data-n="5"></p></div><div class="meta"><b>Clean</b><span>Calm and readable</span></div></div>
+  <div class="lkhead rv">
+    <div><span class="eyebrow">Captions</span><h3>Type your words. See 12 of the 26 looks.</h3></div>
+    <label class="lkin"><span class="vh">Your words</span><input id="lk_text" type="text" maxlength="44" value="Nobody expected this" autocomplete="off" spellcheck="false"><i aria-hidden="true">Try it</i></label>
   </div>
+  <div class="looks" id="looks" aria-label="Caption looks with your words"></div>
 
   <div class="head center rv moreh">
     <span class="eyebrow">And there is more</span>
@@ -633,7 +650,7 @@ body{overflow-x:clip}
       <span class="eyebrow">For everyone</span>
       <h2 style="font-size:clamp(36px,5vw,60px)">Built for people who have <span class="grad">never edited a video</span></h2>
       <ul class="ticks">
-        <li><span><b>Six big buttons</b> on the Home screen and three simple steps on every page.</span></li>
+        <li><span><b>Big buttons</b> on the Home screen and three simple steps on every page.</span></li>
         <li><span><b>Your language.</b> 18 languages across the whole app, and any other one made in a click.</span></li>
         <li><span><b>It reads to you.</b> A speaker button reads the instructions aloud. Keyboard and screen readers work too.</span></li>
         <li><span><b>Help where you are stuck.</b> When something fails, the reason and the fix show right there.</span></li>

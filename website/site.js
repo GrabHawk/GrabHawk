@@ -153,3 +153,38 @@ if (!still && "IntersectionObserver" in window) {
   }, { rootMargin: "200px" });
   io.observe(el);
 })();
+
+// The caption looks: the same looks as in the app (SB_LOOKS in app/ui.html), drawn with the visitor's own words.
+(() => {
+  const box = document.getElementById("looks"), inp = document.getElementById("lk_text"); if (!box || !inp) return;
+  const L = [   // name, how it moves, font, colour, highlight, effect, effect colour, capitals, background
+    ["Yellow punch", "hl", "Montserrat Black", "#fff", "#ffd400", "outline", "#000", 1, "linear-gradient(150deg,#3a1608,#b0410f)"],
+    ["Word box", "box", "Poppins ExtraBold", "#fff", "#f2541b", "outline", "#000", 1, "linear-gradient(150deg,#0b1a2e,#1f5f9e)"],
+    ["Green hit", "hl", "Anton", "#fff", "#3dff6e", "outline", "#000", 1, "linear-gradient(150deg,#15102b,#4a2a86)"],
+    ["Neon pink", "hl", "Fredoka Bold", "#fff", "#ffb8f4", "glow", "#ff2bd6", 0, "linear-gradient(150deg,#0a0a12,#2a1038)"],
+    ["Big 3D", "hl", "Archivo Black", "#fff", "#ffd400", "shadow", "#f2541b", 1, "linear-gradient(150deg,#0d2620,#1b6b55)"],
+    ["Blue box", "box", "Rubik ExtraBold", "#fff", "#2f6bff", "outline", "#000", 0, "linear-gradient(150deg,#2b1c0d,#8a5a22)"],
+    ["Neon blue", "show", "Bebas Neue", "#fff", "#a8ecff", "glow", "#0094ff", 1, "linear-gradient(150deg,#06101c,#0d2f57)"],
+    ["Comic", "hl", "Bangers", "#fff", "#ff4d4d", "shadow", "#000", 1, "linear-gradient(150deg,#1d4a7a,#59a6dd)"],
+    ["Bubble", "hl", "Luckiest Guy", "#fff", "#5ce1ff", "shadow", "#5a2bff", 1, "linear-gradient(150deg,#3b1450,#a03aa8)"],
+    ["White bar", "line", "Rubik ExtraBold", "#111", "#111", "bar", "#fff", 0, "linear-gradient(150deg,#26303a,#5b7186)"],
+    ["Marker", "show", "Permanent Marker", "#fff", "#ffe600", "outline", "#000", 0, "linear-gradient(150deg,#10261a,#2d7a4c)"],
+    ["Karaoke", "sing", "Rubik ExtraBold", "#fff", "#22e3b0", "outline", "#000", 0, "linear-gradient(150deg,#2a0d14,#8e2440)"]];
+  const cards = L.map(l => { const f = document.createElement("figure"), p = document.createElement("p"), c = document.createElement("figcaption");
+    f.className = "lk"; f.style.setProperty("--bg0", l[8]); c.textContent = l[0]; f.append(p, c); box.append(f);
+    const e = l[5], col = l[6], o = e === "outline" ? ".14em" : e === "shadow" ? ".1em" : "0";
+    p.style.cssText = `font-family:"LK ${l[2]}",sans-serif;color:${l[3]};text-transform:${l[7] ? "uppercase" : "none"};-webkit-text-stroke:${o} #000;paint-order:stroke fill;text-shadow:${e === "glow" ? `0 0 .12em ${col},0 0 .3em ${col},0 0 .55em ${col}` : e === "shadow" ? `.09em .09em 0 ${col},.06em .06em 0 ${col},.03em .03em 0 ${col}` : "none"}${e === "bar" ? `;background:${col};padding:.14em .4em;border-radius:.1em` : ""}`;
+    return p; });
+  let words = [], at = 0;
+  const paint = () => cards.forEach((p, k) => { const [, how, , base, hi] = L[k];
+    [...p.children].forEach((b, i) => { const now = i === at, said = i < at, s = b.style;
+      s.color = now && (how === "hl" || how === "show" || how === "sing") || said && how === "sing" ? hi : base;
+      s.background = now && how === "box" ? hi : ""; s.boxShadow = now && how === "box" ? `0 0 0 .1em ${hi}` : "";
+      s.transform = now && how === "hl" ? "scale(1.09)" : ""; s.opacity = how === "show" && i > at ? 0 : 1; }); });
+  const set = () => { words = (inp.value.trim() || "Your words here").split(/\s+/).slice(0, 8); at = 0;
+    cards.forEach(p => { p.textContent = ""; words.forEach((w, i) => { const b = document.createElement("b"); b.textContent = w; if (i) p.append(" "); p.append(b); }); }); paint(); };
+  inp.addEventListener("input", set); inp.addEventListener("focus", () => inp.select()); set();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { at = Math.min(1, words.length - 1); paint(); return; }
+  let timer = 0;
+  new IntersectionObserver(es => { clearInterval(timer); if (es[0].isIntersecting) timer = setInterval(() => { at = (at + 1) % (words.length + 1); paint(); }, 420); }).observe(box);
+})();
