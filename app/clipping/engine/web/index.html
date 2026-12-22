@@ -1109,6 +1109,31 @@ html.grabhawk .tiles .tile:hover::after{opacity:1}
 .capdlg{width:min(860px,calc(100vw - 40px));max-height:calc(100vh - 60px);border:1px solid var(--og-line2,var(--line));border-radius:18px;padding:16px;background:var(--og-panel,var(--panel));color:inherit;overflow:auto}.capdlg::backdrop{background:rgba(0,0,0,.6)}
 .cd-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tiles3.capall{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tiles3[aria-labelledby="o_style_label"]{max-height:268px;overflow:auto;padding:2px}
+
+/* ===== Clips home before the first video ===== */
+html.grabhawk .composer.big{max-width:910px}html.grabhawk .composer.big .hint{display:none}
+@media (min-width:1150px) and (max-width:1239px){html.grabhawk .hero::before,html.grabhawk .hero::after{display:none}}
+@media (min-width:1240px){html.grabhawk .hero::before{left:max(8px,calc(50% - 600px))}html.grabhawk .hero::after{right:max(8px,calc(50% - 600px))}}
+.first{max-width:1000px;margin:6px auto 0}
+.fh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.fh li{border:1px solid var(--og-line,var(--line));border-radius:16px;background:var(--og-panel,#fff);padding:14px 14px 18px;display:grid;gap:4px;align-content:start}
+.fh li>b{display:flex;gap:9px;align-items:center;font-size:15px;margin-top:12px;padding:0 4px}.fh em{font-style:normal;font-size:12px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--og-accent,#e5501b) 18%,transparent);color:var(--og-acc-ink,var(--og-accent,#e5501b))}
+.fh li>span:last-child{color:var(--dim);font-size:13.5px;line-height:1.5;padding:0 4px}
+.fa{position:relative;height:118px;border-radius:11px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:9px;background:radial-gradient(80% 120% at 50% 0,color-mix(in srgb,var(--og-accent,#e5501b) 20%,transparent),transparent),color-mix(in srgb,var(--og-text,#fff) 4%,transparent)}
+.fa i{display:block;position:relative}
+.a1 i:nth-child(1){width:138px;height:78px;border-radius:9px;background:linear-gradient(150deg,#2f3a4c,#141922);box-shadow:0 14px 26px -14px #000}
+.a1 i:nth-child(2){position:absolute;left:50%;top:50%;translate:-38% -50%;border:11px solid transparent;border-left:17px solid #fff;border-right:0}
+.a1 i:nth-child(3){display:none}
+.a2::before{content:"";width:190px;height:52px;border-radius:9px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--og-text,#fff) 30%,transparent) 0 3px,transparent 3px 7px);-webkit-mask-image:linear-gradient(90deg,#000,#000);clip-path:polygon(0 40%,8% 30%,14% 8%,20% 34%,30% 40%,40% 32%,47% 0,54% 30%,64% 40%,76% 34%,83% 6%,90% 34%,100% 42%,100% 60%,90% 66%,83% 94%,76% 66%,64% 60%,54% 70%,47% 100%,40% 68%,30% 60%,20% 66%,14% 92%,8% 70%,0 60%)}
+.a2 i{position:absolute;top:24px;bottom:24px;width:30px;border-radius:7px;border:2px solid var(--og-accent,#e5501b);background:color-mix(in srgb,var(--og-accent,#e5501b) 24%,transparent);left:calc(50% - 85px)}
+.a2 i:nth-child(2){left:calc(50% - 21px)}.a2 i:nth-child(3){left:calc(50% + 47px)}
+.a3 i{width:50px;height:88px;border-radius:9px;box-shadow:0 14px 26px -14px #000;background:linear-gradient(#fff,#fff) 50% 80%/62% 5px no-repeat,linear-gradient(#ffd23f,#ffd23f) 50% 72%/40% 5px no-repeat,linear-gradient(165deg,#3a1608,#a43c10 60%,#ee6a2f);rotate:-5deg}
+.a3 i:nth-child(2){rotate:0deg;translate:0 -4px;background:linear-gradient(#fff,#fff) 50% 80%/54% 5px no-repeat,linear-gradient(#7ee0ff,#7ee0ff) 50% 72%/62% 5px no-repeat,linear-gradient(165deg,#0b1a2e,#17508a 60%,#3b93dd)}
+.a3 i:nth-child(3){rotate:5deg;background:linear-gradient(#fff,#fff) 50% 80%/40% 5px no-repeat,linear-gradient(#b7ff5a,#b7ff5a) 50% 72%/58% 5px no-repeat,linear-gradient(165deg,#1c0f33,#4f2b8c 60%,#9560e0)}
+.fm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.fm .step{border:1px solid var(--og-line,var(--line));background:transparent;border-radius:14px;padding:14px}.fi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--og-accent,#e5501b) 14%,transparent);color:var(--og-accent,#e5501b)}
+.fm .step>span:nth-child(2){flex:1;min-width:0}
+@media (max-width:820px){.fh{grid-template-columns:1fr}.fm{grid-template-columns:1fr}.fh li{grid-template-columns:130px 1fr;column-gap:14px}.fa{grid-row:span 2;height:92px;zoom:.8}.fh li>b{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -1242,8 +1267,8 @@ function ask(title, text, okLabel = "Confirm", danger = false) {
 
 /* ============================================================ guided tour */
 function startTour() {
-  if ($("#tour")) return;
-  closePops();
+  if ($("#tour") || (window.NOTOUR && !S.askedTour)) return;
+  S.askedTour = false; closePops();
   if (S.view !== "overview") go("overview");
   // sel: what the step points at.  side: it lives in the sidebar (opened for the step on phones).  dock: where the card sits on phones.
   const steps = ([
@@ -1581,7 +1606,7 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   const og = document.documentElement.classList.contains("grabhawk");   // inside GrabHawk, next to its own pages
   let title = {overview: og ? "Clips home" : "Home", library:"All videos", settings: og ? "Clip settings" : "Settings", usage:"AI usage"}[S.view] || "", sub = "", act = "";
   if (S.view === "usage") sub = "What the AI has been used for.";
-  if (S.view === "overview") sub = `${greeting()}. ${S.creators.length} creator${S.creators.length === 1 ? "" : "s"}${recording ? `, ${recording} recording now` : ""}.`;
+  if (S.view === "overview") sub = `${greeting()}.${S.creators.length ? ` ${S.creators.length} creator${S.creators.length === 1 ? "" : "s"}${recording ? `, ${recording} recording now` : ""}.` : ""}`;
   if (S.view === "library") sub = "Every video and recording, across all creators.";
   if (S.view === "settings") sub = (S.status.accounts === false ? "The AI key, the accounts clips are posted to, and where clips are kept." : "Your profile, security and connected apps.");
   let pic = "", subHtml = null, tabs = "";
@@ -2267,6 +2292,15 @@ function nextSteps(o) {
   if (S.creators.length && !S.creators.some(c => c.auto_watch)) st.push(["Turn on auto-record", "Record by itself whenever a creator goes live.", "go:c:" + S.creators[0].id + ":setup"]);
   return st;
 }
+function firstHome() {
+  const how = [["link", "Paste a link or drop a video", "A podcast, a stream, a lecture, a match. Up to several hours."],
+    ["scissors", "The best moments are found", "Or press I pick and mark them yourself on a timeline."],
+    ["send", "Vertical clips come out", "With captions, a title on top and a post text. Save or post them."]];
+  const more = [["Record a live stream", "Add a creator. GrabHawk records when they go live.", "newcreator", "radio"],
+    ["Connect YouTube, TikTok or Instagram", "Then clips go out from here, when you say so.", "go:settings", "send"]];
+  return `<div class="first"><ol class="fh">${how.map((h, i) => `<li><span class="fa a${i + 1}" aria-hidden="true"><i></i><i></i><i></i></span><b><em>${i + 1}</em>${h[1]}</b><span>${h[2]}</span></li>`).join("")}</ol>
+    <div class="fm">${more.map(m => `<button class="step" data-act="step" data-to="${m[2]}"><span class="fi">${ic(m[3])}</span><span><b>${m[0]}</b><span class="d">${m[1]}</span></span>${ic("arrowr")}</button>`).join("")}</div></div>`;
+}
 function drawOverview() {
   const o = S.overview, box = $("#ov"); if (!o || !box) return;
   const sum = k => o.creators.reduce((a, r) => a + r[k], 0);
@@ -2274,6 +2308,7 @@ function drawOverview() {
   const state = r => r.state === "recording" ? `<span class="pill live"><span class="dot"></span>Recording</span>` : r.state === "waiting" ? `<span class="pill warn">Waiting for live</span>` : `<span class="pill">Idle</span>`;
   const pst = p => p.status === "posted" ? `<span class="pill ok">Posted</span>` : p.status === "failed" ? `<span class="pill bad">Failed</span>` : p.status === "posting" ? `<span class="pill warn">Posting now</span>` : `<span class="pill warn">${clock(p.due_at)}</span>`;
   const steps = nextSteps(o);
+  if (!S.jobs.length && !S.creators.length && !o.posts.length && !d14("clips")) return put(box, firstHome());   // nothing made yet: show the way, not a wall of zeros
   put(box, `<div class="tiles">
       <div class="tile"><i>${ic("radio")}</i><b>${o.recording}</b><span>Recording now</span></div>
       <div class="tile"><i>${ic("scissors")}</i><b>${sum("clips_today")}</b><span>Clips today</span></div>
@@ -2954,7 +2989,7 @@ document.addEventListener("click", async e => {
       catch (e) { toast(e.message, "bad"); }
       b.disabled = false; return;
     }
-    if (a === "tour") return startTour();
+    if (a === "tour") { S.askedTour = true; return startTour(); }
     if (a === "settab") { e.preventDefault(); S.stab = d.k; remember("settings", d.k); return drawSettings(); }
     if (a === "updhow") return updateHow();
     if (a === "updlater") { try { localStorage.setItem("grabclip_update_seen", S.status.update?.latest || ""); } catch {} return drawShell(); }
@@ -3078,6 +3113,7 @@ if (document.documentElement.classList.contains("grabhawk")) (() => {
       A.files.push({id: newId(), file, key: d.key, src: "", dur: 0, state: "ready", pct: 0, err: ""}); drawAtt(); toast("Video added. Choose AI picks or I pick, then start.", "ok"); }
     else if (d.grabhawk === "link" && typeof d.url === "string" && d.url.length < 2000 && looksLink(d.url)) takeLink(att(), d.url, $("#url"));
     else if (d.grabhawk === "act" && ACTS.has(d.a)) { const b = document.createElement("button"); b.hidden = true; b.dataset.act = d.a; document.body.appendChild(b); b.click(); b.remove(); }
+    else if (d.grabhawk === "notour") window.NOTOUR = true;
     else if (d.grabhawk === "theme") {
       const root = document.documentElement; root.classList.toggle("light", d.dark === false);
       for (const v of VARS) { const x = d.vars && d.vars[v]; if (typeof x === "string" && COLOR.test(x.trim())) root.style.setProperty("--og-" + v, x.trim()); }
