@@ -117,8 +117,10 @@ from core.queue import QueueBase  # noqa: E402
 from download.jobs import DownloadJobs  # noqa: E402
 from convert.jobs import ConvertJobs  # noqa: E402
 from convert import formats as convert_formats  # noqa: E402
+from convert import tools as convert_tools  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new GrabHawk versions from GitHub Releases
+from core import winicon  # noqa: E402 - the window's own icon on Windows
 from core import helpers  # noqa: E402 - copied links and the problem report
 import clipping  # noqa: E402 - The clip studio, the whole clip studio (clipping/engine)
 
@@ -309,6 +311,22 @@ class Handler(BaseHTTPRequestHandler):
                 SEEN_PAGE = SEEN_PAGE or time.time()
             except Exception:
                 self._send(500, "The app files are incomplete. Please re-download GrabHawk.", "text/plain")
+            return
+        if path in ("/favicon.ico", "/icon-32.png", "/icon-192.png", "/icon-512.png"):   # the window and taskbar icon
+            name = "icon.ico" if path == "/favicon.ico" else path[1:]
+            try:
+                with open(os.path.join(RES_DIR, "assets", name), "rb") as f:
+                    self._send(200, f.read(), "image/x-icon" if name.endswith("ico") else "image/png")
+            except OSError:
+                self._send(404, {"error": "not found"})
+            return
+        if path == "/capfont":   # a caption font, for the preview on the page: only the ones that come with GrabHawk
+            fp = media.font_file((urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("f") or [""])[0])
+            if fp:
+                with open(fp, "rb") as f:
+                    self._send(200, f.read(), "font/ttf")
+            else:
+                self._send(404, {"error": "not found"})
             return
         if path == "/api/thumb":
             if self._authed(need_token=False):
@@ -640,7 +658,9 @@ class Handler(BaseHTTPRequestHandler):
                     s["text"], s["words"] = t, media.words_from_text(t, s["start"], s["end"])
             return {"ok": True, "segments": segs}
         elif path == "/api/convert_add":
-            return e.add_convert(d.get("files"), d.get("opts", {}))
+            return e.add_convert_items(d.get("items")) if "items" in d else e.add_convert(d.get("files"), d.get("opts", {}))
+        elif path == "/api/tool":
+            return e.add_tool(d)
         elif path == "/api/sub_engine":
             return e.sub_engine()
         elif path == "/api/speech_prepare":
@@ -811,15 +831,15 @@ def window_args(saved, area):
     return [f"--window-size={w},{h}"] + out
 
 
-def app_window_up():
-    """True once the GrabHawk browser window is on screen (Windows): a visible Chrome/Edge window showing our page."""
+def app_windows():
+    """Windows only: GrabHawk's own browser windows (a visible Chrome/Edge window showing our page)."""
     if not WIN:
-        return False
+        return []
+    found = []
     try:
         import ctypes
         from ctypes import wintypes
         u = ctypes.windll.user32
-        found = []
         proto = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
         def each(h, _):
@@ -834,12 +854,16 @@ def app_window_up():
             u.GetWindowTextW(h, b, n + 1)
             if b.value.endswith("GrabHawk") or f"127.0.0.1:{PORT}" in b.value:
                 found.append(h)
-                return False
             return True
         u.EnumWindows(proto(each), 0)
-        return bool(found)
     except Exception:  # noqa: BLE001 - fall back to waiting for the page
-        return False
+        return []
+    return found
+
+
+def app_window_up():
+    """True once the GrabHawk window is on screen (Windows)."""
+    return bool(app_windows())
 
 
 def splash_closer(started):
@@ -907,6 +931,7 @@ def auto_update():
 
 def main():
     global PORT
+    convert_tools.BROWSER[0] = find_browser
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     PORT = srv.server_address[1]
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -915,6 +940,8 @@ def main():
     threading.Thread(target=auto_update, daemon=True).start()
     threading.Thread(target=inbox_loop, daemon=True).start()
     threading.Thread(target=splash_closer, args=(time.time(),), daemon=True).start()
+    if WIN:
+        threading.Thread(target=winicon.keep, args=(app_windows, os.path.join(RES_DIR, "assets", "icon.ico"), log), daemon=True).start()
     launch_ui(f"http://127.0.0.1:{PORT}/")
     while True:  # exit automatically once the window is closed and nothing is downloading
         time.sleep(1)
