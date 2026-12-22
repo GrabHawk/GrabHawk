@@ -117,10 +117,30 @@ if w:
                 break
             time.sleep(0.5)
         check("closing the window ends the app", p.poll() is not None, f"{i * 0.5:.0f} s")
+        t0 = time.time()
+        p = subprocess.Popen([sys.argv[1]], env=env)      # the second start is the one people have every day
+        while time.time() - t0 < 40 and not windows():
+            time.sleep(0.1)
+        t1 = time.time() - t0
+        while time.time() - t0 < 40 and windows() and look(windows()[0], "4-again")[2] < 400:
+            time.sleep(0.2)
+        check("the second start", windows() and time.time() - t0 < 20, f"window after {t1:.1f} s, page after {time.time() - t0:.1f} s")
 log = os.path.join(home, "grabhawk.log")
 if os.path.isfile(log):
     print("--- log\n" + open(log, encoding="utf-8", errors="replace").read()[-2500:])
 if p.poll() is None:
     subprocess.run(["taskkill", "/F", "/T", "/PID", str(p.pid)], capture_output=True)
+if not BROWSER:      # one small picture in the log, so a look needs no download
+    import base64
+    import glob
+    from PIL import Image
+    fs = sorted(glob.glob(os.path.join(OUT, "own-*.jpg")))
+    sheet = Image.new("RGB", (1280, 480 * ((len(fs) + 1) // 2)))
+    for i, f in enumerate(fs):
+        sheet.paste(Image.open(f).resize((640, 480)), (i % 2 * 640, i // 2 * 480))
+    sheet.save(os.path.join(OUT, "all.jpg"), quality=62)
+    b = base64.b64encode(open(os.path.join(OUT, "all.jpg"), "rb").read()).decode()
+    for i in range(0, len(b), 4000):
+        print("PIC " + b[i:i + 4000])
 print(f"{res.count(True)}/{len(res)} passed")
 sys.exit(0 if all(res) else 1)
