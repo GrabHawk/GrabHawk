@@ -24,6 +24,9 @@ GrabHawk uses these open-source projects:
   have it from an older GrabHawk.
 - FFmpeg (https://ffmpeg.org), licensed under LGPL/GPL depending on the build.
   GrabHawk does not include FFmpeg or Deno. It asks the user to install them.
+- GrabHawk's own window on Windows: pywebview (https://pywebview.flowrl.com, BSD-3-Clause), pythonnet and clr_loader (MIT),
+  bottle (MIT), proxy_tools (MIT), typing_extensions (PSF-2.0) and the Microsoft Edge WebView2 SDK (BSD-3-Clause style,
+  Copyright Microsoft Corporation). WebView2 itself is part of Windows and is not included.
 - PyInstaller (https://pyinstaller.org) is used to package the .exe (GPL with a bootloader exception).
 
 All other trademarks mentioned belong to their respective owners.

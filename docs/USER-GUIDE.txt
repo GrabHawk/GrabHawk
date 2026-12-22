@@ -94,6 +94,8 @@ Convert and Subtitles
   On Windows 11 it is under "Show more options".
 - Browser button: Settings > General > Browser button shows how to add the GrabHawk button to Chrome or Edge. Then a
   Download button sits under YouTube videos, and right-clicking any link offers "Download with GrabHawk".
+- The window (Windows): GrabHawk has its own window and only one at a time; opening it again brings the same one back.
+  If you close it while something is being made, it asks whether to finish in the background.
 - Copied links: copy a link anywhere and GrabHawk offers to download it when you come back to its window.
 - Tours: each section explains itself the first time you open it. Settings > General > Show the tours again.
 - Something wrong? Settings > General > Report a problem, or press Report on an error message.

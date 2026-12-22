@@ -1,6 +1,6 @@
 # GrabHawk security
 
-GrabHawk is a local app. It starts a small web server that only your own computer can reach, and shows its screen in a browser window.
+GrabHawk is a local app. It starts a small web server that only your own computer can reach, and shows its screen in its own window (WebView2 on Windows; an Edge or Chrome window without tabs on Mac, Linux and where WebView2 is missing). The window may read the clipboard only for GrabHawk's own page, links to other sites open in the normal browser, and only one GrabHawk runs at a time.
 
 ## What protects you
 
