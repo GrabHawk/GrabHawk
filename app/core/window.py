@@ -107,18 +107,25 @@ def _tune(origin, log):
         if not args.IsSuccess:
             return
         core = sender.CoreWebView2
+
+        def ask():
+            core.PermissionRequested += permission
+
+        def full():
+            core.ContainsFullScreenElementChanged += lambda _s, _a: self.pywebview_window.toggle_fullscreen()
         steps = (
             lambda: setattr(core.Settings, "AreDefaultContextMenusEnabled", True),
             lambda: setattr(core.Settings, "IsPasswordAutosaveEnabled", False),
             lambda: core.RemoveWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All),
-            lambda: core.add_PermissionRequested(permission),
-            lambda: core.add_ContainsFullScreenElementChanged(lambda s, a: self.pywebview_window.toggle_fullscreen()),
+            ask,
+            full,
         )
         for i, step in enumerate(steps):
             try:
                 step()
             except Exception as ex:  # noqa: BLE001 - each one is only a nicety
                 log(f"window step {i}: {type(ex).__name__}: {ex}")
+        log("window: ready")
     ec.EdgeChrome.on_webview_ready = on_ready
 
 
