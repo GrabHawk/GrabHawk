@@ -821,6 +821,54 @@ def create_from_file(file: UploadFile = File(...), options: str = Form("{}"), cr
     return jobs.public(job)
 
 
+# ---------------------------------------------------------------- a file GrabHawk already saved on this computer
+_handed: dict = {}      # one-time key -> (path, when)
+
+
+def hand_over(path: str) -> str:
+    """Called by GrabHawk itself (never over the network): remember a file for half an hour under a random key."""
+    now = time.time()
+    for k in [k for k, v in list(_handed.items()) if now - v[1] > 1800]:
+        _handed.pop(k, None)
+    key = os.urandom(16).hex()
+    _handed[key] = (path, now)
+    return key
+
+
+@app.post("/api/handed")
+def create_from_handed(body: dict = Body(...)):
+    _need_verified()
+    _job_slots()
+    key, creator = str(body.get("key") or ""), str(body.get("creator") or "")
+    got = _handed.get(key)
+    if not got or not Path(got[0]).is_file():
+        raise HTTPException(404, "That file is not ready any more. Send it to Clips again.")
+    if creator and not creators.get(creator):
+        raise HTTPException(404, "No such creator")
+    src = Path(got[0])
+    if src.stat().st_size > config.MAX_UPLOAD_MB * 1024 * 1024:
+        raise HTTPException(413, f"That file is too big. The limit is {config.MAX_UPLOAD_MB} MB.")
+    opts = body.get("options") if isinstance(body.get("options"), dict) else {}
+    name = re.sub(r"[^\w.\- ]", "_", src.name)[:120]
+    try:
+        with _create_lock:
+            _job_slots()
+            job = jobs.create({"type": "file", "path": str(src), "name": name}, opts, enqueue=False, creator=creator or None)
+    except (ValueError, TypeError):
+        raise HTTPException(400, "Those options aren't valid.")
+    dest = jobs.job_dir(job["id"]) / ("source" + src.suffix.lower())
+    try:
+        shutil.copyfile(src, dest)      # a copy, so deleting the job never touches the person's own file
+    except OSError as e:
+        jobs.delete(job["id"])
+        raise HTTPException(507, f"The video could not be copied: {e.strerror or 'disk error'}.")
+    _handed.pop(key, None)
+    _disk.pop(ctx.uid(), None)
+    job["source"]["path"] = str(dest)
+    jobs.enqueue(job)
+    return jobs.public(job)
+
+
 # ---------------------------------------------------------------- big files, sent in pieces
 # The page cuts a large file into pieces, sends each one, and asks for them to be joined. Each piece is small enough
 # for anything standing in front of the app. Nothing is trusted from the page: the sizes are fixed when the upload
