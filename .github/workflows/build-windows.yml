@@ -71,10 +71,18 @@ jobs:
         run: |
           if (!(Test-Path dist/GrabHawk/GrabHawk.exe)) { throw "GrabHawk.exe was not made" }
           "{0:N0} MB" -f ((Get-ChildItem dist/GrabHawk -Recurse | Measure-Object Length -Sum).Sum / 1MB)
-      - name: Open the app on this Windows desktop and look at it (icon, window against a side)
+      - name: Open the app on this Windows desktop and look at it (its own window, icon, sides, second start, closing)
+        shell: cmd
+        run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
+      - name: The same with the Edge or Chrome window (used where WebView2 is missing)
         shell: cmd
         continue-on-error: true
-        run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe
+        run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Pictures of the check
+          path: check/*
       - name: Make the installer and portable zip
         shell: pwsh
         run: |
