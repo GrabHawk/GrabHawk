@@ -2,7 +2,7 @@
 the Visual C++ and HuggingFace problems of the older engine).
 
 English: NVIDIA Parakeet TDT 0.6b, which gives the exact time of every word.
-Every other language (Urdu, Hindi, ...): Whisper. Its exported models give no word times, so the sound is cut at
+Every other language (Urdu, Hindi, ...): Whisper large v3 turbo, or a smaller one on a small computer. Its exported models give no word times, so the sound is cut at
 quiet moments into short pieces (4-9 s) and the words of each piece are spread over the part of it where someone
 speaks. Captions land close to the words, not to the exact syllable.
 
@@ -28,6 +28,9 @@ SPEC = {   # key: (folder name, sha256 of the .tar.bz2, size in MB, the files th
              ("base-encoder.int8.onnx", "base-decoder.int8.onnx", "base-tokens.txt")),
     "small": ("sherpa-onnx-whisper-small", "486a46afbb7ba798507190ffe02fea2dd726049af212e774537efac6afb210a6", 640,
               ("small-encoder.int8.onnx", "small-decoder.int8.onnx", "small-tokens.txt")),
+    # Large v3 turbo. Measured on Urdu speech, words wrong: base 44 in 100, small 24, turbo 11, as quick as small and a smaller download.
+    "turbo": ("sherpa-onnx-whisper-turbo", "b11acbbcd660b44a8e0df33724feb5aaa709cf65668f2823d59f656312544f22", 564,
+              ("turbo-encoder.int8.onnx", "turbo-decoder.int8.onnx", "turbo-tokens.txt")),
 }
 CPUS = os.cpu_count() or 4
 THREADS = max(2, min(8, CPUS - 1))
@@ -332,13 +335,60 @@ def _finish(words):
     return clean
 
 
+def _long(st):
+    """Whisper stops writing after 6 pieces of words for each second. That is plenty for English, but Urdu, Hindi, Arabic and
+    others are written with two or three times as many, so every sentence lost its end. Here it may write as much as it needs."""
+    try:
+        st.set_option("max_tokens_per_second", "28")
+    except (AttributeError, RuntimeError, TypeError):      # an older sherpa-onnx has no such option
+        pass
+    return st
+
+
+def _memory_gb():
+    """How much memory this computer has, or 16 when it cannot be read."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class Mem(ctypes.Structure):
+                _fields_ = [("size", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(n, ctypes.c_ulonglong) for n in ("total", "b", "c", "d", "e", "f", "g")]
+            m = Mem()
+            m.size = ctypes.sizeof(Mem)
+            ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+            return m.total / 1e9
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1e9
+    except (AttributeError, OSError, ValueError):
+        return 16.0
+
+
+def best_for(lang, task="transcribe", asked="base"):
+    """The model for one language. Urdu, Hindi and every other language but English get turbo, unless "Fast" was chosen or
+    the computer has little memory (it needs about 1.5 GB). Turbo cannot translate, so a translation keeps the others."""
+    if task != "transcribe":
+        return asked if asked in ("tiny", "base", "small") else "base"
+    if asked == "tiny":
+        return "tiny"
+    if lang == "en" and asked != "small":
+        return "base"
+    return "turbo" if _memory_gb() > 5.5 else "small"
+
+
+def spoken(a, model_dir, on_status=None, cancelled=None):
+    """The language of a whole recording: asked with a model that is already here, or else with the 208 MB one."""
+    key = next((k for k in ("turbo", "small", "base") if ready(model_dir, k)), "base")
+    ensure(model_dir, key, on_status, cancelled)
+    lang = detect_language(model_dir, a, key)
+    return "ur" if lang == "hi" else lang      # spoken Hindi and Urdu are one language; Whisper writes it far better in Urdu mode (tested)
+
+
 def detect_language(model_dir, a, key="base"):
     """The language of the first speech in the sound (Whisper), or ''."""
     rec = _recognizer(model_dir, key, "", "transcribe")
     for x, y in chunks(a, 15, 28):  # one long look (Whisper hears up to 30 s at once)
         seg = a[x:y]
         if _speech(seg):
-            st = rec.create_stream()
+            st = _long(rec.create_stream())
             st.accept_waveform(16000, seg)
             rec.decode_stream(st)
             return (getattr(st.result, "lang", "") or "").strip("<|>").lower()
@@ -355,11 +405,8 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
     a = read_wav(wav)
     lang = "" if language in ("", "auto", None) else language
     if not lang:  # found once for the whole video: short pieces on their own guess badly
-        ensure(model_dir, key, on_status, cancelled)
         on_status("Finding the spoken language")
-        lang = detect_language(model_dir, a, key)
-        if lang == "hi":
-            lang = "ur"  # spoken Hindi and Urdu are one language; Whisper writes it far better in Urdu mode (tested)
+        lang = spoken(a, model_dir, on_status, cancelled)
     # the big English model (482 MB) only when it is already here or "Accurate" was chosen: a first download stays small
     use_en = task == "transcribe" and lang == "en" and (ready(model_dir, "en") or (language == "en" and key == "small"))
     if use_en:
@@ -378,6 +425,18 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
             words += _parakeet_words(list(st.result.tokens), [float(t) for t in st.result.timestamps], x, y)
             on_progress((i + 1) / max(1, len(pieces)), "")
         return _finish(words), "en"
+    use = best_for(lang, task, key)
+    words, found = listen(a, lang, task, use, model_dir, on_progress, on_status, cancelled)
+    if found == "en" and task == "transcribe" and key == "small" and not ready(model_dir, "en"):
+        threading.Thread(target=lambda: _quiet_ensure(model_dir, "en"), daemon=True).start()  # better English next time
+    return words, found
+
+
+def listen(a, lang, task, key, model_dir, on_progress=None, on_status=None, cancelled=None):
+    """The words of a recording (float sound, 16 kHz), with one Whisper model."""
+    cancelled = cancelled or (lambda: False)
+    on_status = on_status or (lambda m: None)
+    on_progress = on_progress or (lambda f, s="": None)
     ensure(model_dir, key, on_status, cancelled)
     on_status("Loading the speech model")
     rec = _recognizer(model_dir, key, lang, task)
@@ -388,7 +447,7 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
         if cancelled():
             raise Cancelled()
         seg = a[x:y]
-        st = rec.create_stream()
+        st = _long(rec.create_stream())
         st.accept_waveform(16000, seg)
         rec.decode_stream(st)
         text = (st.result.text or "").strip()
@@ -398,8 +457,6 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
         words += _spread(text, seg, x)
         on_progress((i + 1) / max(1, len(pieces)), "")
     found = lang or (max(langs, key=langs.get) if langs else "")
-    if found == "en" and task == "transcribe" and key == "small" and not ready(model_dir, "en"):
-        threading.Thread(target=lambda: _quiet_ensure(model_dir, "en"), daemon=True).start()  # better English next time
     return _finish(words), found
 
 
