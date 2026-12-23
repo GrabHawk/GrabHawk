@@ -155,9 +155,11 @@ from download.jobs import DownloadJobs  # noqa: E402
 from convert.jobs import ConvertJobs  # noqa: E402
 from convert import formats as convert_formats  # noqa: E402
 from convert import tools as convert_tools  # noqa: E402
+from convert import ocr  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new GrabHawk versions from GitHub Releases
 from core import winicon  # noqa: E402 - the window's own icon on Windows
+from core import notify  # noqa: E402 - messages from the computer when a job ends in the background
 from core import window  # noqa: E402 - GrabHawk's own window on Windows
 from core import helpers  # noqa: E402 - copied links and the problem report
 import clipping  # noqa: E402 - The clip studio, the whole clip studio (clipping/engine)
@@ -524,6 +526,7 @@ class Handler(BaseHTTPRequestHandler):
         e = engine
         if path == "/api/ping":
             LAST_PING, BYE = time.time(), False
+            notify.heard(d, sec.clean_text)
         elif path == "/api/bye":
             BYE = True
             LAST_PING = time.time()
@@ -681,6 +684,17 @@ class Handler(BaseHTTPRequestHandler):
             import webbrowser
             webbrowser.open("https://www.7-zip.org/download.html")
             return {"ok": True, "msg": "Install 7-Zip (p7zip on Linux) from the page that opened, then choose your file again."}
+        elif path == "/api/ocr":
+            # Tesseract (free) reads the words in scans. Installed the same way as FFmpeg.
+            if not d.get("install"):
+                return {"ready": bool(ocr.program())}
+            if WIN:
+                ok = run_in_console(["winget", "install", "-e", "--id", "UB-Mannheim.TesseractOCR", "--accept-source-agreements", "--accept-package-agreements"])
+                return {"ok": ok, "msg": "A window will install Tesseract. When it finishes, press Start." if ok
+                        else "Install Tesseract from github.com/UB-Mannheim/tesseract/wiki, then press Start."}
+            import webbrowser
+            webbrowser.open("https://tesseract-ocr.github.io/tessdoc/Installation.html")
+            return {"ok": True, "msg": "Install Tesseract (Mac: brew install tesseract, Linux: sudo apt install tesseract-ocr), then press Start."}
         elif path == "/api/sub_ai":
             # "Use AI for better results": fix wrongly heard words, or translate. Uses the AI key from Clip settings.
             if not clipping.ai_ready():
@@ -1041,6 +1055,7 @@ def main():
     threading.Thread(target=splash_closer, args=(time.time(),), daemon=True).start()
     if WIN:
         threading.Thread(target=winicon.keep, args=(app_windows, os.path.join(RES_DIR, "assets", "icon.ico"), log), daemon=True).start()
+    threading.Thread(target=notify.watch, args=(engine, os.path.join(RES_DIR, "assets", "icon.ico")), daemon=True).start()
     threading.Thread(target=watch, daemon=True).start()
     launch_ui(f"http://127.0.0.1:{PORT}/")
     while True:      # a browser window: the work goes on in the other threads until watch() ends the app
