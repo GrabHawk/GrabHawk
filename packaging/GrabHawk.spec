@@ -18,6 +18,9 @@ datas += [
     # The clip studio looks for its pages and caption fonts next to its code (studio/), which is the bundle's top folder
     (os.path.join(CK, "web"), "web"),
     (os.path.join(CK, "studio", "fonts"), os.path.join("studio", "fonts")),
+    (os.path.join(CK, "studio", "sample"), os.path.join("studio", "sample")),     # the sample video of the first page
+    (os.path.join(CK, "studio", "face.npz"), "studio"),                            # the face finder of "Follow the speaker"
+    (os.path.join(CK, "studio", "face.LICENSE.txt"), "studio"),
 ]
 binaries = []
 WINDOW = ["clr", "clr_loader", "webview.platforms.winforms", "webview.platforms.edgechromium"] if sys.platform == "win32" else []   # its own window
