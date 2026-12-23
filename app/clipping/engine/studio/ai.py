@@ -79,6 +79,12 @@ def models() -> list:
     return current()["models"]
 
 
+def spares() -> list:
+    """Models of the same service to try when the chosen one has reached its limit: on a free Gemini key every
+    model has a limit of its own."""
+    return ["gemini-flash-latest", "gemini-flash-lite-latest"] if provider() == "gemini" else []
+
+
 def key() -> str:
     return current()["key"]
 

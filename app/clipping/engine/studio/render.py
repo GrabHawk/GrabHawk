@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import config, roman
+from . import config, follow, roman
 from .media import NO_WINDOW, run
 
 W, H = config.OUT_W, config.OUT_H
@@ -112,7 +112,7 @@ def install_fonts():
             shutil.copyfile(f, config.FONTS_DIR / f.name)
 
 
-LAYOUTS = {"blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fill", "crop": "Fill the screen (centre crop)",
+LAYOUTS = {"follow": "Follow the speaker (fills the screen)", "blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fill", "crop": "Fill the screen (centre crop)",
            "gameplay": "Gameplay fills the screen, facecam in the corner"}
 
 
@@ -130,17 +130,42 @@ def _key(word):
     return re.sub(r"[^a-z0-9']", "", word.lower())
 
 
+_JOINERS = set("and but or so because that which who when where if then than to of in on at for with from by as is are was were the a an i "
+               "aur lekin magar ya kyunki jo jab agar ke ka ki ko se me mein par".split())
+
+
 def _groups(words, per):
+    """The words that are on the screen together: one spoken phrase in parts of about the same length, broken at a comma
+    or before a small joining word, so nobody reads "ask a" alone."""
     out, cur = [], []
     for w in words:
-        if cur and (len(cur) >= per or sum(len(x["w"]) for x in cur) + len(w["w"]) > 16
-                    or w["s"] - cur[-1]["e"] > 0.45 or cur[-1]["w"][-1:] in ".?!"):
-            out.append(cur)
+        if cur and (w["s"] - cur[-1]["e"] > 0.45 or cur[-1]["w"][-1:] in ".?!\u0964"):
+            out += _share(cur, per)
             cur = []
         cur.append(w)
-    if cur:
-        out.append(cur)
-    return out
+    return out + (_share(cur, per) if cur else [])
+
+
+def _share(ws, per):
+    n = len(ws)
+    ideal = n / -(-n // per)
+    best, prev = [0.0] + [1e18] * n, [0] * (n + 1)
+    for b in range(1, n + 1):
+        for a in range(max(0, b - per), b):
+            k = b - a
+            if k > 1 and sum(len(w["w"]) for w in ws[a:b]) > 16:
+                continue
+            cost = (k - ideal) ** 2 + (0.6 if k == 1 < per else 0)
+            if b < n:
+                last, nxt = ws[b - 1]["w"], ws[b]["w"].lower()
+                cost += (-1.2 if last[-1:] in ",;:" else 0) + (1.3 if last.lower() in _JOINERS else 0) - (0.4 if nxt in _JOINERS else 0)
+            if best[a] + cost < best[b]:
+                best[b], prev[b] = best[a] + cost, a
+    cut, b = [], n
+    while b:
+        cut.append(ws[prev[b]:b])
+        b = prev[b]
+    return cut[::-1]
 
 
 def geometry(src_w, src_h, layout):
@@ -154,7 +179,7 @@ def geometry(src_w, src_h, layout):
     else:
         fg_h = H
     top = (H - fg_h) // 2
-    if layout in ("crop", "gameplay"):
+    if layout in ("crop", "gameplay", "follow"):
         return layout, fg_h, 300, 1380
     return layout, fg_h, max(230, top - 190), min(1640, top + fg_h + 180)
 
@@ -298,6 +323,21 @@ PIP_W = 380            # how wide the facecam is in the 1080-wide frame
 PIP_MARGIN = 26
 
 
+def _follow_filter(cam, src_w, src_h):
+    """The tall picture that stays on the speaker (see follow.py). Shots without a face are shown whole, over a blurred fill.
+    The moves are in cam.txt, one for each frame where the picture moves."""
+    moving, big = len(set(cam["x"])) > 1, max(2, int(round(src_w * H / src_h / 2)) * 2)
+    x0 = int(round(cam["x"][0] * big / 2)) * 2
+    crop = f"scale={big}:{H}," + ("sendcmd=f=cam.txt," if moving else "") + f"crop@cam={W}:{H}:{x0}:0,setsar=1"
+    if not cam["full"]:
+        return f"[0:v]fps={config.OUT_FPS},{crop}[v0];"
+    fg_h = min(H, int(round(W * src_h / src_w / 2)) * 2)
+    when = "+".join(f"between(n,{a},{b - 1})" for a, b in cam["full"])
+    return (f"[0:v]fps={config.OUT_FPS},split=3[c][a][b];[c]{crop}[tall];"
+            f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale={W}:{H},eq=brightness=-0.14:saturation=1.15[bg];"
+            f"[b]scale={W}:{fg_h}[fg];[bg][fg]overlay=0:(H-h)/2,setsar=1[whole];[tall][whole]overlay=enable='{when}'[v0];")
+
+
 def _filter(layout, fg_h, facecam=None):
     if layout == "gameplay" and facecam:
         # The game fills the screen, and the webcam sits in the top corner of it, so a viewer sees
@@ -366,7 +406,14 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names."""
     out_dir.mkdir(parents=True, exist_ok=True)
     start, end = clip["start"], clip["end"]
-    layout, fg_h, hook_y, cap_y = geometry(src_w, src_h, clip.get("layout", "blur"))
+    want, cam = clip.get("layout", "follow"), None
+    if want == "follow":
+        try:
+            cam = follow.plan(src, start, end, src_w, src_h)
+        except Exception as e:  # noqa: BLE001 - the clip is still made, with the whole picture in it
+            print(f"follow: {type(e).__name__}: {str(e)[:200]}")
+        want = "follow" if cam else "blur"
+    layout, fg_h, hook_y, cap_y = geometry(src_w, src_h, want)
     face = clip.get("facecam")
     if layout == "gameplay" and not (face and len(face) == 4):
         layout = "crop"     # no webcam found: the game fills the screen, which is still the right shape
@@ -380,19 +427,23 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     punch = loudest_moment(src, start, end) if clip.get("punch") else None
     work = Path(tempfile.mkdtemp(prefix="pk"))
     try:
-        return _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, face=face, punch=punch)
+        return _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, face=face, punch=punch,
+                          cam=(cam, src_w, src_h) if cam and layout == "follow" else None)
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
-def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str, face=None, punch=None) -> dict:
+def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str, face=None, punch=None, cam=None) -> dict:
     global _qsv_ok
     (work / f"{name}.ass").write_text(ass, encoding="utf-8")
     (work / "f").mkdir()
     for f in config.FONTS_DIR.glob("*.ttf"):
         shutil.copyfile(f, work / "f" / f.name)
     zoom = _punch(punch) if punch else ""
-    fc = _filter(layout, fg_h, face) + zoom + f"[{'vz' if zoom else 'v0'}]ass={name}.ass:fontsdir=f[v]"
+    if cam:
+        plan, src_w, src_h = cam
+        (work / "cam.txt").write_text(follow.commands(plan["x"], max(2, int(round(src_w * H / src_h / 2)) * 2), config.OUT_FPS), encoding="ascii")
+    fc = (_follow_filter(*cam) if cam else _filter(layout, fg_h, face)) + zoom + f"[{'vz' if zoom else 'v0'}]ass={name}.ass:fontsdir=f[v]"
     base = ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
             "-filter_complex", fc, "-map", "[v]", "-map", "0:a:0?", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-movflags", "+faststart", "-pix_fmt"]

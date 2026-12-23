@@ -831,6 +831,31 @@ def create_from_file(file: UploadFile = File(...), options: str = Form("{}"), cr
     return jobs.public(job)
 
 
+SAMPLE = Path(jobs.__file__).with_name("sample") / "talk.mp4"
+
+
+@app.post("/api/sample")
+def create_from_sample():
+    """GrabHawk's own short sample video, so a new person sees finished clips within a minute. Its words are already
+    known, so nothing is downloaded and no AI is asked."""
+    _need_verified()
+    if not SAMPLE.is_file():
+        raise HTTPException(404, "The sample video is missing from this copy of GrabHawk.")
+    with _create_lock:
+        _job_slots()
+        job = jobs.create({"type": "file", "path": str(SAMPLE), "name": "Sample video", "sample": True},
+                          {"max_clips": 2, "min_len": 10, "max_len": 20, "layout": "crop"}, enqueue=False)
+    dest = jobs.job_dir(job["id"]) / "source.mp4"
+    try:
+        shutil.copyfile(SAMPLE, dest)
+    except OSError as e:
+        jobs.delete(job["id"])
+        raise HTTPException(507, f"The video could not be copied: {e.strerror or 'disk error'}.")
+    job["source"]["path"] = str(dest)
+    jobs.enqueue(job)
+    return jobs.public(job)
+
+
 # ---------------------------------------------------------------- a file GrabHawk already saved on this computer
 _handed: dict = {}      # one-time key -> (path, when)
 

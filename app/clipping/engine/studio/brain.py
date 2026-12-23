@@ -7,7 +7,7 @@ import time
 
 import numpy as np
 
-from . import ai, config, games, usage, roman, niches
+from . import ai, config, games, usage, roman, niches, picker
 
 WINDOW_SEC, OVERLAP_SEC = 15 * 60, 60
 
@@ -33,16 +33,25 @@ SCHEMA = {
     },
 }
 
-HEAD = """You are a clip scout for short-form gaming and streaming videos (YouTube Shorts, Reels, TikTok).
+HEAD = """You are a senior short-form video editor (YouTube Shorts, Reels, TikTok). You cut long videos into clips.
 Below is a timestamped transcript of part of a video. Each line starts with [seconds]. Lines marked (LOUD)
-are where the audio got much louder than usual: shouting, laughing, sudden action. Lines marked (CHAT)
+are where the audio got much louder than usual: shouting, laughing, applause, sudden action. Lines marked (CHAT)
 are where the live chat suddenly got much busier, which usually means viewers reacted to something.
 
 Video title: {title}
 Channel: {uploader}
 
-Pick up to {n} moments that would work as standalone clips for someone who has never seen the stream:
-funny moments, fails, clutch plays, rage, shock, hot takes, or a short story with a payoff.
+First work out for yourself what kind of video this is, then look for what works in that kind:
+- Podcast, interview or conversation: a strong opinion, a confession, a surprising fact, a disagreement, a funny
+  exchange, advice someone could use today, a personal story with an ending. Keep the question if the answer needs it.
+- Talk, lecture, sermon or motivational speech: one complete idea with its example, a turning point, a line people
+  repeat to each other, a story and its lesson. Not the part that only announces what comes later.
+- Tutorial, review or news: one complete tip, a clear verdict, a before and after, the surprising number.
+- Vlog, comedy or reaction: the joke with its punchline, the reaction together with what caused it.
+- Gaming or a live stream: funny moments, fails, clutch plays, rage, shock.
+
+Pick up to {n} moments that would work as standalone clips for someone who has never seen this video.
+Spread them over the video when the moments are equally good, and never pick two clips that make the same point.
 """
 
 LIVE_NOTE = """
@@ -54,7 +63,9 @@ Most checks should return []. Only return a moment you would stop scrolling for.
 RULES = """
 Rules:
 - Each clip is {min_len} to {max_len} seconds. Use the [seconds] values for start and end.
-- Start on the setup line, not mid-sentence. End right after the payoff or reaction, on the last word of a
+- Start on the first word of a sentence, and on one that makes a stranger curious: a question, a claim, a problem.
+  Do not start with a leftover of the thought before ("so yeah", "and that is why", "like I said"), or with a "he",
+  "she", "they" or "this" the clip never explains. Leave out slow lead-ins. End right after the payoff or reaction, on the last word of a
   complete sentence: never in the middle of a sentence or a thought. The clip must make sense on its own.
 - Do not pick intros, sponsor reads, "like and subscribe", or dead air.
 - Skip weak moments. Fewer strong clips beat many weak ones. Return [] if nothing is worth clipping.
@@ -67,7 +78,8 @@ Rules:
 - Write hook, title, description, hashtags and highlight_words in English. If the video is in Hindi or Urdu,
   you may write them the way people type Hindi and Urdu in Roman letters (Hinglish: "yaar ye kya hai"), never
   in Devanagari or Urdu script. For any other language, write them in English.
-- category: one of funny, fail, clutch, rage, shock, take, story, other.
+- category: one of funny, fail, clutch, rage, shock, take (an opinion), story, tip (advice
+  or something learned), other.
 - reason: one short sentence on why it works.
 - parts: rate the clip 0-10 on each of: hook (do the first 2 seconds grab you), emotion, surprise, humor,
   clarity (makes sense to a stranger), payoff (a satisfying end), talk (would people comment), share (would
@@ -83,7 +95,7 @@ Never put links, @handles, phone numbers, or "visit / buy / subscribe" calls in 
 """
 
 
-CATEGORIES = {"funny", "fail", "clutch", "rage", "shock", "take", "story", "other"}
+CATEGORIES = {"funny", "fail", "clutch", "rage", "shock", "take", "story", "tip", "other"}
 _CTRL = re.compile(r"[\x00-\x1f\x7f]+")
 
 GAME_RULES = """
@@ -199,27 +211,41 @@ def loud_zscore(db):
     return (db - np.median(db)) / (db.std() + 1e-6)
 
 
+_rest: dict = {}        # model -> until when it is left alone, after it said its limit is reached
+
+
 def ask_ai(prompt, schema=None, purpose="AI call", timeout=None):
     """Try each model in order, with a couple of retries for rate limits and overloads.
     Returns (the answer, the model that gave it, tokens used) and notes the tokens in the usage record."""
     if not config.ai_ready():
         raise RuntimeError("The AI is not set up on this server.")
-    last = None
-    for model in ai.models():
+    last = first = None
+    now = time.time()
+    models = ai.models() + [m for m in ai.spares() if m not in ai.models()]
+    awake = [m for m in models if _rest.get(m, 0) < now]
+    if not awake:                        # it said "limit reached" a moment ago: do not make every clip wait for the same answer
+        raise RuntimeError("The AI did not answer: its limit was reached a moment ago.")
+    for model in awake:
         for attempt in range(3):
             try:
                 out, sent, wrote = ai.call(model, prompt, schema or SCHEMA, timeout)
                 usage.record(sent, wrote, purpose)
                 ai.clear_problem()
+                _rest.pop(model, None)
                 return out, model, sent + wrote
             except Exception as e:  # noqa: BLE001
                 last = e
-                if "HTTP 429" in str(e) or "HTTP 5" in str(e):
-                    time.sleep(4 * (attempt + 1))
+                first = first or e
+                text = str(e)
+                daily = "perday" in text.lower().replace(" ", "").replace("_", "") or "insufficient_quota" in text.lower()
+                if ("HTTP 429" in text or "HTTP 5" in text) and attempt < 2 and not daily:
+                    time.sleep(3 * (attempt + 1))
                     continue
+                if "HTTP 429" in text:
+                    _rest[model] = time.time() + (1800 if daily else 90)
                 break
-    ai.note_problem(last)
-    raise RuntimeError(f"The AI did not answer: {ai.explain(last) or last}")
+    ai.note_problem(first)
+    raise RuntimeError(f"The AI did not answer: {ai.explain(first) or last}")
 
 
 def sentence_ends(words) -> list:
@@ -234,6 +260,15 @@ def sentence_ends(words) -> list:
     return out
 
 
+def sentence_starts(words) -> list:
+    """The moments a new sentence begins: the word after a sentence end."""
+    ends, out = set(sentence_ends(words)), []
+    for i, w in enumerate(words):
+        if i == 0 or words[i - 1]["e"] in ends:
+            out.append(w["s"])
+    return out
+
+
 def _snap(clip, lines, words, min_len, max_len, duration):
     """Start at the beginning of a line and end where a sentence ends, inside the allowed length. A clip that stops
     in the middle of a sentence feels cut off, so the sentence being said at the chosen end is finished; if that
@@ -241,7 +276,8 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     s, e = _num(clip.get("start"), -1), _num(clip.get("end"), -1)
     if s < 0 or e <= s:
         return 0.0, 0.0          # not a usable answer: callers drop it on the minimum-length check
-    starts = [l["s"] for l in lines if abs(l["s"] - s) <= 4]
+    # The first word of a sentence, if one is near: a little earlier is better than losing the first words.
+    starts = [x for x in sentence_starts(words) if s - 6 <= x <= s + 3] or [l["s"] for l in lines if abs(l["s"] - s) <= 4]
     if starts:
         s = min(starts, key=lambda x: abs(x - s))
     lo, hi = s + min_len, min(s + max_len, duration)
@@ -261,23 +297,9 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     return round(max(0.0, s - 0.15), 2), round(min(duration, e + tail), 2)
 
 
-def fallback_by_loudness(db, words, n, max_len, duration):
-    """No AI available: take the loudest stretches that contain speech."""
-    z = loud_zscore(db)
-    picks, order = [], np.argsort(-z)
-    for sec in order:
-        s = max(0.0, float(sec) - max_len * 0.6)
-        e = min(duration, s + max_len)
-        if any(not (e <= p["start"] or s >= p["end"]) for p in picks):
-            continue
-        if not any(s <= w["s"] <= e for w in words):
-            continue
-        picks.append({"start": s, "end": e, "score": 50, "category": "other", "hook": "WAIT FOR IT",
-                      "title": "Loud moment", "description": "", "hashtags": [], "highlight_words": [],
-                      "reason": "Picked by loudness because the AI was unavailable."})
-        if len(picks) >= n:
-            break
-    return picks
+def without_ai(db, words, n, min_len, max_len, duration):
+    """No AI available: the moments are found from the words and the sound."""
+    return picker.pick(words, loud_zscore(db), sentence_ends(words), n, min_len, max_len, duration)
 
 
 def _game_rules(game):
@@ -287,6 +309,20 @@ def _game_rules(game):
     tags = ", ".join(games.tags_of(game)) or "the game's own tags"
     # The creator types the game in themselves, so it is treated like any other text from outside.
     return GAME_RULES.format(game=_safe(games.name_of(game) or str(game), 40), tags=tags)
+
+
+def sample_clips(words, db, duration, *_a, **_k):
+    """The clips of GrabHawk's own sample video: picked here, with titles a person wrote."""
+    said = {"Why": ("THE 3 SECOND RULE", "Why people stop watching after 3 seconds", ["promise", "surprising", "best"], ["shorts", "tips", "creator"]),
+            "I": ("NOBODY WATCHED IT", "One small moment beat ten hours of filming", ["nobody", "forty", "more", "good"], ["shorts", "story", "editing"])}
+    out = []
+    for first, (hook, title, strong, tags) in said.items():
+        i = next(i for i, w in enumerate(words) if w["w"] == first and w["s"] > 6)
+        e = next(w["e"] for w in words[i:] if w["w"].strip(".,") in ("have", "it") and w["e"] - words[i]["s"] > 12.5 and w["w"].endswith("."))
+        out.append({"start": max(0, words[i]["s"] - 0.1), "end": e + 0.35, "score": 88 if first == "Why" else 84, "category": "tip" if first == "Why" else "story",
+                    "hook": hook, "title": title, "description": "Made from GrabHawk's sample video.", "hashtags": tags, "highlight_words": strong,
+                    "reason": "It opens with a question and ends on the answer." if first == "Why" else "A small story with a turn and a clear ending.", "parts": {}})
+    return out, {"model": None, "tokens": 0, "note": ""}
 
 
 def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=15, max_len=60, log=print, game=None, niche=None,
@@ -318,8 +354,8 @@ def find_clips(words, db, duration, title="", uploader="", max_clips=6, min_len=
             log(f"AI window {a:.0f}-{b:.0f}s failed: {e}")
     note = ""
     if not used_model:
-        found = fallback_by_loudness(db, words, max_clips, max_len, duration)
-        note = "The AI was unavailable, so clips were picked by loudness only."
+        found = without_ai(db, words, max_clips + 3, min_len, max_len, duration)
+        note = "The AI did not answer, so GrabHawk picked these moments itself, from the words and the sound."
     clips = []
     for c in sorted(found, key=lambda c: -_num(c.get("score"))):
         s, e = _snap(c, lines, words, min_len, max_len, duration)
