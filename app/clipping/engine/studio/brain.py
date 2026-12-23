@@ -276,6 +276,9 @@ def _snap(clip, lines, words, min_len, max_len, duration):
     s, e = _num(clip.get("start"), -1), _num(clip.get("end"), -1)
     if s < 0 or e <= s:
         return 0.0, 0.0          # not a usable answer: callers drop it on the minimum-length check
+    if clip.get("exact"):        # picked by picker.py: it already starts and ends on whole sentences
+        nxt = next((w["s"] for w in words if w["s"] > e - 0.01), None)
+        return round(max(0.0, s - 0.15), 2), round(min(duration, e + (0.35 if nxt is None else min(0.35, max(0.08, nxt - e - 0.05)))), 2)
     # The first word of a sentence, if one is near: a little earlier is better than losing the first words.
     starts = [x for x in sentence_starts(words) if s - 6 <= x <= s + 3] or [l["s"] for l in lines if abs(l["s"] - s) <= 4]
     if starts:

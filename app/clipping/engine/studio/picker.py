@@ -103,7 +103,10 @@ def _hook(sents):
         raw = [w for w in sents[0]["text"].split()]
         while len(raw) > 4 and _tok(raw[0]) and _tok(raw[0])[0] in LEFTOVER:
             raw = raw[1:]
-        best = " ".join(raw[:6]) + ("…" if len(raw) > 6 else "")
+        more, raw = len(raw) > 6, raw[:6]
+        while more and len(raw) > 4 and (_tok(raw[-1]) or [""])[0] in STOP | TURN | {"in", "to", "that", "his"}:
+            raw = raw[:-1]                          # "WE PLEDGE OUR BEST EFFORTS…", not "… EFFORTS TO…"
+        best = " ".join(raw).rstrip(",;:") + ("…" if more else "")
     return best.strip(" .,;:")
 
 
@@ -162,7 +165,7 @@ def pick(words, z, ends, n, min_len, max_len, duration):
         tok = {t for p in part for t in p["tok"]}
         strong = [w for w, _k in c.most_common(12) if w in FEEL or w in CURIOUS or w in topics][:6] or [w for w, _k in c.most_common(4)]
         title = _cut(re.sub(r"\s+", " ", next((p["text"] for p in part[:3] if _opening(p) > 0.5), part[0]["text"])), 70)
-        out.append({"start": s, "end": e, "score": int(round(max(45, min(88, 80 - 5 * (top - v) + min(4, max(-8, top - 5)))))),
+        out.append({"start": s, "end": e, "exact": True, "score": int(round(max(45, min(88, 80 - 5 * (top - v) + min(4, max(-8, top - 5)))))),
                     "category": "story" if len(tok & STORY) >= 3 else "take" if len(tok & FEEL) >= 2 else "other",
                     "hook": _hook(part), "title": title[:1].upper() + title[1:], "description": _cut(" ".join(p["text"] for p in part[:2]), 180),
                     "hashtags": [w for w in topics if w in c][:3] + ["shorts"], "highlight_words": strong,
