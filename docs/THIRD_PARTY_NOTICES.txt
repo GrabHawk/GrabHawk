@@ -51,3 +51,6 @@ All other trademarks mentioned belong to their respective owners.
   anime.js 5 (https://animejs.com), MIT license.
   Apache ECharts 6 (https://echarts.apache.org), Apache License 2.0. Copyright The Apache Software Foundation.
   Site logos from Simple Icons (https://simpleicons.org), CC0 1.0. The brands are trademarks of their owners.
+- YuNet face detector (https://github.com/ShiqiYu/libfacedetection), MIT license, Copyright (c) 2020 Shiqi Yu. Finds the faces for
+  "Follow the speaker". Its numbers are in clipping/engine/studio/face.npz, its license next to it (face.LICENSE.txt).
+- The voice in the sample video (clipping/engine/studio/sample) was made with Kokoro-82M (Apache License 2.0); the pictures are GrabHawk's own.

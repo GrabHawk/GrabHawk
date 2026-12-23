@@ -34,16 +34,19 @@ Clips
 - The Clips page is GrabHawk's clip studio. Its pages (Clips home, All videos, your creators, Clip settings) are
   under Clips in the sidebar. Paste a YouTube, Twitch or Kick link (or upload or drop a video file) and press Make
   clips. You get captioned 9:16 clips back, with a big hook title, a title, description and hashtags for each one.
+- Follow the speaker (the normal layout): the tall picture stays on the person talking, changes with the cuts of the video,
+  and shows a slide or a wide view whole. A game with a small webcam keeps the whole picture.
+- New here? Press "Try it with a sample video" on Clips home and see two finished clips in about a minute.
 - Choose the clips yourself: press "I pick", add the video, then play it and press "Clip starts here" and "Clip ends
   here" (keys I and O), or drag the edges on the timeline. Up to 10 clips from 3 seconds to 3 minutes each, then press
   Make clips. "Suggest parts" (F) marks the liveliest parts by sound for you to adjust. "Pick more" on a finished video lets you add more parts later.
-- Options: how many clips (up to 10 for a video), shortest and longest, caption style (21 looks), layout (Blurred fill, Zoomed in,
+- Options: how many clips (up to 10 for a video), shortest and longest, caption style (21 looks), layout (Follow the speaker, Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
 - Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them.
 - Clip settings (Clips > Clip settings, or Settings > Open Clip settings) hold everything for clips in one place:
   - AI: a free key takes 2 minutes. Choose Gemini and paste a key from https://aistudio.google.com/apikey .
-    Without a key, clips are picked by how loud the moments are. The same key also translates GrabHawk into a new
+    Without a key, GrabHawk picks the clips itself, from the words and the sound. The same key also translates GrabHawk into a new
     language (Settings > Another language).
   - Connected apps: YouTube, Instagram and TikTok, to post clips for you.
   - Storage: where videos and clips are kept (.grabhawk\clipping in your user folder at first).
@@ -99,13 +102,9 @@ Convert and Subtitles
 - Copied links: copy a link anywhere and GrabHawk offers to download it when you come back to its window.
 - Tours: each section explains itself the first time you open it. Settings > General > Show the tours again.
 - Something wrong? Settings > General > Report a problem, or press Report on an error message.
-- Subtitles: upload a video, choose the language they speak (or leave it on Detect automatically), optionally add a
-  translation or "Use AI for better results" (needs an AI key in Clips > Clip settings > AI), and press Auto-subtitle.
-  Fix words in the list while the video plays, pick a look in Style, then in Export save SRT, VTT, ASS or TXT files,
-  or make a video with the captions drawn in. More options lets you write them yourself or open a subtitle file.
-- Automatic subtitles need a small extra: in Settings > Check my setup press "Install speech engine"
-  (or press it on the Subtitles page). The first time, a speech model (about 120 to 640 MB) is downloaded once.
-  After that it works offline.
+- Add a video and press Auto-subtitle. The language is found by itself. More settings has the language, a translation, accuracy,
+  words per caption and "Use AI for better results" (needs an AI key in Clips > Clip settings > AI).
+- The first time, the speech engine downloads by itself (about 210 MB, once). Nothing has to be installed by hand.
 
 If a link does not download
 ---------------------------
