@@ -442,21 +442,51 @@ def words_from_text(text, start, end):
     return out
 
 
-def make_chunks(words, max_words=7, max_chars=42, max_dur=5.0, gap=0.7):
-    chunks, cur = [], []
+_JOINERS = set("and but or so because that which who when where if then than to of in on at for with from by as is are was were the a an "
+               "aur lekin magar ya kyunki jo jab agar phir ke ka ki ko se me mein par hai hain".split())
 
-    def flush():
-        if cur:
-            s = cur[0]["s"]
-            chunks.append({"start": s, "end": max(cur[-1]["e"], s + 0.3), "text": " ".join(x["w"] for x in cur), "words": list(cur)})
-            cur.clear()
+
+def _split_phrase(ws, max_words, max_chars, max_dur):
+    """One spoken phrase as captions of about the same length, broken at a comma or before a small joining word when
+    there is a choice. No caption is left with one lonely word."""
+    n = len(ws)
+    size = [0]
+    for w in ws:
+        size.append(size[-1] + len(w["w"]) + 1)
+    ideal = n / -(-n // max_words)
+    best = [0.0] + [1e18] * n
+    prev = [0] * (n + 1)
+    for b in range(1, n + 1):
+        for a in range(max(0, b - max_words), b):
+            k = b - a
+            if k > 1 and (size[b] - size[a] - 1 > max_chars or ws[b - 1]["e"] - ws[a]["s"] > max_dur):
+                continue
+            cost = (k - ideal) ** 2 + (2.5 if k == 1 < max_words else 0)
+            if b < n:
+                cost -= 1.6 if re.search(r"[,;:،]$", ws[b - 1]["w"]) else 0
+                cost += 1.6 if ws[b - 1]["w"].lower() in _JOINERS else 0
+                cost -= 0.5 if ws[b]["w"].lower() in _JOINERS else 0
+            if best[a] + cost < best[b]:
+                best[b], prev[b] = best[a] + cost, a
+    cut, b = [], n
+    while b:
+        cut.append((prev[b], b))
+        b = prev[b]
+    return [ws[a:b] for a, b in reversed(cut)]
+
+
+def make_chunks(words, max_words=7, max_chars=42, max_dur=5.0, gap=0.7):
+    chunks, cur, phrases = [], [], []
     for w in words:
-        if cur and (len(cur) >= max_words or len(" ".join(x["w"] for x in cur)) + 1 + len(w["w"]) > max_chars
-                    or w["e"] - cur[0]["s"] > max_dur or w["s"] - cur[-1]["e"] > gap
-                    or (len(cur) >= 2 and re.search(r"[.!?…۔]$", cur[-1]["w"]))):
-            flush()
+        if cur and (w["s"] - cur[-1]["e"] > gap or (len(cur) >= 2 and re.search(r"[.!?…۔]$", cur[-1]["w"]))):
+            phrases.append(cur)
+            cur = []
         cur.append(w)
-    flush()
+    if cur:
+        phrases.append(cur)
+    for ph in phrases:
+        for ws in _split_phrase(ph, max(1, max_words), max_chars, max_dur):
+            chunks.append({"start": ws[0]["s"], "end": max(ws[-1]["e"], ws[0]["s"] + 0.3), "text": " ".join(x["w"] for x in ws), "words": ws})
     for a, b in zip(chunks, chunks[1:]):
         a["end"] = round(min(a["end"], max(a["start"] + 0.1, b["start"] - 0.01)), 3)
     return chunks
