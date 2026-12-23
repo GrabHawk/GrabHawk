@@ -1163,6 +1163,9 @@ html.grabhawk .composer.big{max-width:910px}html.grabhawk .composer.big .hint{di
 
 <script src="/assets/gradient-ascii.js"></script>
 <script>
+/* classList.toggle(name, undefined) flips the class each time instead of taking it off. A value that is not set yet then makes a page jump
+   between two states, so a second argument always counts as yes or no here. */
+(()=>{const t=DOMTokenList.prototype.toggle;DOMTokenList.prototype.toggle=function(c,f){return arguments.length>1?t.call(this,c,!!f):t.call(this,c)}})();
 // Inside GrabHawk (shown in its window): websites and account sign-ins open in the computer's own browser,
 // because they refuse to load inside another app's page. GrabHawk checks every link before it opens it.
 if (window.top !== window) {
