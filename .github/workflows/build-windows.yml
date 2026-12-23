@@ -74,7 +74,7 @@ jobs:
       - name: Open the app on this Windows desktop, look at it and do real work in every section
         shell: cmd
         run: |
-          choco install ffmpeg -y --no-progress
+          choco install ffmpeg tesseract -y --no-progress
           call refreshenv
           python -m pip install -q websocket-client
           python tests/windows_check.py dist/GrabHawk/GrabHawk.exe

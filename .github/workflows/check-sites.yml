@@ -1,0 +1,23 @@
+name: Check the sites every morning
+# One video of every big site is asked for each day. When a site changed and downloads broke, this turns red and GitHub writes an email.
+on:
+  schedule:
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ask every site for a video, with the newest yt-dlp
+        run: |
+          python -m pip install -q -U "yt-dlp[default,curl-cffi]"
+          python tests/check_sites.py
