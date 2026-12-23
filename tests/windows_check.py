@@ -162,6 +162,9 @@ if w:
             click(h, 40, 149)      # and with a real mouse click: Home in the narrow side panel
             time.sleep(3)
             check("a real click works", '"home"' in str(pg.js("JSON.stringify(document.querySelector('.main').dataset.page)")))
+            if not BROWSER:        # and then the real work: a download, conversions, subtitles and clips from a real video
+                import real_files
+                real_files.run(pg.js, check, os.path.join(os.path.expanduser("~"), "Videos", "GrabHawk real files"))
             print("events:", *pg.events, sep="\n  ")
         except Exception as ex:  # noqa: BLE001 - said below, and the check fails
             check("the pages can be looked at", False, f"{type(ex).__name__}: {ex}")
