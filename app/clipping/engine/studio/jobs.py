@@ -110,7 +110,7 @@ _lock = threading.RLock()
 on_clip_ready: list = []   # callbacks (job, clip), run once when a clip first finishes
 
 DEFAULTS = {"max_clips": 6, "min_len": 15, "max_len": 60, "style": "bounce", "layout": "follow", "quality": 720,
-            "range_start": None, "range_end": None, "captions": True, "pick": False}   # pick: the person chooses the parts
+            "range_start": None, "range_end": None, "captions": True, "tight": True, "pick": False}   # pick: the person chooses the parts
 
 
 LIMITS = {"max_clips": (1, 10), "min_len": (5, 120), "max_len": (10, 180), "quality": (360, 1080)}
@@ -120,7 +120,7 @@ def clean_options(options) -> dict:
     """Only known settings, each inside its allowed range. Raises ValueError on nonsense."""
     out = {}
     for k, v in (options if isinstance(options, dict) else {}).items():
-        if k in ("captions", "pick"):
+        if k in ("captions", "tight", "pick"):
             if not isinstance(v, bool):
                 raise ValueError("Captions must be on or off." if k == "captions" else "Those options aren't valid.")
             out[k] = v
@@ -349,6 +349,8 @@ def request_render(jid, cid, changes: dict):
     job = _jobs[jid]
     clip = next(c for c in job["clips"] if c["id"] == cid)
     new = dict(clip)
+    if "tight" in changes:
+        new.update(clean_options({"tight": changes["tight"]}))
     if "captions" in changes:
         new.update(clean_options({"captions": changes["captions"]}))
     for k in ("start", "end"):
@@ -384,7 +386,8 @@ def render_one(job, clip, words):
         src = Path(clip["src"]) if clip.get("src") else Path(job["source_path"])
         if not clip.get("src"):
             clip["end"] = min(clip["end"], job["duration"])
-        local = dict(clip, start=clip["start"] - off, end=clip["end"] - off, hook=roman.to_roman(clip.get("hook") or ""))
+        local = dict(clip, start=clip["start"] - off, end=clip["end"] - off, hook=roman.to_roman(clip.get("hook") or ""),
+                     exact_words=transcribe.english(job.get("lang") or ""))
         near = _caption_words(job, clip, words, off) if clip.get("captions", True) else []
         out = render.render_clip(src, d / "clips", clip["id"], local, near, job["width"], job["height"])
         clip.update(out, status="done", version=clip.get("version", 0) + 1, error=None)
@@ -650,11 +653,6 @@ def _run_job(job):
         _set(job, status="running", stage="Picking up where it stopped", error=None)
     else:
         _set(job, status="running", stage="Getting the audio", progress=0.03, error=None, clips=[], ai={}, done_blocks=0)
-    if not src.get("sample") and not transcribe.model_ready() and not transcribe.REMOTE:
-        from . import fetch_model
-        _set(job, stage="Getting the speech model (one time, about 480 MB)")
-        fetch_model.ensure()
-        _set(job, stage="Getting the audio")
     fetch = ThreadPoolExecutor(1)
     video = None
     chat_fut, chat_box = None, {}
@@ -776,6 +774,14 @@ def _run_job(job):
         job["lang"] = yt[1] if yt else ""          # the language spoken, when YouTube says (decides the captions)
     if src.get("sample"):          # GrabHawk's own sample video: its words came with the app
         yt = (json.loads(Path(__file__).with_name("sample").joinpath("words.json").read_text(encoding="utf-8")), "en")
+    if not yt and not job.get("lang"):
+        _set(job, stage="Finding the spoken language")
+        job["lang"] = transcribe.language(audio[lo:hi], lambda m: _set(job, stage=m))
+    lang = job.get("lang") or ""
+    if not src.get("sample") and transcribe.english(lang) and not transcribe.model_ready() and not transcribe.REMOTE:
+        from . import fetch_model
+        _set(job, stage="Getting the speech model (one time, about 480 MB)")
+        fetch_model.ensure()
     # Scan mode (long videos): look over the whole video first, then pick the best clips of all of it at once,
     # instead of clipping each part as it comes. Without YouTube's transcript only the lively parts are
     # transcribed, found from the loudness of every second, which is much quicker than the whole video.
@@ -816,7 +822,7 @@ def _run_job(job):
                 if now_on[0] == i and p - last[0] > 0.05:      # only the part being shown moves the bar
                     last[0] = p
                     _set(job, progress=max(job["progress"], 0.14 + 0.78 * (prog_base[i] + p * (b_ - a_)) / prog_total))
-            heard[i] = ahead.submit(ctx.bind(transcribe.transcribe), audio[a_:b_], tp)
+            heard[i] = ahead.submit(ctx.bind(transcribe.transcribe), audio[a_:b_], tp, lang, lambda m: _set(job, stage=m))
 
     def take(found, shift):
         """Drop clips in ad breaks or static screens, then queue the rest to be made."""
@@ -836,7 +842,7 @@ def _run_job(job):
         for c in found:
             c.update(id=f"clip{len(job['clips']) + 1:02d}", start=round(c["start"] + shift, 2),
                      end=round(c["end"] + shift, 2), style=o["style"], layout=o["layout"],
-                     captions=o.get("captions", True), status="queued", version=0, punch=punch)
+                     captions=o.get("captions", True), tight=o.get("tight", False) and not src.get("sample"), status="queued", version=0, punch=punch)
             # Only the gameplay layout uses a webcam, so it is only looked for then, and only once: a
             # stream with no webcam is not looked for again on every clip of it.
             if o["layout"] == "gameplay" and face is False:

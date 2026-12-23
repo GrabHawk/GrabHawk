@@ -1090,7 +1090,7 @@ def pick_clips(jid: str, body: dict = Body(...)):
     job = _pickable(jid)
     _throttle("handpick:" + ctx.uid(), 20, 600, "That's a lot of clips in a short time. Wait a few minutes.")
     try:
-        n = handpick.add(job, body.get("clips"), body.get("style"), body.get("layout"), body.get("captions"))
+        n = handpick.add(job, body.get("clips"), body.get("style"), body.get("layout"), body.get("captions"), body.get("tight"))
     except (ValueError, TypeError) as e:
         raise HTTPException(400, str(e) if isinstance(e, ValueError) else "Those times aren't valid.")
     return {**jobs.public(job), "added": n}

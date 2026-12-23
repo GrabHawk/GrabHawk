@@ -129,7 +129,7 @@ def lines(job) -> list:
     return [{**x, "t": roman.to_roman(x["t"])} for x in out[:6000]]
 
 
-def add(job, parts, style=None, layout=None, captions=None) -> int:
+def add(job, parts, style=None, layout=None, captions=None, tight=None) -> int:
     """Queue one clip for every chosen part. Raises ValueError with a sentence the person can act on."""
     if not isinstance(parts, list) or not parts:
         raise ValueError("Choose at least one part of the video.")
@@ -150,7 +150,7 @@ def add(job, parts, style=None, layout=None, captions=None) -> int:
             raise ValueError("A clip can be 3 to 180 seconds long.")
         ready.append((round(a, 2), round(b, 2), brain._text(p.get("title"), 100)))
     o = job["options"]
-    look = jobs.clean_options({k: v for k, v in (("style", style), ("layout", layout), ("captions", captions)) if v is not None})
+    look = jobs.clean_options({k: v for k, v in (("style", style), ("layout", layout), ("captions", captions), ("tight", tight)) if v is not None})
     used = [int("".join(ch for ch in c["id"] if ch.isdigit()) or 0) for c in job["clips"]]
     n = max(used, default=0)
     made = []
@@ -158,7 +158,7 @@ def add(job, parts, style=None, layout=None, captions=None) -> int:
         n += 1
         made.append({"id": f"clip{n:02d}", "start": a, "end": b, "score": 0, "category": "other", "hook": "", "title": title, "description": "", "hashtags": [], "highlight_words": [],
                      "reason": "Clipped by hand.", "parts": {}, "style": look.get("style", o["style"]), "layout": look.get("layout", o["layout"]),
-                     "captions": look.get("captions", o.get("captions", True)), "status": "queued", "version": 0, "hand": True})
+                     "captions": look.get("captions", o.get("captions", True)), "tight": look.get("tight", o.get("tight", False)), "status": "queued", "version": 0, "hand": True})
     with jobs._lock:
         job["clips"] += made
     job["stage"] = "Done"
@@ -178,14 +178,17 @@ def words_for(job, clip, words) -> list:
     inside = [w for w in words if a <= w["s"] <= b]
     known = asked or (job.get("done_blocks") and inside and inside[0]["s"] - a < 12 and b - inside[-1]["e"] < 12)
     if not known:
-        if not transcribe.model_ready() and not transcribe.REMOTE:
-            from . import fetch_model
-            fetch_model.ensure()
         lo = max(0.0, a - 1.5)
         wav = Path(job["dir"]) / f"{clip['id']}.hand.wav"
         media.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-ss", f"{lo:.2f}", "-t", f"{b - lo + 1.5:.2f}", "-i", str(source(job)), "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav)])
         try:
-            heard = [dict(w, s=round(w["s"] + lo, 2), e=round(w["e"] + lo, 2)) for w in transcribe.transcribe(media.load_audio(wav))]
+            sound = media.load_audio(wav)
+            if not job.get("lang"):
+                job["lang"] = transcribe.language(sound)
+            if transcribe.english(job["lang"]) and not transcribe.model_ready() and not transcribe.REMOTE:
+                from . import fetch_model
+                fetch_model.ensure()
+            heard = [dict(w, s=round(w["s"] + lo, 2), e=round(w["e"] + lo, 2)) for w in transcribe.transcribe(sound, lang=job["lang"])]
         finally:
             wav.unlink(missing_ok=True)
         with _words_lock:

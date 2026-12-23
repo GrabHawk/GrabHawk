@@ -278,10 +278,41 @@ def _decode_remote(pieces: list) -> list:
     return [(p["tokens"], p["timestamps"]) for p in got]
 
 
-def transcribe(audio: np.ndarray, on_progress=None) -> list:
+def _speech():
+    """GrabHawk's own speech module (Whisper), or None when the clip studio runs without GrabHawk around it."""
+    try:
+        from subtitles import speech
+        return speech
+    except ImportError:
+        return None
+
+
+def language(audio: np.ndarray, on_status=None) -> str:
+    """The language that is spoken: "en", "ur", ... or "" when it cannot be told (then it is treated as English)."""
+    sp = _speech()
+    if sp is None:
+        return ""
+    try:
+        n = min(len(audio), 16000 * 600)                 # the first ten minutes are enough to tell
+        return sp.spoken(audio[:n].astype(np.float32) / 32768.0, str(config.MODELS_DIR.parent), on_status) or ""
+    except Exception as e:  # noqa: BLE001 - no internet for the small model: English, as before
+        print(f"language: {type(e).__name__}: {str(e)[:200]}")
+        return ""
+
+
+def english(lang: str) -> bool:
+    return not lang or lang.lower().startswith("en") or _speech() is None
+
+
+def transcribe(audio: np.ndarray, on_progress=None, lang: str = "", on_status=None) -> list:
     """Returns [{'w': word, 's': start_sec, 'e': end_sec}, ...] for the whole audio.
     Speech is cut at quiet moments into 12-24 s pieces; silent pieces are skipped."""
     global _remote_down_until
+    if not english(lang):                  # Parakeet only knows English: everything else goes to Whisper
+        sp = _speech()
+        code = "ur" if lang.lower().startswith("hi") else lang.lower().split("-")[0]
+        return sp.listen(audio.astype(np.float32) / 32768.0, code, "transcribe", sp.best_for(code), str(config.MODELS_DIR.parent),
+                         (lambda f, _s="": on_progress(f)) if on_progress else None, on_status)[0]
     words = []
     todo = []
     for a, b in _chunks(audio):

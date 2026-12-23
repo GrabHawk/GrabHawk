@@ -17,6 +17,14 @@ def add(uid, kind: str, title: str, body: str = "", link: str = "", ref: str = N
     if not uid:
         return
 
+    if kind == "clips":
+        try:                              # inside GrabHawk: a message from the computer, when nobody is looking at the window
+            from core import notify
+            if not notify.looking():
+                notify.tell(title, body or "", str(notify.FOCUS.get("icon") or ""))
+        except ImportError:
+            pass
+
     def run(c):
         n = db.notices.c
         if ref and c.execute(sa.select(n.id).where(n.user_id == uid, n.ref == ref)).first():

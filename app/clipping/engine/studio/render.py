@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import config, follow, roman
+from . import config, follow, roman, tighten
 from .media import NO_WINDOW, run
 
 W, H = config.OUT_W, config.OUT_H
@@ -112,7 +112,7 @@ def install_fonts():
             shutil.copyfile(f, config.FONTS_DIR / f.name)
 
 
-LAYOUTS = {"follow": "Follow the speaker (fills the screen)", "blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fill", "crop": "Fill the screen (centre crop)",
+LAYOUTS = {"follow": "Follow the speaker (fills the screen)", "duo": "Two people, one above the other", "blur": "Full frame + blurred fill", "zoom": "Zoomed in + blurred fill", "crop": "Fill the screen (centre crop)",
            "gameplay": "Gameplay fills the screen, facecam in the corner"}
 
 
@@ -179,8 +179,8 @@ def geometry(src_w, src_h, layout):
     else:
         fg_h = H
     top = (H - fg_h) // 2
-    if layout in ("crop", "gameplay", "follow"):
-        return layout, fg_h, 300, 1380
+    if layout in ("crop", "gameplay", "follow", "duo"):
+        return (layout, fg_h, 130, 1010) if layout == "duo" else (layout, fg_h, 300, 1380)      # two people: words over the line between them
     return layout, fg_h, max(230, top - 190), min(1640, top + fg_h + 180)
 
 
@@ -324,18 +324,31 @@ PIP_MARGIN = 26
 
 
 def _follow_filter(cam, src_w, src_h):
-    """The tall picture that stays on the speaker (see follow.py). Shots without a face are shown whole, over a blurred fill.
-    The moves are in cam.txt, one for each frame where the picture moves."""
+    """The tall picture that stays on the speaker (see follow.py). Shots without a face are shown whole, over a blurred fill, and
+    shots with two people can be shown one above the other. The moves are in cam.txt and duo.txt, for ffmpeg's crop steps."""
     moving, big = len(set(cam["x"])) > 1, max(2, int(round(src_w * H / src_h / 2)) * 2)
     x0 = int(round(cam["x"][0] * big / 2)) * 2
     crop = f"scale={big}:{H}," + ("sendcmd=f=cam.txt," if moving else "") + f"crop@cam={W}:{H}:{x0}:0,setsar=1"
-    if not cam["full"]:
-        return f"[0:v]fps={config.OUT_FPS},{crop}[v0];"
-    fg_h = min(H, int(round(W * src_h / src_w / 2)) * 2)
-    when = "+".join(f"between(n,{a},{b - 1})" for a, b in cam["full"])
-    return (f"[0:v]fps={config.OUT_FPS},split=3[c][a][b];[c]{crop}[tall];"
-            f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale={W}:{H},eq=brightness=-0.14:saturation=1.15[bg];"
-            f"[b]scale={W}:{fg_h}[fg];[bg][fg]overlay=0:(H-h)/2,setsar=1[whole];[tall][whole]overlay=enable='{when}'[v0];")
+    duo = cam.get("duo")
+    names = ["c"] + (["a", "b"] if cam["full"] else []) + (["d", "e"] if duo else [])
+    out = f"[0:v]fps={config.OUT_FPS}" + (f",split={len(names)}" if len(names) > 1 else "") + "".join(f"[{n}]" for n in names) + f";[c]{crop}[s0];"
+    last = 0
+
+    def when(spans):
+        return "+".join(f"between(n,{a},{b - 1})" for a, b in spans)
+    if cam["full"]:
+        fg_h = min(H, int(round(W * src_h / src_w / 2)) * 2)
+        out += (f"[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=6:2,scale={W}:{H},eq=brightness=-0.14:saturation=1.15[bg];"
+                f"[b]scale={W}:{fg_h}[fg];[bg][fg]overlay=0:(H-h)/2,setsar=1[whole];[s0][whole]overlay=enable='{when(cam['full'])}'[s1];")
+        last = 1
+    if duo:
+        w, h = int(duo["w"] * src_w / 2) * 2, int(duo["h"] * src_h / 2) * 2
+        _a, _b, x1, y1, x2, y2 = duo["shots"][0]
+        out += (f"[d]sendcmd=f=duo.txt,crop@up={w}:{h}:{int(x1 * src_w)}:{int(y1 * src_h)},scale={W}:{H // 2},setsar=1[up];"
+                f"[e]sendcmd=f=duo.txt,crop@low={w}:{h}:{int(x2 * src_w)}:{int(y2 * src_h)},scale={W}:{H // 2},setsar=1[low];"
+                f"[up][low]vstack,drawbox=y={H // 2 - 3}:h=6:t=fill:color=black[two];[s{last}][two]overlay=enable='{when([s[:2] for s in duo['shots']])}'[s2];")
+        last = 2
+    return out[:-1].removesuffix(f"[s{last}]") + "[v0];"
 
 
 def _filter(layout, fg_h, facecam=None):
@@ -406,13 +419,31 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     """Writes <name>.mp4, <name>.jpg and <name>.ass into out_dir. Returns file names."""
     out_dir.mkdir(parents=True, exist_ok=True)
     start, end = clip["start"], clip["end"]
+    work = Path(tempfile.mkdtemp(prefix="pk"))
+    try:
+        quick = None
+        if clip.get("tight"):
+            try:
+                quick = tighten.cut(src, start, end, words, work / "quick.mkv", clip.get("exact_words", True))
+            except Exception as e:  # noqa: BLE001 - the clip is still made, with its pauses
+                print(f"tighten: {type(e).__name__}: {str(e)[:200]}")
+        if quick:
+            src, words, start, end = work / "quick.mkv", quick[0], 0.0, quick[1]
+        out = _render_all(work, src, out_dir, name, dict(clip), words, start, end, src_w, src_h)
+        out["secs"] = round(end - start, 1)
+        return out
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _render_all(work, src, out_dir, name, clip, words, start, end, src_w, src_h) -> dict:
     want, cam = clip.get("layout", "follow"), None
-    if want == "follow":
+    if want in ("follow", "duo"):
         try:
-            cam = follow.plan(src, start, end, src_w, src_h)
+            cam = follow.plan(src, start, end, src_w, src_h, duo=want == "duo")
         except Exception as e:  # noqa: BLE001 - the clip is still made, with the whole picture in it
             print(f"follow: {type(e).__name__}: {str(e)[:200]}")
-        want = "follow" if cam else "blur"
+        want = "blur" if not cam else "duo" if cam.get("duo") else "follow"
     layout, fg_h, hook_y, cap_y = geometry(src_w, src_h, want)
     face = clip.get("facecam")
     if layout == "gameplay" and not (face and len(face) == 4):
@@ -425,12 +456,8 @@ def render_clip(src: Path, out_dir: Path, name: str, clip: dict, words: list, sr
     # folders easily reaches. Inside the work folder every name is short and relative (a drive colon would also
     # break the filter syntax).
     punch = loudest_moment(src, start, end) if clip.get("punch") else None
-    work = Path(tempfile.mkdtemp(prefix="pk"))
-    try:
-        return _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, face=face, punch=punch,
-                          cam=(cam, src_w, src_h) if cam and layout == "follow" else None)
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    return _render_in(work, src, out_dir, name, start, end, layout, fg_h, ass, face=face, punch=punch,
+                      cam=(cam, src_w, src_h) if cam and layout in ("follow", "duo") else None)
 
 
 def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layout, fg_h, ass: str, face=None, punch=None, cam=None) -> dict:
@@ -443,6 +470,8 @@ def _render_in(work: Path, src: Path, out_dir: Path, name: str, start, end, layo
     if cam:
         plan, src_w, src_h = cam
         (work / "cam.txt").write_text(follow.commands(plan["x"], max(2, int(round(src_w * H / src_h / 2)) * 2), config.OUT_FPS), encoding="ascii")
+        if plan.get("duo"):
+            (work / "duo.txt").write_text(follow.duo_commands(plan["duo"], src_w, src_h, config.OUT_FPS), encoding="ascii")
     fc = (_follow_filter(*cam) if cam else _filter(layout, fg_h, face)) + zoom + f"[{'vz' if zoom else 'v0'}]ass={name}.ass:fontsdir=f[v]"
     base = ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.2f}", "-t", f"{end - start:.2f}", "-i", str(src),
             "-filter_complex", fc, "-map", "[v]", "-map", "0:a:0?", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",

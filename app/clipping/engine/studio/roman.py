@@ -6,6 +6,8 @@ that a caption is never drawn in Hindi or Urdu script. Urdu is written without m
 from a list and the rest are spelled from their letters: readable, if not always how a person would type it."""
 import re
 
+from .roman_words import WORDS as _MORE
+
 _VOWELS = {"अ": "a", "आ": "aa", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ए": "e", "ऐ": "ai",
            "ओ": "o", "औ": "au", "ऑ": "o", "ऍ": "e"}
 _SIGNS = {"ा": "aa", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "ृ": "ri", "े": "e", "ै": "ai", "ो": "o",
@@ -167,9 +169,22 @@ _UR_MARKS = {"َ": "a", "ِ": "i", "ُ": "u", "ّ": "", "ْ": "", "ً": "an", "�
 _UR_DIGITS = {**{chr(0x06F0 + i): str(i) for i in range(10)}, **{chr(0x0660 + i): str(i) for i in range(10)}}
 
 
+_ENDS = (("یوں", "iyon"), ("یاں", "iyan"), ("ئیں", "yein"), ("ؤں", "on"), ("وں", "on"), ("یں", "ein"), ("ات", "aat"), ("ے", "e"), ("ی", "i"), ("ا", "a"))
+
+
 def _urdu_word(w: str) -> str:
+    w = w.replace("ي", "ی").replace("ك", "ک").replace("ۂ", "ہ").replace("ۓ", "ئے").replace("\u200c", "")
+    if w in _MORE:
+        return _MORE[w]
     if w in _UR_WORDS:
         return _UR_WORDS[w]
+    for end, rom in _ENDS:                # a known word with an ending: کمپنیوں -> companiyon, دوستی -> dosti
+        base = w[:-len(end)]
+        if len(base) >= 3 and w.endswith(end):
+            for b in (base, base + "ہ", base + "ا", base + "ی"):
+                if b in _MORE:
+                    r = _MORE[b]
+                    return (r[:-1] if b != base and r[-1] in "aei" else r) + rom
     out, prev_cons = [], False
     for i, ch in enumerate(w):
         first, last = i == 0, i == len(w) - 1
@@ -237,12 +252,32 @@ _HINDI_RUN = r"[ऀ-ॿ]+"
 _URDU_RUN = r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]+"
 
 
+_I_AFTER = {"", "کہ", "تو", "اور", "لیکن", "مگر", "جب", "اگر", "پھر", "کیونکہ", "بلکہ", "اب", "ہاں", "جو", "آج", "کل"}
+
+
+def _i_or_in(text: str) -> str:
+    """میں is written the same for "I" (main) and "in" (mein). It is "I" at the start of a sentence, after a joining word and before
+    نے; anywhere else it follows the thing something is in."""
+    def one(m):
+        before = re.sub(r"[،,؛]", "", (text[:m.start()].split() or [""])[-1])
+        after = (text[m.end():].split() or [""])[0]
+        me = after.startswith("نے") or before in _I_AFTER or before[-1:] in "۔.!?؟"
+        return "main" if me else "mein"
+    text = re.sub(r"(?<![\u0600-\u06ff])میں(?![\u0600-\u06ff])", one, text)
+    ws = text.split(" ")                  # کیا is "kya" (what), but "kiya" (did) after نے or before گیا
+    for i, w in enumerate(ws):
+        if w == "کیا" and ("نے" in " ".join(ws[max(0, i - 7):i]).split() or (i and (ws[i + 1:i + 2] or [""])[0] in ("گیا", "تھا", "جاتا", "جائے", "جا"))):
+            ws[i] = "kiya"
+    return " ".join(ws)
+
+
 def to_roman(text: str) -> str:
     """Every Hindi and Urdu word in the text spelled in Roman letters. Anything else is left exactly as it is."""
     text = text or ""
     if DEVANAGARI.search(text):
         text = re.sub(_HINDI_RUN, lambda m: _word(m.group(0)), text)
     if OTHER_SCRIPT.search(text):
+        text = _i_or_in(text) if " " in text.strip() else text
         text = text.replace("،", ",").replace("؟", "?").replace("۔", ".")
         text = re.sub(_URDU_RUN, lambda m: _urdu_word(m.group(0)), text)
     if MORE_SCRIPTS.search(text):
@@ -260,4 +295,8 @@ def unicodedata_nfc(s: str) -> str:
 
 def words(ws: list) -> list:
     """Caption words ({'w', 's', 'e'}) with any Hindi or Urdu in Roman letters. Timings are untouched."""
-    return [dict(w, w=to_roman(w["w"])) if needs_roman(w.get("w", "")) else w for w in ws]
+    toks = [w.get("w", "") for w in ws]
+    if any("میں" in t or "کیا" in t for t in toks) and all(t and " " not in t for t in toks):
+        new = _i_or_in(" ".join(toks)).split(" ")
+        toks = new if len(new) == len(toks) else toks
+    return [dict(w, w=to_roman(t)) if needs_roman(w.get("w", "")) else w for w, t in zip(ws, toks)]

@@ -252,7 +252,8 @@ def _turns(people, a, b):
     for p in people:
         v = np.interp(step, p.at, p.talk)
         gone = np.array([min(abs(np.array(p.at) - s)) > EVERY * 6 for s in step])
-        levels.append(np.where(gone, 0.0, _smooth(v, 3.5)))
+        near = (p.height / max(q.height for q in people)) ** 0.7           # someone further back has to talk clearly more
+        levels.append(np.where(gone, 0.0, _smooth(v, 3.5)) * near)
     lv = np.array(levels)
     now = int(np.argmax(lv[:, :max(4, len(step) // 4)].mean(axis=1)))
     turns, since, begin = [], None, a
@@ -271,7 +272,7 @@ def _turns(people, a, b):
 
 
 # ------------------------------------------------------------------ the plan
-def plan(src, start, end, src_w, src_h):
+def plan(src, start, end, src_w, src_h, duo=False):
     """{"x": the left edge for every frame (parts of the picture's width), "full": [[from, to]] the frames shown whole},
     or None when there is nobody to follow."""
     if src_h >= src_w or end - start < 0.5:
@@ -289,13 +290,13 @@ def plan(src, start, end, src_w, src_h):
             for img, f in zip(part[k:k + 4], faces(part[k:k + 4])):
                 seen.append((i * EVERY, img, f))
                 i += 1
-    return _plan(small, seen, n, src_w, src_h, lh)
+    return _plan(small, seen, n, src_w, src_h, lh, duo)
 
 
-def _plan(small, seen, n, src_w, src_h, lh):
+def _plan(small, seen, n, src_w, src_h, lh, duo=False):
     wide = LOOK_W * (src_h * 9 / 16) / src_w                       # what the tall picture shows, on the 640 wide copy
     marks = [0] + cuts(small) + [n]
-    x, full, shots = np.full(n, LOOK_W / 2.0), [], []
+    x, full, shots, pairs = np.full(n, LOOK_W / 2.0), [], [], []
     for a, b in zip(marks, marks[1:]):
         here = [s for s in seen if a <= s[0] < b]
         people = _people(here)
@@ -310,6 +311,8 @@ def _plan(small, seen, n, src_w, src_h, lh):
             continue
         lo = min(p.middle - p.f[0][2] / 2 for p in people)
         hi = max(p.middle + p.f[0][2] / 2 for p in people)
+        if duo and len(people) > 1 and b - a >= config.OUT_FPS:
+            pairs.append((a, b, sorted(sorted(people, key=lambda p: -p.height * len(p.at))[:2], key=lambda p: p.middle)))
         if len(people) > 1 and hi - lo <= wide * 0.92:
             x[a:b] = (lo + hi) / 2
         elif len(people) > 1:
@@ -324,7 +327,24 @@ def _plan(small, seen, n, src_w, src_h, lh):
     if _webcam(shots, lh):
         return None
     left = np.clip((x - wide / 2) / LOOK_W, 0.0, max(0.0, 1 - wide / LOOK_W))
-    return {"x": [round(float(v), 4) for v in left], "full": [[int(a), int(b)] for a, b in full]}
+    return {"x": [round(float(v), 4) for v in left], "full": [[int(a), int(b)] for a, b in full],
+            "duo": _halves(pairs, lh) if pairs else None}
+
+
+def _halves(pairs, lh):
+    """Two people, one above the other: the part of the picture (9 wide, 8 high) each half shows, for every shot with two of them.
+    All halves of a clip are the same size, so nobody is suddenly nearer. Numbers are parts of the picture's width and height."""
+    tall = float(np.median([p.height for _a, _b, two in pairs for p in two]))
+    h = min(float(lh), LOOK_W * 8 / 9, max(lh * 0.45, tall * 3.1))
+    w = h * 9 / 8
+    shots = []
+    for a, b, two in pairs:
+        spots = []
+        for p in two:
+            mid = float(np.median([f[1] + f[3] / 2 for f in p.f]))
+            spots += [round(min(max(0.0, p.middle - w / 2), LOOK_W - w) / LOOK_W, 4), round(min(max(0.0, mid - h * 0.44), lh - h) / lh, 4)]
+        shots.append([int(a), int(b)] + spots)
+    return {"w": round(w / LOOK_W, 4), "h": round(h / lh, 4), "shots": shots}
 
 
 def _webcam(shots, lh):
@@ -336,6 +356,15 @@ def _webcam(shots, lh):
     mids = np.array([f[0] + f[2] / 2 for p in ps for f in p.f]) / LOOK_W
     m = float(np.median(mids))
     return (m < 0.24 or m > 0.76) and float(np.abs(mids - m).max()) < 0.06 and float(np.median([p.height for p in ps])) < 0.24 * lh
+
+
+def duo_commands(duo, src_w, src_h, fps):
+    """Where the two halves look, shot by shot."""
+    out = []
+    for a, _b, x1, y1, x2, y2 in duo["shots"]:
+        t = max(0.0, (a - 0.5) / fps)
+        out.append(f"{t:.4f} crop@up x {int(x1 * src_w)}, crop@up y {int(y1 * src_h)}, crop@low x {int(x2 * src_w)}, crop@low y {int(y2 * src_h)};")
+    return "\n".join(out) + "\n"
 
 
 def commands(xs, width, fps):
