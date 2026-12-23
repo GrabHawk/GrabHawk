@@ -3,7 +3,7 @@
 convert/formats.py decides what each file can become; this file puts the work on the queue and runs it."""
 from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 from convert import formats as fm
-from convert import tools
+from convert import mark, ocr, tools
 
 fm.set_forbidden(EXTRA_FORBIDDEN)
 
@@ -141,6 +141,19 @@ class ConvertJobs:
                 tools.parse_pages(o["pages"], max(1, fm.pdf_pages(f)))
         if name == "join_videos" and len(files) > 20:
             raise ValueError("Join at most 20 videos at a time.")
+        if name == "scan_text":
+            o.update(lang=d.get("lang") if d.get("lang") in ocr.LANGS else "eng", txt=bool(d.get("txt")))
+            if not ocr.program():
+                raise ValueError("Reading scans needs Tesseract, a free app. Press Install Tesseract in this tool, then try again.")
+        if name == "watermark":
+            o.update(text=sec.clean_text(d.get("text"), 60), spot=d.get("spot") if d.get("spot") in mark.SPOTS else "br", logo="",
+                     see=max(10, min(100, int(d.get("see") or 60) if str(d.get("see") or 60).isdigit() else 60)))
+            if d.get("logo"):
+                o["logo"] = fm.clean_path(d["logo"])
+                if fm.kind_of(o["logo"]) != "image":
+                    raise ValueError("The logo has to be a picture.")
+            if not o["text"] and not o["logo"]:
+                raise ValueError("Write the words of the watermark, or choose a logo.")
         groups = [[f] for f in files] if name in tools.ONE_EACH else [files]
         self._need_room(len(groups))
         folder = None if d.get("same_folder") and files else sec.clean_folder(d.get("folder") or self.settings["folder"], EXTRA_FORBIDDEN)
@@ -152,7 +165,7 @@ class ConvertJobs:
             except sec.ValidationError:
                 fol = self.settings["folder"]
             title = o["url"] or (os.path.basename(g[0]) + (f" + {len(g) - 1}" if len(g) > 1 else ""))
-            fmt = {"small_pics": "", "zip": "ZIP", "join_videos": "MP4", "web_png": "PNG"}.get(name, "PDF")
+            fmt = {"small_pics": "", "zip": "ZIP", "join_videos": "MP4", "web_png": "PNG", "watermark": "", "scan_text": "TXT" if o.get("txt") else "PDF"}.get(name, "PDF")
             t = self._local(g[0] if g else o["url"], {"kind": "Tool", "fmt": fmt or os.path.splitext(g[0])[1].lstrip(".").upper(), "quality": "", "folder": fol, "tool": dict(o, files=g)}, "tool", title)
             made.append(t)
         return self._start_made(made)
@@ -165,15 +178,33 @@ class ConvertJobs:
         if shutil.disk_usage(t.opts["folder"]).free < 200 * 1048576:
             raise ValueError("Not enough free disk space in this folder.")
         _, _, ext, label = tools.TOOLS[name]
-        stem, suf = (media.safe_stem(g[0]), {"small_pdf": " (small)", "small_pics": " (small)", "pages_pdf": " (pages)"}[name]) if name in tools.ONE_EACH else (label, "")
+        stem, suf = (media.safe_stem(g[0]), {"small_pdf": " (small)", "small_pics": " (small)", "pages_pdf": " (pages)", "scan_text": " (text)", "watermark": " (watermark)"}[name]) if name in tools.ONE_EACH else (label, "")
         if name.startswith("web_"):
             stem = media.safe_stem(re.sub(r"^www\.", "", re.sub(r"^https?://", "", o["url"])).split("/")[0].split(":")[0] + ".x") or label
         if name == "small_pics":
             e = os.path.splitext(g[0])[1].lower()
             ext = e if e in (".png", ".webp") else ".jpg"
+        if name == "scan_text" and o["txt"]:
+            ext = ".txt"
+        film = name == "watermark" and fm.kind_of(g[0]) == "video"
+        if name == "watermark":
+            e = os.path.splitext(g[0])[1].lower()
+            ext = ".mp4" if film else e if e in (".png", ".webp") else ".jpg"
         out = media.unique_path(t.opts["folder"], stem, suf, ext)
         try:
-            if name == "join_pdf":
+            if name == "scan_text":
+                ocr.read(g[0], out, o["lang"], os.path.join(MODEL_DIR, "ocr"), prog, stop)
+            elif film:
+                import tempfile
+                ff = self._ready(t, "Reading the file")
+                tmp = tempfile.mkdtemp(prefix="grabhawk_wm_")
+                try:
+                    mark.video(ff, g[0], out, o, media.probe(g[0]), tmp, self._prog(t, "Putting on the watermark"), stop)
+                finally:
+                    shutil.rmtree(tmp, ignore_errors=True)
+            elif name == "watermark":
+                mark.picture(g[0], out, o)
+            elif name == "join_pdf":
                 tools.join_pdf(g, out, prog, stop)
             elif name == "pages_pdf":
                 tools.join_pdf(g, out, prog, stop, tools.parse_pages(o["pages"], fm.pdf_pages(g[0])))

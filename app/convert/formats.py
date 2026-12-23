@@ -211,7 +211,7 @@ def targets(path, info):
                 popular.append({"f": "MP4", "preset": "wa", "d": "Small enough for WhatsApp (under 16 MB)", "name": "WhatsApp size"})
             if a:
                 popular.append({"f": "MP3", "d": "Keep only the sound"})
-            popular.append({"f": "GIF", "d": "Short moving picture, first 30 seconds"})
+            popular.append({"f": "GIF", "d": "Short moving picture, first 60 seconds"})
         elif a:
             popular = [_fmt(f) for f in ("MP3", "M4A", "WAV") if f != same][:3]
             if popular:
@@ -476,7 +476,7 @@ def pdf_to_text(src, out, progress, cancelled):
             progress((i + 1) / max(1, n), f"Page {i + 1} of {n}")
         text = "\n\n".join(p for p in parts if p)
         if not text.strip():
-            raise ValueError("This PDF has no text inside, only pictures of pages (a scan). Choose PNG to get the pages as pictures.")
+            raise ValueError("This PDF has no text inside, only pictures of pages (a scan). Use 'Read a scan' under Quick tools on the Convert page.")
         with open(out, "w", encoding="utf-8") as f:
             f.write(text + "\n")
     finally:

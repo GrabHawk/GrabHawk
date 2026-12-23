@@ -1,5 +1,5 @@
 """The small tools on the Convert page: join PDFs, pick pages, make a PDF smaller, pictures to one PDF, smaller pictures,
-make a ZIP, join videos, and save a website as a PDF or a picture. Everything runs on this computer."""
+make a ZIP, join videos, read a scan, put on a watermark, and save a website as a PDF or a picture. Everything runs on this computer."""
 import os
 import re
 import shutil
@@ -14,8 +14,9 @@ BROWSER = [None]      # set by grabhawk.py: the browser the app's own window use
 # name: (kinds it takes, fewest files, ending of the new file, name of the new file)
 TOOLS = {"join_pdf": (("pdf",), 2, ".pdf", "Joined"), "pages_pdf": (("pdf",), 1, ".pdf", ""), "small_pdf": (("pdf",), 1, ".pdf", ""),
          "pics_pdf": (("image",), 1, ".pdf", "Pictures"), "small_pics": (("image",), 1, "", ""), "zip": (None, 1, ".zip", "Files"),
-         "join_videos": (("video",), 2, ".mp4", "Joined video"), "web_pdf": ((), 0, ".pdf", "Website"), "web_png": ((), 0, ".png", "Website")}
-ONE_EACH = ("small_pdf", "small_pics", "pages_pdf")       # these make one new file for every file
+         "join_videos": (("video",), 2, ".mp4", "Joined video"), "web_pdf": ((), 0, ".pdf", "Website"), "web_png": ((), 0, ".png", "Website"),
+         "scan_text": (("pdf", "image"), 1, ".pdf", ""), "watermark": (("image", "video"), 1, "", "")}
+ONE_EACH = ("small_pdf", "small_pics", "pages_pdf", "scan_text", "watermark")       # these make one new file for every file
 
 
 def parse_pages(text, n):
