@@ -523,7 +523,7 @@
   "lg.make.done": "Ready. The app now speaks {t}.",
   "lg.ai": "made with the AI helper, may have mistakes",
   "lg.remove": "Remove this language",
-  "sb.engdl": "Speech engine ready · the {m} model ({mb}) downloads once",
+  "sb.engdl": "The first time, the speech engine ({mb}) downloads by itself.",
   "Video, audio, thumbnails and subtitles from any link.": "Video, audio, thumbnails and subtitles from any link.",
   "Write what is said in a video, edit it, and burn animated captions in.": "Write what is said in a video, edit it, and burn animated captions in.",
   "Change format, shrink size, or pull the audio out of any video.": "Change format, shrink size, or pull the audio out of any video.",
@@ -1402,6 +1402,9 @@
   "rail.full": "Full view",
   "rail.easy": "Simple view",
   "26 looks, your colours and font": "26 looks, your colours and font",
-  "1 caption": "1 caption"
+  "1 caption": "1 caption",
+  "Finds the language itself": "Finds the language itself",
+  "Translation": "Translation",
+  "Getting the speech engine, one time only. This takes a few minutes.": "Getting the speech engine, one time only. This takes a few minutes."
  }
 }
