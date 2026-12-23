@@ -165,6 +165,9 @@ if w:
             if not BROWSER:        # and then the real work: a download, conversions, subtitles and clips from a real video
                 import real_files
                 real_files.run(pg.js, check, os.path.join(os.path.expanduser("~"), "Videos", "GrabHawk real files"))
+                sys.path.insert(0, "app")
+                from core import notify
+                check("Windows takes GrabHawk's messages", notify.show("GrabHawk", "Finished", os.path.abspath("app/assets/icon.ico"), 3))
             print("events:", *pg.events, sep="\n  ")
         except Exception as ex:  # noqa: BLE001 - said below, and the check fails
             check("the pages can be looked at", False, f"{type(ex).__name__}: {ex}")

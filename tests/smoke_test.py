@@ -91,7 +91,10 @@ import numpy as np
 seg = (np.sin(np.arange(16000 * 3) / 5) * 0.3).astype(np.float32)
 sp = og_speech._spread("ye ye ye ye ye ye ye ye", seg, 0)
 ok(len(sp) <= 3 and all(w["e"] > w["s"] for w in sp), f"repeat loop cut and words timed ({len(sp)} words)")
-ok(og_speech.status("/nonexistent") == {"en": False, "tiny": False, "base": False, "small": False}, "model status without models")
+r = og_roman.to_roman("میں نے پاکستان میں محنت کیا اور لوگ کامیاب ہوئے")
+ok(r == "main ne Pakistan mein mehnat kiya aur log kamyab hue", f"everyday Roman spelling: {r}")
+ok(og_speech.best_for("ur") in ("turbo", "small") and og_speech.best_for("en") == "base" and og_speech.best_for("ur", "translate") == "base", "Urdu gets the strong speech model")
+ok(og_speech.status("/nonexistent") == {"en": False, "tiny": False, "base": False, "small": False, "turbo": False}, "model status without models")
 ok(og_hashtags.to_tag("don't") == "#Dont", "contraction hashtag")
 # 9 one AI key for the whole app: "Another language" asks for the clip studio's key
 st, _, d = req("POST", "/api/lang_make", {"name": "Klingon"}); ok("Clip settings" in json.loads(d).get("msg", ""), "making a language points to Clips > Clip settings > AI")

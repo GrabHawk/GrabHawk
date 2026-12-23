@@ -1,4 +1,4 @@
-"""Does the real work in every section, with a real video, before a release goes out: a download, conversions, subtitles
+"""Does the real work in every section, with a real video, before a release goes out: a download, conversions, a scan, a watermark, subtitles
 from real speech burned into a new video, and clips (the sample, and a video the app has to listen to itself).
 windows_check.py runs it inside the built app on Windows; on Linux and Mac it can be run by hand against a started app:
     python tests/real_files.py http://127.0.0.1:PORT/       (needs playwright and Chrome)
@@ -72,6 +72,36 @@ def run(js, check, folder):
             i = probe(os.path.join(folder, new[0])) if new else {}
             check(f"Convert: video to {fmt}", i.get("kinds") == want, f"{new} {i} {(r, t[-1:]) if not new else ''}")
 
+    def tools(before):
+        from PIL import Image, ImageDraw, ImageFont
+        page = Image.new("RGB", (1240, 1754), "white")
+        font = ImageFont.truetype(os.path.join(HERE, "..", "app", "clipping", "engine", "studio", "fonts", "Poppins-ExtraBold.ttf"), 44)
+        ImageDraw.Draw(page).multiline_text((120, 160), "Rent agreement for the shop\nMonthly rent is 45000 rupees\nSigned on 12 March", font=font, fill="black", spacing=30)
+        scan, photo = os.path.join(folder, "scan.pdf"), os.path.join(folder, "photo.jpg")
+        page.save(scan, "PDF", resolution=150)
+        Image.new("RGB", (1200, 800), (40, 90, 140)).save(photo, quality=95)
+
+        def tool(name, ending, **more):
+            old = files()
+            r = call("tool", tool=name, folder=folder, **more)
+            t = wait(300)
+            new = [f for f in files() - old if f.endswith(ending)]
+            return (os.path.join(folder, new[0]) if new else ""), (r, t[-1:])
+        if call("ocr").get("ready"):
+            f, why = tool("scan_text", ".txt", files=[scan], lang="eng", txt=True)
+            text = open(f, encoding="utf-8").read() if f else ""
+            check("Tools: a scanned PDF is read", "45000" in text and "agreement" in text, repr(text[:120]) if f else why)
+            f, why = tool("scan_text", ".pdf", files=[scan], lang="eng")
+            check("Tools: a scan becomes a PDF with words in it", f and os.path.getsize(f) > 3000, why)
+        else:
+            print("     (Tesseract is not on this computer: reading scans is not tested)")
+        f, why = tool("watermark", ".jpg", files=[photo], text="@grabhawk", spot="br", see="60")
+        dots = len(Image.open(f).convert("RGB").crop((600, 500, 1200, 800)).resize((120, 60)).getcolors(9000)) if f else 0
+        check("Tools: a watermark on a photo", dots > 20, dots if f else why)
+        f, why = tool("watermark", ".mp4", files=[talk], text="@grabhawk", spot="tile", see="30", level="Small")
+        i = probe(f) if f else {}
+        check("Tools: a watermark on a video", i.get("kinds") == ["audio", "video"] and i["size"] == [1280, 720] and i["secs"] > 40, i or why)
+
     def subtitles(before):
         e = call("sub_engine")
         check("Subtitles: the speech engine comes with the app", e.get("installed"), "")
@@ -125,6 +155,7 @@ def run(js, check, folder):
 
     section("Download", download)
     section("Convert", convert)
+    section("Tools", tools)
     section("Subtitles", subtitles)
     section("Clips", clips)
     shutil.rmtree(folder, ignore_errors=True)
