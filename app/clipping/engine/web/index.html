@@ -391,6 +391,7 @@ img.av{object-fit:cover}
 .lay-prev .ph::before{content:"";position:absolute;inset:0;background:linear-gradient(160deg,#B4643A,#5E3A2A);filter:blur(3px);opacity:.75}
 .lay-prev .ph i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:16px;background:linear-gradient(135deg,#C6F432,#D4FA5A)}
 .lay-prev.zoom .ph i{left:-6px;right:-6px;height:24px}
+.lay-prev.follow .ph i{left:0;right:0;top:0;height:100%;transform:none}.lay-prev.follow .ph::after{content:"";position:absolute;left:50%;top:11px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;box-shadow:0 17px 0 4px #fff}
 .lay-prev.crop .ph i{left:0;right:0;top:0;height:100%;transform:none}
 .seg{display:flex;gap:4px;background:#fff;border-radius:10px;padding:4px}
 .composer.compact .seg{background:var(--muted)}
@@ -878,7 +879,7 @@ html.grabhawk .btn.primary svg{color:currentColor}
 :where(html.grabhawk) .chprev img,:where(html.grabhawk) .chprev .ph{background:var(--og-raise)}
 :where(html.grabhawk) .chprev.bad{background:color-mix(in srgb,var(--og-err) 14%,var(--og-panel))}
 :where(html.grabhawk) .led.mid{color:var(--og-onacc)}
-:where(html.grabhawk) .vb{background:var(--brand-soft);color:var(--og-acc-ink)}
+html.grabhawk .vb{background:var(--brand-soft);color:var(--og-text)}html.grabhawk .vb b{color:inherit}html.grabhawk .vb>svg{color:var(--og-acc-ink)}
 :where(html.grabhawk) .utabs .tabbtn:hover{background:var(--og-raise)}
 :where(html.grabhawk) .utabs .ind{color:var(--og-onacc)}
 :where(html.grabhawk) .utabs .tabbtn.on .n{background:rgba(0,0,0,.14)}
@@ -1115,6 +1116,7 @@ html.grabhawk .composer.big{max-width:910px}html.grabhawk .composer.big .hint{di
 @media (min-width:1150px) and (max-width:1239px){html.grabhawk .hero::before,html.grabhawk .hero::after{display:none}}
 @media (min-width:1240px){html.grabhawk .hero::before{left:max(8px,calc(50% - 600px))}html.grabhawk .hero::after{right:max(8px,calc(50% - 600px))}}
 .first{max-width:1000px;margin:6px auto 0}
+.fsample{width:100%;margin-bottom:16px;border-color:color-mix(in srgb,var(--og-accent,#FF6B1E) 45%,transparent)!important;background:color-mix(in srgb,var(--og-accent,#FF6B1E) 9%,var(--og-panel,#fff))!important}
 .fh{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .fh li{border:1px solid var(--og-line,var(--line));border-radius:16px;background:var(--og-panel,#fff);padding:14px 14px 18px;display:grid;gap:4px;align-content:start}
 .fh li>b{display:flex;gap:9px;align-items:center;font-size:15px;margin-top:12px;padding:0 4px}.fh em{font-style:normal;font-size:12px;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--og-accent,#e5501b) 18%,transparent);color:var(--og-acc-ink,var(--og-accent,#e5501b))}
@@ -1402,7 +1404,7 @@ function aiCard() {
   const k = S.status.ai; if (!k) return "";
   return `<div class="card ai-home"><h2>AI</h2>
     <div class="ai-big">${k.ready ? esc(k.provider || "Ready") : "Not set up"}</div>
-    <p class="ai-sub">${k.ready ? esc(k.model || "") : "Clips are picked by loudness until an AI key is added."}</p>
+    <p class="ai-sub">${k.ready ? esc(k.model || "") : "GrabHawk picks the clips itself. With an AI key they get better titles and hooks."}</p>
     <div class="ai-stats"><div><b>${(k.today_calls || 0).toLocaleString()}</b><span>AI calls today</span></div>
       <div><b>${fmtK(k.today_tokens)}</b><span>Tokens today</span></div></div>
     <div class="row">${!k.ready && S.status.user?.is_admin ? `<button class="btn primary" data-act="go" data-v="settings" data-tab="ai">${ic("plus")}Add AI key</button>` : ""}<button class="btn" data-act="go" data-v="usage">View usage ${ic("arrowr")}</button></div></div>`;
@@ -1636,10 +1638,10 @@ function drawShell() {  const nav = (v, icon, label, extra = "") => `<button cla
   const upBar = up && up.latest !== upSeen ? `<div class="vb" role="status">${ic("up")}<span>${up.restart ? "<b>The new version is downloaded.</b> Close GrabHawk and start it again to use it." : `A new version of GrabHawk is out${up.behind ? `: <b>${up.behind} update${up.behind === 1 ? "" : "s"}</b> since yours` : ""}.`}</span>
     <button class="btn sm primary" data-act="updhow">${up.restart ? "What's new" : "How to update"}</button><button class="btn sm ghost" data-act="updlater" aria-label="Hide until the next version">Later</button></div>` : "";
   const toolBar = S.status.no_ffmpeg ? `<div class="vb" role="alert">${ic("warn")}<span><b>GrabHawk can't make clips yet: ffmpeg isn't installed on this computer.</b> Open a terminal, run <code>winget install Gyan.FFmpeg</code> (Mac: <code>brew install ffmpeg</code>, Linux: <code>sudo apt install ffmpeg</code>), then close GrabHawk and start it again.</span></div>` : "";
-  const aiBar = !toolBar && S.status.ai?.problem && me?.is_admin && S.view !== "settings" ? `<div class="vb" role="status">${ic("warn")}<span><b>The AI isn't answering.</b> ${esc(S.status.ai.problem)} Until then, clips are picked by loudness.</span><button class="btn sm primary" data-act="go" data-v="settings" data-tab="ai">Open AI settings</button></div>` : "";
+  const aiBar = !toolBar && S.status.ai?.problem && me?.is_admin && S.view !== "settings" ? `<div class="vb" role="status">${ic("warn")}<span><b>The AI isn't answering.</b> ${esc(S.status.ai.problem)} Until then, GrabHawk picks the clips itself, from the words and the sound.</span><button class="btn sm primary" data-act="go" data-v="settings" data-tab="ai">Open AI settings</button></div>` : "";
   const diskBar = !toolBar && S.status.disk_full && S.view !== "settings" ? `<div class="vb" role="alert">${ic("warn")}<span><b>The drive GrabHawk saves to is almost full, so it can't take new videos.</b> Free up space on it, or move GrabHawk's folder to a bigger drive.</span>${me?.is_admin ? `<button class="btn sm primary" data-act="go" data-v="settings" data-tab="storage">Open Storage</button>` : ""}</div>` : "";
   put($("#vbanner"), toolBar ? toolBar : diskBar ? diskBar : aiBar ? aiBar : upBar ? upBar : me && me.verified === false ? `<div class="vb" role="status">${ic("warn")}<span>Confirm your email to start clipping. We sent a 6-digit code to <b>${esc(me.email)}</b>.</span><form id="vcode" style="display:flex;gap:6px;align-items:center"><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" aria-label="6-digit code" style="width:110px;letter-spacing:3px;text-align:center"><button class="btn sm" type="submit">Confirm</button></form><button class="btn sm" data-act="resendverify">Send a new code</button></div>`
-    : kk && kk.ready === false && S.view !== "usage" ? `<div class="vb" role="status">${ic("bolt")}<span>${me?.is_admin ? "Add your AI key to let the AI pick clips and write titles. Until then, clips are picked by loudness." : "The AI isn't set up on this server yet, so clips are picked by loudness."}</span>${me?.is_admin && S.view !== "settings" ? `<button class="btn sm primary" data-act="go" data-v="settings" data-tab="ai">${ic("plus")}Add AI key</button>` : ""}</div>` : "");
+    : kk && kk.ready === false && S.view !== "usage" ? `<div class="vb" role="status">${ic("bolt")}<span>${me?.is_admin ? "Add your AI key for better titles and hooks. Until then, GrabHawk picks the clips itself, from the words and the sound." : "The AI isn't set up on this server yet, so clips are picked from the words and the sound."}</span>${me?.is_admin && S.view !== "settings" ? `<button class="btn sm primary" data-act="go" data-v="settings" data-tab="ai">${ic("plus")}Add AI key</button>` : ""}</div>` : "");
   put($("#tpic"), pic); $("#tpic").classList.toggle("live", !!(c && (c.live_job || liveOn(c).length)));
   put($("#utabs"), tabs); moveInd(); $(".topbar").classList.toggle("tabbed", !!tabs);
   put($("#title"), `<span>${esc(title)}</span>`); put($("#subtitle"), subHtml ?? esc(sub)); put($("#actions"), act);
@@ -1721,7 +1723,7 @@ function drawAdd(variant) {
       <div class="ob"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
         <label><input type="checkbox" id="o_captions" data-caption-toggle ${c?.captions === false ? "" : "checked"}>Generate captions</label></div>
         ${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce", c?.captions === false)}</div>
-      <div class="ob"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "blur")}</div>
+      <div class="ob"><div class="ot">Layout</div>${choice("o_layout", Object.entries(S.status.layouts).map(([k, v]) => ({v:k, label:LAYOUT_SHORT[k] || v, title:v, prev:`<span class="lay-prev ${esc(k)}"><span class="ph"><i></i></span></span>`})), c?.layout ?? "follow")}</div>
       <div class="ob"><div class="ot">Video quality</div><input type="hidden" id="o_quality" value="720"><div class="seg" role="group" aria-label="Video quality">
         <button type="button" data-seg="o_quality" data-v="720" aria-pressed="true">720p<small>Fast</small></button>
         <button type="button" data-seg="o_quality" data-v="1080" aria-pressed="false">1080p<small>Sharper, about 2x slower</small></button></div></div>
@@ -1731,7 +1733,7 @@ function drawAdd(variant) {
     </div></div></form>`;
   drawAtt();
 }
-const LAYOUT_SHORT = {blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
+const LAYOUT_SHORT = {follow:"Follow the speaker", blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
 const CAPF = new Set();
 function capPrev(k) {
   const l = S.status.looks?.[k]; if (!l) return `<span class="cap-prev">Clip&nbsp;<b>this</b></span>`;
@@ -2301,7 +2303,8 @@ function firstHome() {
     ["send", "Vertical clips come out", "With captions, a title on top and a post text. Save or post them."]];
   const more = [["Record a live stream", "Add a creator. GrabHawk records when they go live.", "newcreator", "radio"],
     ["Connect YouTube, TikTok or Instagram", "Then clips go out from here, when you say so.", "go:settings", "send"]];
-  return `<div class="first"><ol class="fh">${how.map((h, i) => `<li><span class="fa a${i + 1}" aria-hidden="true"><i></i><i></i><i></i></span><b><em>${i + 1}</em>${h[1]}</b><span>${h[2]}</span></li>`).join("")}</ol>
+  const sample = `<button class="step fsample" data-act="sample"><span class="fi">${ic("play")}</span><span><b>Try it with a sample video</b><span class="d">No link needed. You get two finished clips in about a minute.</span></span>${ic("arrowr")}</button>`;
+  return `<div class="first">${sample}<ol class="fh">${how.map((h, i) => `<li><span class="fa a${i + 1}" aria-hidden="true"><i></i><i></i><i></i></span><b><em>${i + 1}</em>${h[1]}</b><span>${h[2]}</span></li>`).join("")}</ol>
     <div class="fm">${more.map(m => `<button class="step" data-act="step" data-to="${m[2]}"><span class="fi">${ic(m[3])}</span><span><b>${m[0]}</b><span class="d">${m[1]}</span></span>${ic("arrowr")}</button>`).join("")}</div></div>`;
 }
 function drawOverview() {
@@ -2366,7 +2369,7 @@ function hbars(rows) {
 }
 function drawUsage() {
   const k = S.usage, box = $("#usage"); if (!k || !box) return;
-  box.innerHTML = `${k.ready ? "" : `<div class="note">${ic("warn")}<span>${S.status.user?.is_admin ? "No AI key is set, so clips are picked by loudness only. Add your key under Settings, AI." : "The AI isn't set up on this server yet, so clips are picked by loudness."}</span></div>`}
+  box.innerHTML = `${k.ready ? "" : `<div class="note">${ic("warn")}<span>${S.status.user?.is_admin ? "No AI key is set, so GrabHawk picks the clips itself. Add your key under Settings, AI, for better titles and hooks." : "The AI isn't set up on this server yet, so clips are picked from the words and the sound."}</span></div>`}
     <div class="tiles five" style="margin-top:${k.ready ? 0 : 16}px">
       <div class="tile"><i>${ic("bolt")}</i><b>${k.ready ? esc(k.provider || "Ready") : "Not set up"}</b><span>${k.ready && k.model ? esc(k.model) : "AI service"}</span></div>
       <div class="tile"><i>${ic("clock")}</i><b>${(k.today_calls || 0).toLocaleString()}</b><span>AI calls today</span></div>
@@ -2618,7 +2621,7 @@ const pkV = () => $("#pkVid"), pkNow = () => pkV()?.currentTime || 0;
 try { S.byHand = !!localStorage.getItem("byHand"); } catch {}
 async function openPicker(jid) {
   const dlg = $("#pickdlg"), j = jobOf(jid); if (!j) return;
-  Object.assign(PK, {jid, parts: [], i: -1, wave: null, lines: [], dur: 0, tab: "clips", inAt: null, style: j.options?.style || "bounce", layout: j.options?.layout || "blur", captions: j.options?.captions !== false});
+  Object.assign(PK, {jid, parts: [], i: -1, wave: null, lines: [], dur: 0, tab: "clips", inAt: null, style: j.options?.style || "bounce", layout: j.options?.layout || "follow", captions: j.options?.captions !== false});
   dlg.innerHTML = `<div class="pk-wait"><i class="spin"></i><b id="pkMsg">Getting the video ready</b><p class="sub">The first time, the whole video is fetched. It is quicker after that.</p><button class="btn" data-pk="close">Do this later</button></div>`;
   if (!dlg.open) dlg.showModal();
   for (;;) {
@@ -2990,6 +2993,12 @@ document.addEventListener("click", async e => {
       try { const r = await send("/api/auth/resend-verification"); if (r.verified) { S.status = await api("/api/status"); drawShell(); return toast("Your email is already confirmed.", "ok"); }
         toast(r.mail_ready ? `New code sent to ${S.status.user.email}. Check your spam folder too.` : "Email isn't set up on this server yet, so the code was written to the server log.", r.mail_ready ? "ok" : "bad"); }
       catch (e) { toast(e.message, "bad"); }
+      b.disabled = false; return;
+    }
+    if (a === "sample") {
+      if (b.disabled) return; b.disabled = true;
+      try { const j = await send("/api/sample"); S.jobs = [j, ...S.jobs.filter(x => x.id !== j.id)]; go("library"); toast("The sample is being clipped now.", "ok"); }
+      catch (err) { toast(err.message, "bad"); }
       b.disabled = false; return;
     }
     if (a === "tour") { S.askedTour = true; return startTour(); }
