@@ -109,8 +109,12 @@ def packs(dirs):
         return out
 
 
-def listing(dirs):
-    return sorted(({k: v for k, v in p.items() if k != "strings"} for p in packs(dirs).values()), key=lambda p: p["en_name"].lower())
+def listing(dirs, using=""):
+    """The languages to choose from. One that covers only a part of the app is left out (half of the page would stay English),
+    unless a person made it themselves or is using it now."""
+    need = 0.95 * len(load_master(dirs))
+    return sorted(({k: v for k, v in p.items() if k != "strings"} for p in packs(dirs).values()
+                   if len(p["strings"]) >= need or p.get("ai") or p["code"] == using), key=lambda p: p["en_name"].lower())
 
 
 def slug_for(name):

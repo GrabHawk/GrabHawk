@@ -345,7 +345,7 @@ def convert_options(info, path=""):
         rec, summary = ("mp3" if cards["mp3"] == "" else "other"), "audio"
     res = ["Original"] + [r for r, h in RES.items() if h and (not side or h < side)]
     return {"allowed": allowed, "why": why, "cards": cards, "recommend": rec, "res": res, "summary": summary,
-            "long_gif": v and (info.get("duration") or 0) > 30}
+            "long_gif": v and (info.get("duration") or 0) > 60}
 
 
 def convert_length(o, info):
@@ -378,7 +378,7 @@ def build_convert(ff, src, out, o, info):
         cmd += ["-q:v", "2"] if fmt == "JPG" else []
     elif fmt == "GIF":
         h = min(RES[o["res"]] or 480, 480)
-        cmd += ["-t", f"{min(60.0, dur) if o.get('end') and dur else 30:g}", "-an", "-vf", ",".join(turn + [""]) + f"fps={min(30, o.get('fps') or 12)},scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
+        cmd += ["-t", f"{min(60.0, dur) if dur else 60:g}", "-an", "-vf", ",".join(turn + [""]) + f"fps={min(30, o.get('fps') or 12)},scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
     else:
         cmd += ["-map", "0:v:0"] + ([] if o["no_audio"] else ["-map", "0:a:0?"]) + ["-sn", "-dn", "-map_metadata", "0"]
         if can_copy(o, info):

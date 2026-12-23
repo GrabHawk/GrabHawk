@@ -248,13 +248,29 @@ def friendly_error(err):
     if "speech_deep_folder" in low:
         return SPEECH_MSG["deep"], ""
     if "speech_engine_missing" in low:
-        return "The speech engine is not installed yet. On the Subtitles page press Install speech engine.", "speech"
+        return "The speech engine is not installed yet. Open Subtitles and press Auto-subtitle; it installs itself.", "speech"
     if "libass" in low or ("no such filter" in low and "ass" in low):
         return "Your FFmpeg build cannot draw captions. Reinstall FFmpeg with: winget install Gyan.FFmpeg", "ffmpeg"
     if "invalid data found" in low or "moov atom not found" in low or "could not read this file" in low:
         return "This file looks damaged or is not a media file.", ""
     if "unknown encoder" in low or ("encoder" in low and "not found" in low):
         return "Your FFmpeg build does not include the encoder this format needs. Reinstall FFmpeg with: winget install Gyan.FFmpeg", "ffmpeg"
+    if "no space left" in low or "errno 28" in low or "not enough space" in low:
+        return "The drive is full. Free some space, or choose another folder under Settings > Save folder, then press Try again.", ""
+    if "permission denied" in low or "errno 13" in low or "winerror 5" in low or "winerror 32" in low:
+        return "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder, then press Try again.", ""
+    if "premieres in" in low or "will begin in" in low or "live event will" in low or "not started" in low:
+        return "This live video or premiere has not started yet. Try again once it is running.", ""
+    if "drm" in low:
+        return "This video is copy protected (DRM), so it cannot be saved. Netflix, Prime Video and Spotify work this way.", ""
+    if "not available in your country" in low or "geo" in low and ("restrict" in low or "block" in low) or "not made this video available in your" in low:
+        return "This video is blocked in your country by whoever posted it. Nothing is wrong with GrabHawk.", ""
+    if "no video could be found" in low or "there is no video" in low or "no video in this post" in low or "does not have any video" in low or "no media found" in low:
+        return "There is no video at this link, only a picture or text. Open the post, start the video and copy its own link.", ""
+    if "http error 404" in low or "http error 410" in low:
+        return "Nothing is at this link any more. It may be deleted, or the link was not copied completely.", ""
+    if re.search(r"http error 5\d\d", low):
+        return "The site itself has a problem right now. Try again in a few minutes.", ""
     if any(k in low for k in ("javascript runtime", "js runtime", "challenge solving failed", "signature solving failed",
                               "n challenge", "only images are available", "yt-dlp-ejs")):
         return ("YouTube needs a small helper (Deno) to open this video. Go to Settings > Check my setup and press "

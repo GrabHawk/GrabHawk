@@ -103,7 +103,7 @@ class QueueBase:
             return {"tasks": [t.to_dict() for t in self.tasks], "history": self.history[:200],
                     "settings": public_settings(self.settings), "ffmpeg": self.ffmpeg_ok, "ytdlp": YTDLP_VERSION,
                     "frozen": FROZEN, "win": WIN, "templates": list(TEMPLATES), "version": APP_VERSION,
-                    "places": places(), "langs": langpk.listing(LANG_DIRS),
+                    "places": places(), "langs": langpk.listing(LANG_DIRS, self.settings.get("lang") or ""),
                     "platforms": [p[0] for p in PLATFORMS]}
 
     # ---- local media jobs: converter and Subtitle Studio
