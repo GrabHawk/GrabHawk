@@ -37,6 +37,8 @@ Clips
 - Follow the speaker (the normal layout): the tall picture stays on the person talking, changes with the cuts of the video,
   and shows a slide or a wide view whole. A game with a small webcam keeps the whole picture.
 - New here? Press "Try it with a sample video" on Clips home and see two finished clips in about a minute.
+- Two people: this layout shows two speakers one above the other. Cut the pauses (on by itself) takes silence, "um" and "uh" out of a clip.
+- Urdu, Hindi and other languages: the language is found by itself, and Urdu and Hindi captions come in Roman letters.
 - Choose the clips yourself: press "I pick", add the video, then play it and press "Clip starts here" and "Clip ends
   here" (keys I and O), or drag the edges on the timeline. Up to 10 clips from 3 seconds to 3 minutes each, then press
   Make clips. "Suggest parts" (F) marks the liveliest parts by sound for you to adjust. "Pick more" on a finished video lets you add more parts later.
@@ -58,11 +60,14 @@ Clips
 Speech engine
 -------------
 - English videos use NVIDIA Parakeet, which places every caption word at the exact moment it is said. Urdu, Hindi
-  and other languages use Whisper. The model downloads once from GitHub and is checked against a fixed SHA-256.
+  and other languages use Whisper large v3 turbo (564 MB, once; a smaller one on a PC with little memory). The model downloads once from GitHub and is checked against a fixed SHA-256.
   The real error of any problem is written to .grabhawk\grabhawk.log in your user folder.
 
 Convert and Subtitles
 ---------------------
+- Home: paste a link or choose a file and GrabHawk asks what you want to do with it.
+- Quick tools on Convert: "Read a scan" takes the words out of a scanned PDF or a photo (English, Urdu, Arabic, Hindi; it needs the
+  free app Tesseract, one button installs it). "Put on a watermark" writes your name or puts your logo on photos and videos.
 - Convert: press Choose files and pick any videos, songs, pictures, caption files or documents. Every file gets its own
   row: choose its type (there is a search box), press Options for the details, and press Convert once for all of them.
   Say what you want: write it in your own words, in English or Roman Urdu: "small for WhatsApp", "only the sound",

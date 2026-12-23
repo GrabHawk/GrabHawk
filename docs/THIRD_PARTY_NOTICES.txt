@@ -7,7 +7,7 @@ GrabHawk uses these open-source projects:
   It is installed by the app (or included in the .exe). The speech models are downloaded on first use from the
   sherpa-onnx releases on GitHub and checked against a fixed SHA-256:
   - NVIDIA Parakeet TDT 0.6B v2 (English), CC-BY 4.0 (https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2), Copyright NVIDIA.
-  - OpenAI Whisper tiny, base and small (other languages), MIT license (https://github.com/openai/whisper).
+  - OpenAI Whisper tiny, base, small and large v3 turbo (other languages), MIT license (https://github.com/openai/whisper).
 - Parts of the clip studio (app/clipping/engine) and of subtitles/speech.py and subtitles/roman.py contain code
   under the MIT License, Copyright (c) 2026 PeakCut contributors:
 
@@ -54,3 +54,5 @@ All other trademarks mentioned belong to their respective owners.
 - YuNet face detector (https://github.com/ShiqiYu/libfacedetection), MIT license, Copyright (c) 2020 Shiqi Yu. Finds the faces for
   "Follow the speaker". Its numbers are in clipping/engine/studio/face.npz, its license next to it (face.LICENSE.txt).
 - The voice in the sample video (clipping/engine/studio/sample) was made with Kokoro-82M (Apache License 2.0); the pictures are GrabHawk's own.
+- Tesseract OCR (https://github.com/tesseract-ocr/tesseract) and its language files (tessdata_fast), Apache License 2.0. Reads scans.
+  GrabHawk does not include it: the user installs it, and the language files are downloaded once and checked against a SHA-256.
