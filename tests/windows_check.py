@@ -156,6 +156,9 @@ if w:
                           "Math.round(document.querySelector('.rail2').getBoundingClientRect().width),innerWidth,innerHeight,document.visibilityState,"
                           "[...document.querySelectorAll('iframe')].map(f=>[f.hidden,f.src.slice(0,40),f.offsetWidth,f.offsetHeight])])")
                 check(f"the {name} page is on the screen", n > 1100, f"{n} colours, {t}")
+            got = pg.js("(()=>{showPage('subtitles');SB.path='x.mp4';SB.info={name:'x.mp4',duration:5,has_video:true};const r=[1,2,3].map(()=>{sbRender();"
+                        "return $('p-subtitles').classList.contains('edit')});SB.path='';SB.info=null;sbRender();return r.join()})()")
+            check("a new video opens its page, not an empty editor", got == "false,false,false", got)
             click(h, 40, 149)      # and with a real mouse click: Home in the narrow side panel
             time.sleep(3)
             check("a real click works", '"home"' in str(pg.js("JSON.stringify(document.querySelector('.main').dataset.page)")))
