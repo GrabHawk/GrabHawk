@@ -392,6 +392,7 @@ img.av{object-fit:cover}
 .lay-prev .ph i{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:16px;background:linear-gradient(135deg,#C6F432,#D4FA5A)}
 .lay-prev.zoom .ph i{left:-6px;right:-6px;height:24px}
 .lay-prev.follow .ph i{left:0;right:0;top:0;height:100%;transform:none}.lay-prev.follow .ph::after{content:"";position:absolute;left:50%;top:11px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#fff;box-shadow:0 17px 0 4px #fff}
+.lay-prev.duo .ph i{left:0;right:0;top:0;height:23px;transform:none;box-shadow:0 25px 0 var(--og-btn,#C6F432)}.lay-prev.duo .ph::after{content:"";position:absolute;left:50%;top:7px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 25px 0 #fff}
 .lay-prev.crop .ph i{left:0;right:0;top:0;height:100%;transform:none}
 .seg{display:flex;gap:4px;background:#fff;border-radius:10px;padding:4px}
 .composer.compact .seg{background:var(--muted)}
@@ -1719,7 +1720,7 @@ function drawAdd(variant) {
       <div class="ob wide aionly"><div class="ot">Length of each clip</div><div class="nsteps">
         ${stepper("o_min", "Shortest", c?.min_len ?? 15, 5, 120, 5, "s")}
         ${stepper("o_maxlen", "Longest", c?.max_len ?? 60, 10, 180, 5, "s")}
-      </div></div>
+      </div><label class="sw" style="margin-top:12px"><input type="checkbox" id="o_tight" checked>Cut the pauses, "um" and "uh"</label></div>
       <div class="ob"><div class="ot cap-head"><span id="o_style_label">Caption style</span>
         <label><input type="checkbox" id="o_captions" data-caption-toggle ${c?.captions === false ? "" : "checked"}>Generate captions</label></div>
         ${choice("o_style", Object.entries(S.status.styles).map(([k, v]) => ({v:k, label:v, prev:capPrev(k)})), c?.style ?? "bounce", c?.captions === false)}</div>
@@ -1733,7 +1734,7 @@ function drawAdd(variant) {
     </div></div></form>`;
   drawAtt();
 }
-const LAYOUT_SHORT = {follow:"Follow the speaker", blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
+const LAYOUT_SHORT = {follow:"Follow the speaker", duo:"Two people", blur:"Blurred fill", zoom:"Zoomed in", crop:"Fill screen", gameplay:"Gameplay + facecam"};
 const CAPF = new Set();
 function capPrev(k) {
   const l = S.status.looks?.[k]; if (!l) return `<span class="cap-prev">Clip&nbsp;<b>this</b></span>`;
@@ -1804,7 +1805,7 @@ document.addEventListener("keydown", e => {
 const targetCreator = () => creatorId() || $("#o_creator")?.value || "";
 function jobOptions() {
   const n = id => { const v = $(id).value; return v === "" ? null : Number(v); };
-  const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), captions:$("#o_captions").checked, style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality")};
+  const o = {max_clips:n("#o_max"), min_len:n("#o_min"), max_len:n("#o_maxlen"), captions:$("#o_captions").checked, tight:$("#o_tight").checked, style:$("#o_style").value, layout:$("#o_layout").value, quality:n("#o_quality")};
   if (S.byHand) return {...o, pick: true};
   if (n("#o_from") !== null) o.range_start = n("#o_from") * 60;
   if (n("#o_to") !== null) o.range_end = n("#o_to") * 60;
@@ -2053,7 +2054,7 @@ function clipHtml(j, c) {
   const key = `c:${j.id}:${c.id}`, busyClip = c.status === "queued" || c.status === "rendering";
   return `<article class="clip ${sel().has(key) ? "picked" : ""}">
     <button class="shot" data-act="openclip" ${a} aria-label="Open clip: ${esc(c.title || c.hook)}">${body}
-      <span class="badge l ${scoreCls(c.score)}" title="AI score">${c.score || "Hand"}</span><span class="badge r">${fmt(c.end - c.start)}</span></button>
+      <span class="badge l ${scoreCls(c.score)}" title="AI score">${c.score || "Hand"}</span><span class="badge r">${fmt(c.secs || c.end - c.start)}</span></button>
     <div class="clip-body">
       <div class="hook">${esc(c.hook || "Untitled clip")}</div>
       <div class="ttl">${esc(c.title)}</div>
@@ -2587,6 +2588,7 @@ function drawClipDlg(full) {
           <p class="sub" style="margin-top:8px">${esc(c.reason || "")}</p>${partsHtml(c)}</div><button class="btn icon ghost" data-act="closedlg" aria-label="Close">${ic("x")}</button></div>
         <h3>On the video</h3>
         <label class="f">Big text<input data-f="hook" value="${esc(c.hook)}"></label>
+        <label class="sw"><input type="checkbox" data-f="tight" ${c.tight ? "checked" : ""}>Cut the pauses</label>
         <label class="sw"><input type="checkbox" data-f="captions" data-caption-toggle ${c.captions === false ? "" : "checked"}>Generate captions</label>
         <div class="two"><label class="f">Caption style${capPick('data-f="style"', c.style, c.captions === false)}</label>
           <label class="f">Layout<select data-f="layout">${opts(S.status.layouts, c.layout)}</select></label></div>
@@ -2621,7 +2623,7 @@ const pkV = () => $("#pkVid"), pkNow = () => pkV()?.currentTime || 0;
 try { S.byHand = !!localStorage.getItem("byHand"); } catch {}
 async function openPicker(jid) {
   const dlg = $("#pickdlg"), j = jobOf(jid); if (!j) return;
-  Object.assign(PK, {jid, parts: [], i: -1, wave: null, lines: [], dur: 0, tab: "clips", inAt: null, style: j.options?.style || "bounce", layout: j.options?.layout || "follow", captions: j.options?.captions !== false});
+  Object.assign(PK, {jid, parts: [], i: -1, wave: null, lines: [], dur: 0, tab: "clips", inAt: null, style: j.options?.style || "bounce", layout: j.options?.layout || "follow", captions: j.options?.captions !== false, tight: !!j.options?.tight});
   dlg.innerHTML = `<div class="pk-wait"><i class="spin"></i><b id="pkMsg">Getting the video ready</b><p class="sub">The first time, the whole video is fetched. It is quicker after that.</p><button class="btn" data-pk="close">Do this later</button></div>`;
   if (!dlg.open) dlg.showModal();
   for (;;) {
@@ -2638,6 +2640,7 @@ async function openPicker(jid) {
       <div class="pk-l" id="pkL"></div>
       <div class="pk-o"><div class="two"><label class="f">Caption style${capPick('id="pkStyle"', PK.style, false)}</label><label class="f">Layout<select id="pkLay">${opts(S.status.layouts, PK.layout)}</select></label></div>
         <label class="sw"><input type="checkbox" id="pkCap" ${PK.captions ? "checked" : ""}>Generate captions</label>
+        <label class="sw"><input type="checkbox" id="pkTight" ${PK.tight ? "checked" : ""}>Cut the pauses</label>
         <button class="btn primary" data-pk="make" id="pkGo">${ic("scissors")}<span></span></button></div></div>
     <div class="pk-t"><div class="pk-b"><button class="btn primary play" data-pk="play" aria-label="Play or pause" title="Play or pause (Space)" id="pkPlay"></button><span class="pt" id="pkTime"></span>
         <button class="btn sm" data-pk="in" title="The clip starts at the line (I)">Clip starts here</button><button class="btn sm" data-pk="out" title="The clip ends at the line (O)">Clip ends here</button>
@@ -2715,7 +2718,7 @@ async function pkAct(a, d = {}) {
   if (a === "tab") { PK.tab = d.v; PK.wk = -2; return pkList(); }
   if (a === "word") return pkSeek(PK.lines[+d.k].s);
   if (a === "zin") return pkZoom(PK.pps * 1.5); if (a === "zout") return pkZoom(PK.pps / 1.5);
-  if (a === "make") { const b = $("#pkGo"); b.disabled = true; try { const r = await send(`/api/jobs/${PK.jid}/clips`, {clips: PK.parts.map(p => ({start: p.start, end: p.end})), style: $("#pkStyle").value, layout: $("#pkLay").value, captions: $("#pkCap").checked}); PK.parts = []; PK.jid = null; $("#pickdlg").close(); toast(`${r.added} clip${r.added === 1 ? " is" : "s are"} being made.`, "ok"); if (!$("#jobs")) go("library"); tick(); } catch (e) { toast(e.message, "bad"); b.disabled = false; } }
+  if (a === "make") { const b = $("#pkGo"); b.disabled = true; try { const r = await send(`/api/jobs/${PK.jid}/clips`, {clips: PK.parts.map(p => ({start: p.start, end: p.end})), style: $("#pkStyle").value, layout: $("#pkLay").value, captions: $("#pkCap").checked, tight: $("#pkTight").checked}); PK.parts = []; PK.jid = null; $("#pickdlg").close(); toast(`${r.added} clip${r.added === 1 ? " is" : "s are"} being made.`, "ok"); if (!$("#jobs")) go("library"); tick(); } catch (e) { toast(e.message, "bad"); b.disabled = false; } }
 }
 $("#pickdlg").addEventListener("click", e => { const b = e.target.closest("[data-pk]"); if (!b || (b.dataset.pk === "sel" && e.target.closest("input"))) return; pkAct(b.dataset.pk, b.dataset); });
 $("#pickdlg").addEventListener("change", e => { const f = e.target.dataset.t; if (!f) return; const k = +e.target.closest(".pk-c").dataset.k, c = PK.parts[k], v = pkParse(e.target.value); if (!isNaN(v)) { c[f] = Math.max(0, Math.min(PK.dur, v)); if (c.end <= c.start) { if (f === "start") c.end = Math.min(PK.dur, c.start + 15); else c.start = Math.max(0, c.end - 15); } } pkSort(c); });
