@@ -126,7 +126,23 @@ st, _, d = req("POST", "/api/history_gone", {}); ok(json.loads(d)["files"] == ["
 st, _, d = req("GET", "/api/state"); _s = json.loads(d); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(_s["history"]) == 2 and json.loads(d)["history"] is None, "the history is only sent when it changed")
 st, _, d = req("POST", "/api/history_forget", {"time": "2026-01-01 10:00", "file": "/nowhere/a.mp4"}); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(json.loads(d)["history"]) == 1, "one line can be taken off the history")
 st, _, d = req("POST", "/api/history_undo", {}); ok(json.loads(d)["back"] == 1 and og.engine.history[0]["file"] == "/nowhere/a.mp4", "and put back where it was")
+st, _, d = req("POST", "/api/history_forget_gone", {}); _n = [h["title"] for h in og.engine.history]; req("POST", "/api/history_undo", {})
+ok(json.loads(d)["removed"] == 1 and _n == ["b"] and [h["title"] for h in og.engine.history] == ["a", "b"], "all missing files off the list at once, and back")
 import tempfile as _tf
+from core import app as _app
+_fe = lambda t: _app.friendly_error(t)[0]
+ok("cannot be reached" in _fe("[WinError 3] The system cannot find the path specified: 'E:\\\\Videos'") and "4 GB" in _fe("[Errno 27] File too large") and "too long" in _fe("[Errno 36] File name too long: 'x'")
+   and "did not let" in _fe("[WinError 32] used by another process") and "drive is full" in _fe("[Errno 28] No space left on device"), "an unplugged drive, FAT32 and long names are explained")
+_blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
+_bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
+for _i in range(60):
+    if _bt.status == "Error": break
+    time.sleep(0.25)
+_first = (_bt.status, _bt.fix); req("POST", "/api/retry", {"id": _bt.id, "folder": out})
+for _i in range(120):
+    if _bt.status in ("Done", "Error") and _bt.files or _bt.status == "Error": break
+    time.sleep(0.25)
+ok(_first == ("Error", "folder") and _bt.status == "Done" and _bt.files[0].startswith(out), f"a job whose folder is gone can be saved somewhere else ({_first}, {_bt.status}, {_bt.detail})")
 from core import app as _app, awake as _aw
 _sf = os.path.join(_tf.mkdtemp(), "s.json")
 _app.save_json(_sf, {"a": 1})
