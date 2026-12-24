@@ -30,6 +30,9 @@ def parse_pages(text, n):
             raise ValueError(f'"{part[:12]}" is not a page. Write pages like 1-3, 7')
         a = int(m[1] or 1)
         b = int(m[3]) if m[3] else (n if m[2] else a)
+        if m[1] and m[3] and 1 <= b < a <= n:            # 12-10: the same pages, last one first
+            out += range(a - 1, b - 2, -1)
+            continue
         if a < 1 or a > n or b < a:
             raise ValueError(f"This PDF has {n} page{'' if n == 1 else 's'}. Write pages like 1-3, 7")
         out += range(a - 1, min(b, n))
@@ -45,7 +48,10 @@ def join_pdf(files, out, progress, cancelled, pages=None):
         for i, f in enumerate(files):
             if cancelled():
                 raise media.Cancelled()
-            doc = fm._pdf_open(f)
+            try:
+                doc = fm._pdf_open(f)
+            except ValueError as ex:
+                raise ValueError(f"{os.path.basename(f)}: {ex}" if len(files) > 1 else str(ex)) from ex
             try:
                 new.import_pages(doc, pages)
             finally:
@@ -96,10 +102,16 @@ def pics_pdf(files, out, progress, cancelled):
     for i, f in enumerate(files):
         if cancelled():
             raise media.Cancelled()
-        with Image.open(f) as im:
-            im = fm._flat(ImageOps.exif_transpose(im))
-            im.thumbnail((3000, 3000))
-            ims.append(im)
+        try:
+            with Image.open(f) as im:
+                n = min(getattr(im, "n_frames", 1) or 1, 500) if im.format == "TIFF" else 1      # a scan can hold many pages
+                for k in range(n):
+                    im.seek(k)
+                    one = fm._flat(ImageOps.exif_transpose(im) if n == 1 else im.copy())
+                    one.thumbnail((3000, 3000))
+                    ims.append(one)
+        except (OSError, SyntaxError, Image.DecompressionBombError) as ex:
+            raise ValueError(f"{os.path.basename(f)}: This picture can't be opened. It may be damaged, or too large.") from ex
         progress(0.9 * (i + 1) / len(files), f"{i + 1} of {len(files)}")
     ims[0].save(out, "PDF", resolution=150.0, save_all=True, append_images=ims[1:])
 
@@ -109,8 +121,14 @@ def small_pic(src, out, level):
     from PIL import Image, ImageOps
     q = {"High": 82, "Balanced": 70, "Small": 50}.get(level, 70)
     with Image.open(src) as im:
-        im = ImageOps.exif_transpose(im)
-        if out.endswith(".png"):
+        if out.endswith(".webp") and getattr(im, "n_frames", 1) > 1:
+            fm._many(im, min(im.n_frames, 1500), out, "WEBP", {}, q, 0)
+            im = None
+        else:
+            im = ImageOps.exif_transpose(im)
+        if im is None:
+            pass
+        elif out.endswith(".png"):
             im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
             im = im.quantize(256, method=Image.Quantize.FASTOCTREE if im.mode == "RGBA" else Image.Quantize.MEDIANCUT)
             im.save(out, "PNG", optimize=True)
