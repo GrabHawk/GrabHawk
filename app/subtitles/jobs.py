@@ -232,11 +232,13 @@ class SubtitleJobs:
             raise ValueError("Captions can only be added to a video file.")
         os.makedirs(o["folder"], exist_ok=True)
         out = media.unique_path(o["folder"], media.safe_stem(t.src), " (captions)" if b["segments"] else " (edited)", "." + b["opts"]["fmt"].lower())
+        tmp = media.half(out)
         try:
-            media.burn(ff, t.src, out, info, b["segments"], b["style"], b["opts"], self._prog(t, "Adding captions"), lambda: t.cancel, b.get("edit"))
+            media.burn(ff, t.src, tmp, info, b["segments"], b["style"], b["opts"], self._prog(t, "Adding captions"), lambda: t.cancel, b.get("edit"))
+            os.replace(tmp, out)
         except BaseException:
-            if os.path.exists(out):
-                os.remove(out)
+            if os.path.exists(tmp):
+                os.remove(tmp)
             raise
         self._finish_local(t, out)
 
