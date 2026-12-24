@@ -308,6 +308,23 @@ def probe(path: Path, silent_ok=False) -> dict:
     return {"width": w, "height": h, "duration": float(data["format"]["duration"]), "silent": silent}
 
 
+def film_of_sound(src: Path, out: Path) -> bool:
+    """A podcast that is only sound: gives it a dark picture with a moving wave, so clips can be cut from it like from a video.
+    False when the file has a picture of its own already (the cover of a song does not count)."""
+    data = json.loads(run(["ffprobe", "-v", "error", "-print_format", "json", "-show_streams", str(src)]))
+    kinds = [s["codec_type"] for s in data["streams"] if not (s.get("disposition") or {}).get("attached_pic")]
+    if "video" in kinds or "audio" not in kinds:
+        return False
+    tmp = out.with_name("wave.part.mkv")
+    run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(src), "-filter_complex",
+         "color=c=0x14100e:s=64x36:r=12[b];[0:a:0]aformat=channel_layouts=mono,aresample=8000,showwaves=s=64x36:mode=cline:rate=12:colors=0xff6a2b:scale=sqrt:draw=full[w];"
+         "[b][w]overlay=shortest=1:format=rgb,scale=1024:432:flags=neighbor,drawgrid=x=-1:y=0:w=16:h=1000:t=6:c=0x14100e,"
+         "format=yuv420p,pad=1280:720:128:144:0x14100e[v]", "-map", "[v]", "-map", "0:a:0", "-c:v", "libx264", "-preset", "ultrafast",
+         "-crf", "30", "-g", "60", "-c:a", "aac", "-b:a", "160k", "-t", str(int(min(config.MAX_VIDEO_HOURS, 24) * 3600)), str(tmp)], timeout=4 * 3600)
+    tmp.replace(out)
+    return True
+
+
 def extract_audio(src: Path, wav: Path):
     # first_pts=0 pads any gap before the audio starts, so second 0 of the wav is second 0 of the file
     # -t: never more audio than the longest video allowed, whatever the file claims about itself

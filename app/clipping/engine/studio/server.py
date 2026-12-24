@@ -42,7 +42,8 @@ EARN_ONLY_WRITES = ("/api/auth/", "/api/account/delete", "/api/notifications/", 
 PAGES = {"/": "landing.html", "/login": "auth.html", "/signup": "auth.html", "/reset": "reset.html",
          "/privacy": "legal.html", "/terms": "legal.html", "/acceptable-use": "legal.html",
          "/clip-maker": "landing.html"}
-VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".ts", ".flv"}
+VIDEO_TYPES = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".ts", ".flv", ".avi", ".wmv", ".3gp", ".mpg", ".mpeg",
+               ".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac"}      # a podcast that is only sound gets a picture of its own (media.film_of_sound)
 CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; "
        "frame-src https://player.twitch.tv https://www.youtube-nocookie.com https://player.kick.com; "
@@ -796,7 +797,7 @@ def create_from_file(file: UploadFile = File(...), options: str = Form("{}"), cr
     name = re.sub(r"[^\w.\- ]", "_", Path(file.filename or "video.mp4").name)[:120]
     ext = Path(name).suffix.lower()
     if ext not in VIDEO_TYPES:
-        raise HTTPException(400, "Upload a video file (mp4, mov, mkv or webm).")
+        raise HTTPException(400, "Choose a video (mp4, mov, mkv, webm) or a sound file (mp3, m4a, wav).")
     if creator and not creators.get(creator):
         raise HTTPException(404, "No such creator")
     try:
@@ -950,7 +951,7 @@ def upload_start(body: dict = Body(...)):
     name = re.sub(r"[^\w.\- ]", "_", Path(str(body.get("name") or "video.mp4")).name)[:120]
     ext = Path(name).suffix.lower()
     if ext not in VIDEO_TYPES:
-        raise HTTPException(400, "Upload a video file (mp4, mov, mkv or webm).")
+        raise HTTPException(400, "Choose a video (mp4, mov, mkv, webm) or a sound file (mp3, m4a, wav).")
     size = body.get("size")
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise HTTPException(400, "Bad file size.")

@@ -429,6 +429,7 @@ def _caption_words(job, clip, words, off):
     return [dict(w, s=w["s"] - off, e=w["e"] - off) for w in roman.words(raw)]
 
 
+SOUND_TYPES = (".mp3", ".m4a", ".wav", ".aac", ".ogg", ".opus", ".flac")
 CLIP_MINUTES = float(config.env("GRABCLIP_CLIP_MINUTES", "15"))     # the longest one clip may take to make
 
 
@@ -694,6 +695,13 @@ def _run_job(job):
         audio_file = media.download_audio(src["url"], d, lambda p: _set(job, progress=0.03 + 0.1 * p))
     else:
         pieces, audio_file = False, Path(src["path"])
+        if audio_file.name != "wave.mkv" and audio_file.suffix.lower() in SOUND_TYPES:
+            _set(job, stage="Making a moving picture for the sound")
+            if media.film_of_sound(audio_file, d / "wave.mkv"):
+                audio_file.unlink(missing_ok=True)
+                audio_file = d / "wave.mkv"
+                job["source"]["path"] = str(audio_file)
+                save(job)
         info = media.probe(audio_file)
         if info["duration"] > config.MAX_VIDEO_HOURS * 3600:
             raise RuntimeError(f"That video is longer than {config.MAX_VIDEO_HOURS:g} hours, which is the limit.")
