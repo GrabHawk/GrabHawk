@@ -759,7 +759,10 @@ const ROWS = [["Cancel","Rehne dein","رہنے دیں"],
 ["Being made","Ban rahi hain","بن رہی ہیں"],
 ["Problems","Masla","مسئلہ"],
 ["Nothing matches","Kuch nahi mila","کچھ نہیں ملا"],
-["Try another word, or choose All.","Doosra lafz likhein, ya Sab chunein.","دوسرا لفظ لکھیں، یا سب چنیں۔"]];
+["Try another word, or choose All.","Doosra lafz likhein, ya Sab chunein.","دوسرا لفظ لکھیں، یا سب چنیں۔"],
+["The drive with your clips is full. Free some space on it, or choose another drive under Clip settings, then try again.","Clips wali drive bhar gayi hai. Kuch jagah khali karein, ya Clip settings mein doosri drive chunein, phir dobara koshish karein.","کلپس والی ڈرائیو بھر گئی ہے۔ کچھ جگہ خالی کریں، یا کلپ سیٹنگز میں دوسری ڈرائیو چنیں، پھر دوبارہ کوشش کریں۔"],
+["The drive with your clips cannot be reached. Connect it again, then try once more.","Clips wali drive nahi mil rahi. Usay dobara lagayein, phir koshish karein.","کلپس والی ڈرائیو نہیں مل رہی۔ اسے دوبارہ لگائیں، پھر کوشش کریں۔"],
+["The computer ran out of memory. Close other programs, or choose 720p, then try again.","Computer ki memory kam par gayi. Doosre programs band karein, ya 720p chunein, phir dobara koshish karein.","کمپیوٹر کی میموری کم پڑ گئی۔ دوسرے پروگرام بند کریں، یا 720p چنیں، پھر دوبارہ کوشش کریں۔"]];
 const LANGS = {ro: 1, ur: 2}, exact = new Map(), pats = [];
 for (const r of ROWS) {
   if (!/\{[ns]\}/.test(r[0])) { exact.set(r[0], r); continue; }
