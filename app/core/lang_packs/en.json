@@ -1750,6 +1750,15 @@
   "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder.": "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder.",
   "The save folder cannot be reached. Connect the drive or USB stick again, or choose another folder.": "The save folder cannot be reached. Connect the drive or USB stick again, or choose another folder.",
   "The file name with its folder is too long for this computer. Choose a folder with a shorter path.": "The file name with its folder is too long for this computer. Choose a folder with a shorter path.",
-  "Choose another folder": "Choose another folder"
+  "Choose another folder": "Choose another folder",
+  "1 job was cut off. Go on with it": "1 job was cut off. Go on with it",
+  "{n} jobs were cut off. Go on with them": "{n} jobs were cut off. Go on with them",
+  "Pause": "Pause",
+  "Go on": "Go on",
+  "Paused": "Paused",
+  "What runs now is finished, nothing new starts.": "What runs now is finished, nothing new starts.",
+  "Do this one first": "Do this one first",
+  "Only a job that is still waiting can go first.": "Only a job that is still waiting can go first.",
+  "Not now": "Not now"
  }
 }
