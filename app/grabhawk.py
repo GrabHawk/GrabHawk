@@ -998,7 +998,8 @@ def splash_closer(started):
             why = "time"
             break
     close_splash()
-    log(f"start-up picture closed after {time.time() - started:.1f}s ({why})")
+    if time.time() - started > 8:        # only a slow start is worth a line
+        log(f"start-up picture closed after {time.time() - started:.1f}s ({why})")
 
 
 def working():
