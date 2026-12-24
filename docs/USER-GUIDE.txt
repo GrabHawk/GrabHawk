@@ -97,7 +97,7 @@ Convert and Subtitles
   (too quick, too long, doubled, overlapping) and fix them in one press, and find and replace a word everywhere.
   Style tab: 26 ready looks (Popular, Clean, Glow, Fun, Bold, Sing along) with 12 fonts that come with GrabHawk. Change
   anything about a look and press "Save this look as mine" to keep it.
-  Your work saves by itself; "Continue your last edit" brings it back. "Open the editor without captions" only edits.
+  Your work saves by itself, for each video (the last 12); the start of the Subtitles page brings it back. "Open the editor without captions" only edits.
 - One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
   History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,
   Download tells you and offers to open it. A file you moved or deleted is marked; the cross takes one line off the list.
