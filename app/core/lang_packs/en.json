@@ -1762,6 +1762,9 @@
   "Not now": "Not now",
   "This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.": "This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.",
   "Only {a} of {b} could be read. The original file is damaged or not complete.": "Only {a} of {b} could be read. The original file is damaged or not complete.",
-  "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).": "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV)."
+  "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).": "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).",
+  "That is not a link. Copy the address of the video and paste it here.": "That is not a link. Copy the address of the video and paste it here.",
+  "No valid links found.": "No valid links found.",
+  "No valid links found. Local network addresses and non-web links are blocked.": "No valid links found. Local network addresses and non-web links are blocked."
  }
 }
