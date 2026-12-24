@@ -266,12 +266,14 @@ class ConvertJobs:
         tmp = media.half(out)
         try:
             media.run_ffmpeg(media.build_convert(ff, t.src, tmp, c, info), media.convert_length(c, info), self._prog(t, f"Converting to {c['fmt']}"), lambda: t.cancel)
+            if not os.path.exists(tmp):
+                raise ValueError("This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.")
             os.replace(tmp, out)
         except BaseException:
             if os.path.exists(tmp):
                 os.remove(tmp)
             raise
-        self._finish_local(t, out)
+        self._finish_local(t, out, media.convert_length(c, info) if c["fmt"] in media.VIDEO_FMTS + ("GIF",) else 0)
 
     def run_convert_img(self, t):
         c = t.opts["conv"]

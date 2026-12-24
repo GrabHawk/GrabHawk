@@ -292,12 +292,41 @@ def _flat(im, bg=(255, 255, 255)):
 QUAL = {"High": 95, "Balanced": 85, "Small": 70}
 
 
+def _many(im, n, out, fmt, o, q, side):
+    """A moving picture stays moving (GIF, WEBP), and a scan of many pages (TIFF) becomes a PDF with all of them."""
+    from PIL import Image
+    shots, times, seen = [], [], 0
+    for i in range(n):
+        im.seek(i)
+        f = im.convert("RGBA")
+        if o.get("rotate"):
+            f = f.transpose({90: Image.Transpose.ROTATE_270, 180: Image.Transpose.ROTATE_180, 270: Image.Transpose.ROTATE_90}[o["rotate"]])
+        if o.get("gray"):
+            f = f.convert("LA").convert("RGBA")
+        if side and max(f.size) > side:
+            f.thumbnail((side, side), Image.LANCZOS)
+        seen += f.width * f.height
+        if seen > 320_000_000:       # about 1.3 GB of memory: said before the computer stands still
+            raise ValueError("This moving picture is too large. Choose a smaller size first.")
+        shots.append(_flat(f) if fmt == "PDF" else f)
+        times.append(max(20, int(im.info.get("duration") or 100)))
+    if fmt == "PDF":
+        shots[0].save(out, "PDF", resolution=150.0, save_all=True, append_images=shots[1:])
+    elif fmt == "GIF":
+        shots[0].save(out, "GIF", save_all=True, append_images=shots[1:], duration=times, loop=0, disposal=2)
+    else:
+        shots[0].save(out, "WEBP", save_all=True, append_images=shots[1:], duration=times, loop=0, quality=q, method=2)
+
+
 def convert_image(src, out, fmt, o):
     """One picture to another type. o: quality (High/Balanced/Small), max_side (0 = keep the size)."""
     from PIL import Image, ImageOps
     q = o.get("q_num") or QUAL.get(o.get("quality"), 85)
     side = int(o.get("max_side") or 0)
     with Image.open(src) as im:
+        n = min(getattr(im, "n_frames", 1) or 1, 1500)
+        if n > 1 and fmt in (("GIF", "WEBP") if im.format in ("GIF", "WEBP", "PNG") else ("PDF",)):
+            return _many(im, n, out, fmt, o, q, side)
         im = ImageOps.exif_transpose(im)
         if o.get("rotate"):
             im = im.convert("RGBA") if im.mode == "P" else im
@@ -331,8 +360,7 @@ def convert_image(src, out, fmt, o):
 
 
 def convert_subs(src, out, fmt):
-    with open(src, "r", encoding="utf-8-sig", errors="replace") as f:
-        segs = media.normalize_segments(media.parse_subs(f.read()))
+    segs = media.normalize_segments(media.parse_subs(media.read_text(src)))
     if not segs:
         raise ValueError("No captions were found in that file.")
     body = {"SRT": media.to_srt, "VTT": media.to_vtt, "TXT": media.to_txt}.get(fmt)
