@@ -676,6 +676,9 @@ def _quota():
 
 
 def _throttle(key, limit, window, msg="Too many requests at once. Wait a moment."):
+    # GrabHawk on your own computer: how many videos, clips and re-makes you want is up to you. They wait in line anyway.
+    if not config.ACCOUNTS and key.split(":")[0] in ("newjob", "upstart", "handpick", "render", "bulkdel", "zip", "cdel", "cedit"):
+        return
     try:
         auth.throttle(key, limit, window)
     except auth.AuthError:

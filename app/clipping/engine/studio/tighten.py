@@ -16,7 +16,7 @@ FILLER = re.compile(r"^(?:u+h*m+|u+h+|e+r+m*|a+h+m+|h+m+|mm+)[,.…]*$", re.I)
 
 
 def _sound(src, start, dur):
-    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(src), "-vn", "-ac", "1", "-ar", str(RATE),
+    p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{start:.3f}", "-t", f"{dur:.3f}", "-i", str(src), "-vn", "-ac", "1", "-af", "aresample=async=1:first_pts=0", "-ar", str(RATE),
                         "-f", "s16le", "-"], capture_output=True, timeout=180, creationflags=NO_WINDOW)
     a = np.frombuffer(p.stdout, np.int16).astype(np.float32) / 32768
     n = len(a) // HOP
@@ -82,7 +82,7 @@ def cut(src, start, end, words, out: Path, exact=True):
     if dur - left < 0.45 or left < 5 or len(parts) > 90:
         return None
     f = ["[0:v]setpts=PTS-STARTPTS,split=" + str(len(parts)) + "".join(f"[i{k}]" for k in range(len(parts))) + ";",
-         "[0:a:0]asetpts=PTS-STARTPTS,asplit=" + str(len(parts)) + "".join(f"[j{k}]" for k in range(len(parts))) + ";"]
+         "[0:a:0]aresample=async=1:first_pts=0,asplit=" + str(len(parts)) + "".join(f"[j{k}]" for k in range(len(parts))) + ";"]
     for k, (a, b) in enumerate(parts):
         f.append(f"[i{k}]trim={a}:{b},setpts=PTS-STARTPTS[v{k}];"
                  f"[j{k}]atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={max(0, b - a - 0.012):.3f}:d=0.012[a{k}];")

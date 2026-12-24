@@ -362,6 +362,10 @@ def request_render(jid, cid, changes: dict):
         new["end"] = min(new["end"], clip["src_end"])
     if not (math.isfinite(new["start"]) and math.isfinite(new["end"])) or new["start"] < 0:
         raise ValueError("Those times aren't valid.")
+    if not clip.get("src") and job.get("duration"):
+        if new["start"] > job["duration"] - 3:
+            raise ValueError("That is after the end of this video. Choose an earlier start.")
+        new["end"] = min(new["end"], round(job["duration"], 2))
     if not 3 <= new["end"] - new["start"] <= 180:
         raise ValueError("A clip can be 3 to 180 seconds long.")
     for k in ("hook", "title", "description", "style", "layout"):
@@ -404,6 +408,7 @@ def render_one(job, clip, words):
                 except Exception:  # noqa: BLE001
                     traceback.print_exc()
     except Exception as e:  # noqa: BLE001
+        print(f"clip {clip['id']} failed: {e}"[:3000])        # the whole message, for the problem report
         clip.update(status="error", error=safe.friendly(e, 400))
         creators.log(job["creator"], f"Clip failed: {safe.friendly(e, 200)}")
     save(job)

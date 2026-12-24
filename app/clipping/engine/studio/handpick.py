@@ -28,7 +28,7 @@ def _codec(path) -> str:
 
 def _wave(src: Path, out: Path):
     """One byte of loudness for every 50 ms."""
-    p = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", "4000", "-t", str(int(config.MAX_VIDEO_HOURS * 3600) + 60), "-f", "s16le", "-"],
+    p = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-af", "aresample=async=1:first_pts=0", "-ar", "4000", "-t", str(int(config.MAX_VIDEO_HOURS * 3600) + 60), "-f", "s16le", "-"],
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     buf, rest = bytearray(), b""
     while True:
