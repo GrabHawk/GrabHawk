@@ -133,6 +133,19 @@ from core import app as _app
 _fe = lambda t: _app.friendly_error(t)[0]
 ok("cannot be reached" in _fe("[WinError 3] The system cannot find the path specified: 'E:\\\\Videos'") and "4 GB" in _fe("[Errno 27] File too large") and "too long" in _fe("[Errno 36] File name too long: 'x'")
    and "did not let" in _fe("[WinError 32] used by another process") and "drive is full" in _fe("[Errno 28] No space left on device"), "an unplugged drive, FAT32 and long names are explained")
+_two = []                                                                       # the same name from two folders, at the same time
+for _n in "ab":
+    _p2 = os.path.join(_tf.mkdtemp(), "same.mp4"); __import__("shutil").copy(src, _p2); _two.append(_p2)
+_o2 = _tf.mkdtemp(); og.engine.settings["parallel"] = 3
+og.engine.add_convert_items([{"path": p, "opts": {"fmt": "MP4", "end": 6, "same_folder": False, "folder": _o2}} for p in _two])
+_t2 = og.engine.tasks[-2:]; time.sleep(0.6); og.engine._sig = None; og.engine.persist(); _q = json.load(open(_app.QUEUE_FILE, encoding="utf-8"))
+for _i in range(240):
+    if all(x.status in ("Done", "Error") for x in _t2): break
+    time.sleep(0.25)
+ok(all(x.status == "Done" for x in _t2) and sorted(os.listdir(_o2)) == ["same (converted) (2).mp4", "same (converted).mp4"], f"two jobs with the same name never write into one file ({sorted(os.listdir(_o2))})")
+_app.save_json(_app.QUEUE_FILE, _q); _w3 = [x for x in type(og.engine)().tasks if x.job == "convert" and x.status == "Waiting"]
+ok(len([x for x in _q if x.get("convert")]) == 2 and len(_w3) == 2 and _w3[0].opts["fmt"] == "MP4" and _w3[0].opts["folder"] == _o2 and _w3[0].opts["conv"]["end"] == 6, "conversions that were waiting are still there after a restart")
+og.engine._sig = None; og.engine.settings["parallel"] = 2
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
 _bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
 for _i in range(60):
