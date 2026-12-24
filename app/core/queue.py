@@ -1,5 +1,8 @@
 """GrabHawk's job queue: one list of tasks (downloads, conversions, subtitles), run a few at a time, saved between starts."""
 from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
+import copy
+
+from subtitles import speech as og_speech
 
 
 class Task:
@@ -301,6 +304,52 @@ class QueueBase:
             except OSError:
                 pass
         self._sig = None
+        save_json(SETTINGS_FILE, self.settings)
+
+    def space(self):
+        """What GrabHawk keeps on this computer, and how much room each part takes."""
+        def size(path):
+            n = 0
+            for d, _dirs, files in os.walk(path):
+                for f in files:
+                    try:
+                        n += os.path.getsize(os.path.join(d, f))
+                    except OSError:
+                        pass
+            return n
+        out = []
+        for k in og_speech.SPEC:
+            if os.path.isdir(og_speech.folder(MODEL_DIR, k)):
+                out.append({"id": "speech-" + k, "kind": "speech", "key": k, "size": size(og_speech.folder(MODEL_DIR, k)), "can": True})
+        clips = os.path.join(APP_DIR, "clipping", "users")
+        out.append({"id": "clips", "kind": "clips", "size": size(clips), "can": False})
+        out.append({"id": "small", "kind": "small", "size": sum(size(os.path.join(APP_DIR, d)) for d in ("thumbs", "previews")), "can": True})
+        return out
+
+    def space_free(self, what):
+        """Remove a speech model (it is downloaded again when it is needed) or the small preview pictures. Never a video or a clip."""
+        if any(t.status in BUSY for t in self.tasks):
+            raise ValueError("Something is still running. Try again when it is finished.")
+        if what == "small":
+            for d in ("thumbs", "previews"):
+                shutil.rmtree(os.path.join(APP_DIR, d), ignore_errors=True)
+        elif what.startswith("speech-") and what[7:] in og_speech.SPEC:
+            with og_speech._rec_lock:
+                og_speech._recs.clear()
+            shutil.rmtree(og_speech.folder(MODEL_DIR, what[7:]), ignore_errors=True)
+            if os.path.isdir(og_speech.folder(MODEL_DIR, what[7:])):
+                raise ValueError("The speech model is in use. Close GrabHawk, open it again and try once more.")
+        else:
+            raise ValueError("That cannot be removed here.")
+        return self.space()
+
+    def reset(self):
+        """Every setting as it was on the first day. The language, the history and the files stay."""
+        keep = {k: self.settings.get(k) for k in ("lang", "onboarded", "tours", "tours_off", "recent_folders", "win", "brand", "cap_looks", "last_update_check")}
+        with self.lock:
+            self.settings.clear()
+            self.settings.update(copy.deepcopy(DEFAULT_SETTINGS))
+            self.settings.update({k: v for k, v in keep.items() if v is not None})
         save_json(SETTINGS_FILE, self.settings)
 
     def open_roots(self):

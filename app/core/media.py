@@ -86,7 +86,7 @@ def clean_media_path(path, exts=MEDIA_EXT, extra_forbidden=(), max_bytes=None):
     if os.path.splitext(real)[1].lower() not in exts:
         raise sec.ValidationError("This file type is not supported.")
     if not os.path.isfile(real):
-        raise sec.ValidationError("That file was not found.")
+        raise sec.ValidationError(f"{os.path.basename(real)[:80]} was not found. It may have been moved or deleted.")
     norm = os.path.normcase(real)
     for bad in sec.forbidden_roots(extra_forbidden):
         if norm == bad or norm.startswith(bad.rstrip(os.sep) + os.sep):
