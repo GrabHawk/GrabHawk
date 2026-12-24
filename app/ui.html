@@ -1205,7 +1205,7 @@ body.booting .rail2{translate:-24px 0;opacity:0}
 .edlist .it i{width:28px;height:28px;display:grid;place-items:center;border-radius:8px;color:var(--muted)}.edlist .it i:hover{background:var(--raise);color:var(--err-ink)}.edlist .it i .ic{width:15px;height:15px}
 #sbp_text textarea{width:100%;resize:vertical;min-height:64px}
 .edempty{color:var(--muted);font-size:13px;padding:8px 0}
-.edkeys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin-top:12px;font-size:13px}
+.bighelp li.edkeys::before{display:none}.bighelp li.edkeys kbd{justify-self:start;white-space:nowrap}.edkeys,.bighelp li.edkeys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center;margin-top:12px;font-size:13px}
 .drafty{display:flex;align-items:center;gap:14px;max-width:640px;margin:14px auto 0;padding:12px 12px 12px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--panel)}
 .drafty div{flex:1;min-width:0}.drafty b{display:block;font-size:14px}.drafty span{color:var(--muted);font-size:12.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #p-subtitles.edit .edtl{container-type:inline-size}
@@ -1691,6 +1691,7 @@ body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,bo
         <div class="srow"><div><b>Notice copied links</b><p>When you copy a link, GrabHawk offers to download it. Only links are looked at.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_clipw" checked><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Browser button</b><p>Adds a Download button under YouTube videos, and to the right-click menu, in Chrome or Edge.</p></div><div class="ctl auto"><button class="btn sm" id="s_ext" type="button">How to add</button></div></div>
         <div class="srow"><div><b>Report a problem</b><p>Send the details of an error so it can be fixed.</p></div><div class="ctl auto"><button class="btn sm" id="s_report" type="button">Report</button></div></div>
+        <div class="srow"><div><b>Keyboard shortcuts</b><p>Everything you can do without the mouse.</p></div><div class="ctl auto"><button class="btn sm" id="s_keys" type="button">Show</button></div></div>
         <div class="srow"><div><b>Show the tours again</b><p>Each section explains itself the next time you open it.</p></div><div class="ctl auto"><button class="btn sm" id="s_tours" type="button">Show again</button></div></div>
       </div>
       <div class="card" style="margin-bottom:16px" id="lg_card">
@@ -1717,7 +1718,7 @@ body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,bo
       <div class="card" style="margin-bottom:16px">
         <div class="srow"><div><b>Ask where to save</b><p>Show a folder picker every time you download.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_ask"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Default folder</b><p>Used when the picker is turned off.</p></div><div class="ctl"><div class="field"><input type="text" id="s_folder"><button class="btn" id="s_browse">Browse</button></div></div></div>
-        <div class="srow"><div><b>File names</b></div><div class="ctl"><select id="s_template" aria-label="File name pattern"></select></div></div>
+        <div class="srow"><div><b>File names</b><p id="s_tplex"></p></div><div class="ctl"><select id="s_template" aria-label="File name pattern"></select></div></div>
         <div class="srow"><div><b>Parallel downloads</b><p>How many files download at once.</p></div><div class="ctl"><input type="range" id="s_parallel" min="1" max="4"><div class="muted" id="lblPar" style="text-align:right"></div></div></div>
         <div class="srow"><div><b>Connections per download</b><p>More connections can be faster on large files.</p></div><div class="ctl"><input type="range" id="s_fragments" min="1" max="8"><div class="muted" id="lblFrag" style="text-align:right"></div></div></div>
         <div class="srow"><div><b>Speed limit (MB/s)</b><p>0 means unlimited.</p></div><div class="ctl"><input type="number" id="s_limit" min="0" step="0.5"></div></div>
@@ -1736,7 +1737,7 @@ body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,bo
       </div>
       <div class="stg hidden" data-g="updates" data-t="Updates and tools"><h2 class="stgh">Updates and tools</h2>
       <div class="card">
-        <div class="srow"><div><b>GrabHawk updates</b><p>Tells you when a new version of GrabHawk is out and installs it with one click. <span id="s_upver"></span></p></div><div class="ctl auto" style="gap:10px"><button class="btn sm" id="s_upcheck">Check now</button><label class="tg"><input type="checkbox" id="s_app_updates"><span class="knob"></span></label></div></div>
+        <div class="srow"><div><b>GrabHawk updates</b><p>Tells you when a new version of GrabHawk is out and installs it with one click. <span id="s_upver"></span></p></div><div class="ctl auto" style="display:flex;align-items:center;gap:14px"><button class="btn sm" id="s_upcheck">Check now</button><label class="tg"><input type="checkbox" id="s_app_updates"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Keep the downloader up to date</b><p>Checks once a day so downloads keep working when sites change.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_auto_update"><span class="knob"></span></label></div></div>
       </div>
       <div class="card">
@@ -1750,6 +1751,11 @@ body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,bo
         <div class="srow"><div><b>Erase my data</b><p>Deletes the history, the saved queue and recent folders. Your downloaded files are not touched.</p></div><div class="ctl auto"><button class="btn danger" id="s_wipe">Erase now</button></div></div>
         <p class="muted" style="padding-top:12px">Privacy: GrabHawk runs only on this computer and sends no usage data to anyone. It connects to the sites you download from. Optional features contact other services: update checks (PyPI) and popular searches (Google).</p>
       </div>
+      <div class="card" id="sp_card">
+        <div class="sec" style="margin-bottom:4px"><b>Space used by GrabHawk</b></div>
+        <p class="muted" style="margin:0 0 8px">Speech models are downloaded once and fetched again when they are needed. Your videos and clips are never removed here.</p>
+        <div id="sp_list"></div>
+      </div>
       </div>
       <div class="stg hidden" data-g="advanced" data-t="Advanced"><h2 class="stgh">Advanced</h2>
       <div class="card" style="margin-bottom:16px">
@@ -1760,6 +1766,7 @@ body:has(#p-subtitles.on.edit) #toasts,body:has(#p-subtitles.on.edit) .donefx,bo
         <div class="srow"><div><b>Allow Node.js, Bun or QuickJS</b><p>A fallback if Deno is not installed. Less safe, because these do not sandbox the code YouTube sends. Leave it off if you can install Deno.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_node"><span class="knob"></span></label></div></div>
         <div class="srow"><div><b>Let the downloader fetch its YouTube helper from GitHub</b><p>Only used when the helper scripts are missing. The source is the official yt-dlp-ejs project.</p></div><div class="ctl auto"><label class="tg"><input type="checkbox" id="s_remote"><span class="knob"></span></label></div></div>
       </div>
+      <div class="card"><div class="srow"><div><b>Reset all settings</b><p>Puts every option back to how it was on the first day. Your files, history and language stay.</p></div><div class="ctl auto"><button class="btn danger" id="s_reset">Reset</button></div></div></div>
       </div>
       <div class="stg hidden" data-g="setup" data-t="Check my setup"><h2 class="stgh">Check my setup</h2>
       <div class="card" style="margin-bottom:16px">
@@ -1880,7 +1887,7 @@ var I18N={en:{},ro:{},ur:{}};
 ["sb.engdl","The first time, the speech engine ({mb}) downloads by itself.","Pehli baar speech engine ({mb}) khud download hota hai.","پہلی بار اسپیچ انجن ({mb}) خود ڈاؤن لوڈ ہوتا ہے۔"]
 ]);
 /* what a job says it is doing, in the chosen language */
-function trD(d){let m;if((m=/^Converting to (\S+)( with LibreOffice)?$/.exec(d)))return tf('Converting to {f}',{f:m[1]});if((m=/^Packing as (\S+)$/.exec(d)))return tf('Packing as {f}',{f:m[1]});if((m=/^(\d+) captions$/.exec(d)))return tf('{n} captions',{n:m[1]});return tr(d)}
+function trD(d){let m;if((m=/^(.+) was not found\. It may have been moved or deleted\.$/.exec(d)))return tf('{f} was not found. It may have been moved or deleted.',{f:m[1]});if((m=/^Converting to (\S+)( with LibreOffice)?$/.exec(d)))return tf('Converting to {f}',{f:m[1]});if((m=/^Packing as (\S+)$/.exec(d)))return tf('Packing as {f}',{f:m[1]});if((m=/^(\d+) captions$/.exec(d)))return tf('{n} captions',{n:m[1]});return tr(d)}
 function tf(k,v){return tr(k).replace(/\{([a-z0-9_]+)\}/g,(m,x)=>v&&v[x]!==undefined?String(v[x]):m)}
 (function(rows){rows.forEach(function(r){I18N.ro[r[0]]=r[1];I18N.ur[r[0]]=r[2]})})([["Clips home", "Clips home", "کلپس ہوم"], ["All videos", "Sab videos", "تمام ویڈیوز"], ["Creators", "Creators", "کریئیٹرز"], ["New creator", "Naya creator", "نیا کریئیٹر"], ["Clip studio", "Clip studio", "کلپ اسٹوڈیو"], ["AI: not set up", "AI: set nahi", "AI: سیٹ نہیں"], ["ready", "tayyar", "تیار"], ["Clip settings", "Clip settings", "کلپ سیٹنگز"], ["Take the tour", "Tour dekhein", "ٹور دیکھیں"], ["working", "chal rahi", "چل رہی"], ["Opening the clip studio…", "Clip studio khul raha hai…", "کلپ اسٹوڈیو کھل رہا ہے…"]]);
 (function(rows){rows.forEach(function(r){I18N.ro[r[0]]=r[1];I18N.ur[r[0]]=r[2]})})([["Install the missing parts", "Kami wali cheezein install karein", "کمی والی چیزیں انسٹال کریں"], ["Installing… (a few minutes)", "Install ho raha hai… (kuch minute)", "انسٹال ہو رہا ہے… (چند منٹ)"], ["Installing the clip studio parts. Keep GrabHawk open.", "Clip studio ke parts install ho rahe hain. GrabHawk khula rakhein.", "کلپ اسٹوڈیو کے حصے انسٹال ہو رہے ہیں۔ GrabHawk کھلا رکھیں۔"]]);
@@ -2218,6 +2225,8 @@ function tr(k){var d=I18N[LANG]||I18N.en;return d[k]!==undefined?d[k]:(I18N.en[k
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];I18N.ro[r[0]]=r[1];I18N.ur[r[0]]=r[2]})})([["Take off this list", "Is list se hatayein", "اس فہرست سے ہٹائیں"], ["Moved or deleted", "File hat gayi ya delete ho gayi", "فائل ہٹ گئی یا ڈیلیٹ ہو گئی"]]);
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];I18N.ro[r[0]]=r[1];I18N.ur[r[0]]=r[2]})})([["Nothing is waiting", "Line khali hai", "قطار خالی ہے"], ["Downloads, conversions and captions you start show up here.", "Jo download, convert ya captions aap shuru karein wo yahan dikhenge.", "جو ڈاؤن لوڈ، تبدیلی یا کیپشن آپ شروع کریں وہ یہاں دکھیں گے۔"]]);
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["Converting to {f}", "{f} ban rahi hai", "{f} بن رہی ہے"], ["Packing as {f}", "{f} mein pack ho raha hai", "{f} میں پیک ہو رہا ہے"], ["Adding captions", "Captions lag rahe hain", "کیپشن لگ رہے ہیں"], ["Joining", "Jor raha hai", "جوڑ رہا ہے"], ["Listening", "Sun raha hai", "سن رہا ہے"], ["Preparing the audio", "Awaaz tayyar ho rahi hai", "آواز تیار ہو رہی ہے"], ["Putting on the watermark", "Watermark lag raha hai", "واٹر مارک لگ رہا ہے"], ["Unpacking", "Khol raha hai", "کھول رہا ہے"], ["Working", "Kaam ho raha hai", "کام ہو رہا ہے"], ["Interrupted. Press Start to resume.", "Ruk gaya tha. Shuru dabayein.", "رک گیا تھا۔ شروع دبائیں۔"], ["Finding the spoken language", "Zaban pehchan raha hai", "زبان پہچان رہا ہے"], ["Loading the speech model", "Speech model chalu ho raha hai", "سپیچ ماڈل چالو ہو رہا ہے"], ["Listening to the audio", "Awaaz sun raha hai", "آواز سن رہا ہے"], ["Unpacking the speech model", "Speech model khul raha hai", "سپیچ ماڈل کھل رہا ہے"]]);
+(function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["Keyboard shortcuts", "Keyboard shortcuts", "کی بورڈ شارٹ کٹ"], ["Everything you can do without the mouse.", "Mouse ke baghair jo kuch kar sakte hain.", "ماؤس کے بغیر جو کچھ کر سکتے ہیں۔"], ["Show", "Dikhayein", "دکھائیں"], ["Space used by GrabHawk", "GrabHawk ki jagah", "گریب ہاک کی جگہ"], ["Speech models are downloaded once and fetched again when they are needed. Your videos and clips are never removed here.", "Speech models aik dafa aate hain, zaroorat par dobara aa jate hain. Aap ki videos aur clips yahan se kabhi nahi hatti.", "سپیچ ماڈل ایک دفعہ آتے ہیں، ضرورت پر دوبارہ آ جاتے ہیں۔ آپ کی ویڈیوز اور کلپس یہاں سے کبھی نہیں ہٹتیں۔"], ["Reset all settings", "Saari settings pehle jaisi", "ساری سیٹنگز پہلے جیسی"], ["Puts every option back to how it was on the first day. Your files, history and language stay.", "Har option pehle din jaisa ho jayega. Files, history aur zaban wahi rahegi.", "ہر آپشن پہلے دن جیسا ہو جائے گا۔ فائلیں، ہسٹری اور زبان وہی رہے گی۔"], ["Reset", "Reset", "ری سیٹ"], ["Put every setting back? Your files, history and language stay.", "Saari settings pehle jaisi kar dein? Files, history aur zaban wahi rahegi.", "ساری سیٹنگز پہلے جیسی کر دیں؟ فائلیں، ہسٹری اور زبان وہی رہے گی۔"], ["Speech model for English", "English ka speech model", "انگریزی کا سپیچ ماڈل"], ["Speech model, fastest", "Speech model, sab se tez", "سپیچ ماڈل، سب سے تیز"], ["Speech model, small", "Speech model, chhota", "سپیچ ماڈل، چھوٹا"], ["Speech model, medium", "Speech model, darmiyana", "سپیچ ماڈل، درمیانہ"], ["Speech model for Urdu, Hindi and others", "Urdu, Hindi aur baqi zabanon ka speech model", "اردو، ہندی اور باقی زبانوں کا سپیچ ماڈل"], ["Your clips and their videos", "Aap ki clips aur un ki videos", "آپ کی کلپس اور ان کی ویڈیوز"], ["Small preview pictures", "Chhoti preview tasveerein", "چھوٹی پیش نظارہ تصویریں"], ["Almost nothing yet.", "Abhi taqreeban kuch nahi.", "ابھی تقریباً کچھ نہیں۔"], ["Something is still running. Try again when it is finished.", "Abhi kaam chal raha hai. Khatam hone par dobara karein.", "ابھی کام چل رہا ہے۔ ختم ہونے پر دوبارہ کریں۔"], ["The speech model is in use. Close GrabHawk, open it again and try once more.", "Speech model istemal mein hai. GrabHawk band kar ke dobara kholein, phir karein.", "سپیچ ماڈل استعمال میں ہے۔ گریب ہاک بند کر کے دوبارہ کھولیں، پھر کریں۔"], ["Search pages, settings and saved files, or paste a link", "Pages, settings aur files dhoondein, ya link paste karein", "صفحے، سیٹنگز اور فائلیں تلاش کریں، یا لنک پیسٹ کریں"], ["Go to a page", "Kisi page par jayein", "کسی صفحے پر جائیں"], ["Download the link you copied", "Copy kiya hua link download karein", "کاپی کیا ہوا لنک ڈاؤن لوڈ کریں"], ["Start the download at once", "Download foran shuru karein", "ڈاؤن لوڈ فوراً شروع کریں"], ["Close what is open", "Jo khula hai band karein", "جو کھلا ہے بند کریں"], ["The subtitle editor and the clip picker have their own keys; press the keyboard sign there.", "Subtitle editor aur clip chunne wale page ki apni keys hain; wahan keyboard ka nishan dabayein.", "سب ٹائٹل ایڈیٹر اور کلپ چننے والے صفحے کی اپنی کیز ہیں؛ وہاں کی بورڈ کا نشان دبائیں۔"], ["Example: {f}", "Misal: {f}", "مثال: {f}"]]);
+(function(r){I18N.en[r[0]]=r[0];I18N.ro[r[0]]=r[1];I18N.ur[r[0]]=r[2]})(["{f} was not found. It may have been moved or deleted.", "{f} nahi mili. Shayad hat gayi ya delete ho gayi.", "{f} نہیں ملی۔ شاید ہٹ گئی یا ڈیلیٹ ہو گئی۔"]);
 /* Translates every text line (and placeholder/title) that exactly matches a phrase. Keeps the English to switch back. */
 const ORIG=new WeakMap(),SHOWN=new WeakMap();   // the English a text started as, and what we last put there (a different text now = the app wrote a new one)
 const known=k=>Object.prototype.hasOwnProperty.call(I18N.en,k)&&I18N.en[k]===k;
@@ -2239,7 +2248,7 @@ const thumbOf=(u,f)=>{if(u)return thumbUrl(u);const x=String(f||'').split('.').p
 const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 async function api(p,b){const r=await fetch('/api/'+p,{method:b===undefined?'GET':'POST',headers:{'X-Token':TOKEN,'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)});
   const j=await r.json().catch(()=>({}));if(!r.ok){const er=new Error(j.error||('Error '+r.status));er.fix=j.fix||'';er.raw=j.raw||'';throw er}return j}
-function toast(m,t=''){m=tr(String(m));const T=$('toasts'),same=[...T.children].find(x=>x.dataset.m===m&&!x.dataset.bye);
+function toast(m,t=''){m=trD(String(m));const T=$('toasts'),same=[...T.children].find(x=>x.dataset.m===m&&!x.dataset.bye);
   const life=e=>{clearTimeout(e._t);e._t=setTimeout(()=>{e.dataset.bye='1';e.style.transition='.3s';e.style.opacity=0;setTimeout(()=>e.remove(),300)},t==='err'?7000:3800)};
   if(same){const n=(+same.dataset.n||1)+1;same.dataset.n=n;let b=same.querySelector('.tn');if(!b){b=document.createElement('i');b.className='tn';same.querySelector('span').after(b)}b.textContent='\u00d7'+n;return life(same)}
   while(T.children.length>2)T.firstElementChild.remove();
@@ -2278,7 +2287,7 @@ $('s_fx').onchange=()=>{S.settings.fx=$('s_fx').value;applyTheme();api('settings
 /* the skip link is for people who move with the Tab key; when a window comes back Windows can put the focus on it by itself */
 addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classList.add('kbd')},true);addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
 /* ---------- navigation ---------- */
-function showPage(n){if(!$('p-'+n))n='home';document.querySelector('.main').dataset.page=n;if(typeof pageAnim==='function')setTimeout(()=>pageAnim(n));if(n==='subtitles'&&typeof sbEngine==='function'){sbEngine();if(!SB.path)edDraft();else setTimeout(()=>{edFit();tlDraw()},60)}else if(typeof PV!=='undefined'&&!PV.paused)PV.pause();if(n==='clips')ckOpen();if(n==='history'&&typeof glideAll==='function'){setTimeout(glideAll,30);histGone()}if(n==='home'&&S&&typeof homeNext==='function')homeNext();if(typeof ckSub==='function')ckSub();$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('.nav[data-page]').forEach(b=>{const on=b.dataset.page===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+function showPage(n){if(!$('p-'+n))n='home';document.querySelector('.main').dataset.page=n;if(typeof pageAnim==='function')setTimeout(()=>pageAnim(n));if(n==='subtitles'&&typeof sbEngine==='function'){sbEngine();if(!SB.path)edDraft();else setTimeout(()=>{edFit();tlDraw()},60)}else if(typeof PV!=='undefined'&&!PV.paused)PV.pause();if(n==='clips')ckOpen();if(typeof glideAll==='function'){setTimeout(glideAll,30);setTimeout(glideAll,420)}if(n==='history'&&typeof histGone==='function')histGone();if(n==='home'&&S&&typeof homeNext==='function')homeNext();if(typeof ckSub==='function')ckSub();$$('.page').forEach(p=>p.classList.toggle('on',p.id==='p-'+n));$$('.nav[data-page]').forEach(b=>{const on=b.dataset.page===n;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
   const h=document.querySelector('#p-'+n+' h1, #p-'+n+' h2');if(h&&window.__ready){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
 $$('.nav[data-page]').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $$('[data-go]').forEach(b=>b.onclick=()=>showPage(b.dataset.go));
@@ -2349,7 +2358,7 @@ function renderOpts(){
 }
 $('kindSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;O.kind=b.dataset.k;O.fmt=KINDS[O.kind].df;O.quality=KINDS[O.kind].dq||'';renderOpts()};
 $('presets').onclick=e=>{const b=e.target.closest('.preset');if(!b)return;Object.assign(O,PRESETS[b.dataset.p]);renderOpts()};
-$('btnMore').onclick=()=>{const o=$('more').classList.toggle('open');$('btnMore').classList.toggle('open',o)};
+$('btnMore').onclick=()=>{const o=$('more').classList.toggle('open');$('btnMore').classList.toggle('open',o);setTimeout(glideAll,40);setTimeout(glideAll,420)};
 $('o_langs').addEventListener('input',renderOpts);
 function readOpts(){BOOLS.forEach(k=>O[k]=$('o_'+k).checked);O.langs=$('o_langs').value||'en';O.max_items=+$('o_max_items').value||0;O.clip_start=$('o_clip_start').value;O.clip_end=$('o_clip_end').value;return{...O,folder:$('folder').value.trim()}}
 function writeOpts(){BOOLS.forEach(k=>$('o_'+k).checked=!!O[k]);$('o_langs').value=O.langs||'en';$('o_max_items').value=O.max_items||0;$('o_clip_start').value=O.clip_start||'';$('o_clip_end').value=O.clip_end||''}
@@ -2452,6 +2461,7 @@ function loadSettings(){
   $('lblPar').textContent=s.parallel;$('lblFrag').textContent=s.fragments;$('s_cookies').value=s.cookies;$('s_proxy').value=s.proxy;
   $('s_auto_open').checked=s.auto_open;$('s_sound').checked=s.sound;$('s_auto_update').checked=s.auto_update!==false;$('s_app_updates').checked=s.app_updates!==false;$('s_upver').textContent=S.version?tf('upd.cur',{c:S.version}):'';$('s_hist').checked=s.save_history!==false;$('s_node').checked=!!s.allow_node;$('s_remote').checked=!!s.remote_solver;
   $('s_fx').value=(s.fx==='full'||s.fx==='high')?'full':'reduced';
+  const tpl=()=>{$('s_tplex').textContent=tf('Example: {f}',{f:({'Title':'My video','Uploader - Title':'Channel - My video','Date - Title':'20261224 - My video','Title [id]':'My video [jNQXAC9]'}[$('s_template').value]||'My video')+'.mp4'})};$('s_template').addEventListener('change',tpl);setTimeout(tpl);
   $('s_template').innerHTML=S.templates.map(t=>`<option value="${esc(t)}" ${t===s.template?'selected':''}>${esc(t)}</option>`).join('');
   $('verline').textContent=`GrabHawk · yt-dlp ${S.ytdlp}`;
 
@@ -2468,7 +2478,7 @@ async function refresh(){
   if(firstLoad){loadSettings();firstLoad=false;quickDiag();S.tasks.forEach(t=>{if(t.status==='Done')seen.add(t.id)});bootDone()}
   inboxRun();dockMark();
 
-  $('onb_ff').textContent=S.ffmpeg?'Installed':'Not installed';$('onb_install').classList.toggle('hidden',S.ffmpeg);
+  $('onb_ff').textContent=S.ffmpeg?'Installed':'Not installed';$('onb_install').classList.toggle('hidden',S.ffmpeg);$('t_ffmpeg').classList.toggle('hidden',S.ffmpeg);
   renderQueue();sbTick();
   const sig=S.hsig;if(sig!==histSig){histSig=sig;renderHistory();renderHome()}
   S.tasks.forEach(t=>{
@@ -2591,13 +2601,13 @@ function updDiagChip(d){$('diagchip').classList.toggle('hidden',d.ok);const dot=
 function quickDiag(){api('diagnose',{}).then(updDiagChip).catch(()=>{})}
 $('diagchip').onclick=async()=>{showPage('settings');stOpen('setup');await runDiag()};
 $('diagchip').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('diagchip').click()}};
-async function runDiag(){
+async function runDiag(quiet){
   const b=$('diagGo');b.disabled=true;b.textContent=tr('Checking…');
   try{const d=await api('diagnose',{});
     $('diagList').innerHTML=d.checks.slice().sort((a,b)=>(a.ok-b.ok)||((b.needed?1:0)-(a.needed?1:0))).map(c=>`<div class="diag ${c.ok?'ok':'bad'}"><span class="dot"></span><div><b>${esc(c.label)}</b><div class="muted">${esc(c.detail)}</div></div>${!c.ok&&c.fix&&DIAG_FIX[c.fix]?`<button class="btn sm" data-dfix="${c.fix}">${DIAG_FIX[c.fix]}</button>`:''}</div>`).join('');
-    updDiagChip(d);toast(d.ok?'Everything needed is ready':'Some things need fixing')}catch(e){toast(e.message,'err')}
+    updDiagChip(d);if(quiet!==true)toast(d.ok?'Everything needed is ready':'Some things need fixing')}catch(e){toast(e.message,'err')}
   b.disabled=false;b.textContent=tr('Run check again')}
-$('diagGo').onclick=runDiag;
+$('diagGo').onclick=()=>runDiag();
 $('diagList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.dfix;
   try{if(f==='install_deno'){await api('install_deno',{});toast('A window will install Deno. When it finishes, press Run check again.')}
   else if(f==='ffmpeg'){await api('install_ffmpeg',{});toast('A window will install FFmpeg. When it finishes, press Run check again.')}
@@ -2636,7 +2646,7 @@ function cvBits(f){const o=f.o,g=cvGrp(f),b=[];if(o.start||o.end)b.push(`${cvT(o
 function cvHint(f){const g=cvGrp(f),o=f.o;if(g!=='video'||f.fmt==='GIF')return null;
   if(['MP4','MOV','M4V'].includes(f.fmt)&&['hevc','av1','vp9'].includes(f.vcodec)&&!o.vcodec&&o.copy&&!o.max&&o.res==='Original')return{t:tf('This video uses {c}. Older phones and WhatsApp may not play it.',{c:{hevc:'H.265',av1:'AV1',vp9:'VP9'}[f.vcodec]}),b:'Make it play everywhere',go(){o.vcodec='h264'}};
   if(f.size>200*1048576&&!o.max&&o.res==='Original'&&f.height>1080)return{t:tf('This is a big file ({s}). 1080p looks the same on a phone and is much smaller.',{s:fmtSize(f.size)}),b:'Use 1080p',go(){o.res='1080p'}};return null}
-function cvDefault(f){const p=(f.popular||[])[0];f.o=f.o||cvNew();if(!f.fmt)f.fmt=p?p.f:(cvFmts(f)[0]||'')}
+function cvDefault(f){const own=(f.name||f.path||'').split('.').pop().toUpperCase().replace('JPEG','JPG'),p=(f.popular||[]).find(x=>x.f!==own)||(f.popular||[])[0];f.o=f.o||cvNew();if(!f.fmt)f.fmt=p?p.f:(cvFmts(f)[0]||'')}
 function cvSet(f,fmt,preset){f.fmt=fmt;if(preset==='wa')Object.assign(f.o,{max:16,res:(f.height||0)>720?'720p':'Original'})}
 function cvRender(){
   const L=CVX.files,has=L.length>0;$('cv_intro').classList.toggle('hidden',has);$('cv_work').classList.toggle('hidden',!has);$('cv_drop').classList.toggle('hidden',has);$('p-convert').classList.toggle('has',has);
@@ -3433,11 +3443,18 @@ function renderHome(){
 }
 $('home_recent').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)api('open',{path:b.dataset.p}).then(r=>{if(!r.ok)toast('File not found. It may have been moved.','err')})});
 
+/* ---------- what GrabHawk keeps, resetting, shortcuts ---------- */
+const SPN={en:'Speech model for English',tiny:'Speech model, fastest',base:'Speech model, small',small:'Speech model, medium',turbo:'Speech model for Urdu, Hindi and others'};
+async function spaceDraw(free){try{const r=await api('space',free?{free}:{});const L=r.items.filter(x=>x.size>0);
+  $('sp_list').innerHTML=L.map(x=>`<div class="srow"><div><b>${esc(tr(x.kind==='speech'?SPN[x.key]||'Speech model':x.kind==='clips'?'Your clips and their videos':'Small preview pictures'))}</b><p>${fmtSize(x.size)}</p></div><div class="ctl auto">${x.can?`<button class="btn sm" data-free="${x.id}">${esc(tr('Remove'))}</button>`:`<button class="btn sm" data-clipset>${esc(tr('Open Clip settings'))}</button>`}</div></div>`).join('')||`<p class="muted">${esc(tr('Almost nothing yet.'))}</p>`}catch(e){toast(e.message,'err')}}
+$('sp_list').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.clipset!==undefined)return $('ck_settings').click();b.disabled=true;await spaceDraw(b.dataset.free)};
+$('s_reset').onclick=async()=>{if(!await sure('Put every setting back? Your files, history and language stay.','Reset','x'))return;try{await api('settings_reset',{});location.reload()}catch(e){toast(e.message,'err')}};
+$('s_keys').onclick=()=>{$('help_t').textContent=tr('Keyboard shortcuts');$('help_steps').innerHTML='<li class="edkeys">'+[['Ctrl K','Search pages, settings and saved files, or paste a link'],['Ctrl 1 - 8','Go to a page'],['Ctrl V','Download the link you copied'],['Ctrl Enter','Start the download at once'],['Ctrl B','Make the menu smaller or bigger'],['Esc','Close what is open']].map(([k,t])=>`<kbd>${k}</kbd><span>${esc(tr(t))}</span>`).join('')+'</li>';$('help_txt').textContent=tr('The subtitle editor and the clip picker have their own keys; press the keyboard sign there.');$('help').classList.remove('hidden')};
 /* ---------- Settings: groups on the left, their options on the right, and a search over all of them ---------- */
 const ST={g:'general'};
 function stOpen(g,row){const box=$$('.stg').find(x=>x.dataset.g===g);if(!box)return;ST.g=g;if($('st_q').value){$('st_q').value='';stFind()}
   $$('.stg').forEach(x=>x.classList.toggle('hidden',x!==box));$$('.stl').forEach(b=>{const on=b.dataset.g===g;b.classList.toggle('on',on);on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current')});
-  $('main-content').scrollTop=0;if(row){row.scrollIntoView({block:'center'});row.classList.remove('found');void row.offsetWidth;row.classList.add('found')}}
+  if(g==='setup'&&S&&!$('diagList').children.length)runDiag(true);if(g==='privacy'&&S)spaceDraw();$('main-content').scrollTop=0;if(row){row.scrollIntoView({block:'center'});row.classList.remove('found');void row.offsetWidth;row.classList.add('found')}}
 function stHome(){stOpen('general')}
 function stFind(){const q=$('st_q').value.trim().toLowerCase();$('st_qx').classList.toggle('hidden',!q);$('st_panel').classList.toggle('finding',!!q);
   if(!q){$$('.stg .srow,.stg .card').forEach(r=>r.classList.remove('nomatch'));$('st_none').classList.add('hidden');$$('.stg').forEach(x=>x.classList.toggle('hidden',x.dataset.g!==ST.g));return}

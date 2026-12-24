@@ -804,6 +804,10 @@ class Handler(BaseHTTPRequestHandler):
             e.history = []
             e.hist_n += 1
             save_json(HISTORY_FILE, [])
+        elif path == "/api/space":
+            return {"items": e.space_free(str(d["free"])[:40]) if d.get("free") else e.space()}
+        elif path == "/api/settings_reset":
+            e.reset()
         elif path == "/api/history_forget":
             return {"removed": e.forget(str(d.get("time", ""))[:40], str(d.get("file", ""))[:1000])}
         elif path == "/api/history_gone":
