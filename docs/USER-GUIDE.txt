@@ -21,10 +21,12 @@ GrabHawk - quick start
 
 Easy for everyone (new)
 -----------------------
-- When you open GrabHawk you pick your language: English, Roman Urdu or Urdu.
+- When you open GrabHawk you pick your language: English, Roman Urdu or Urdu. The whole app follows it, the clip studio too;
+  in Urdu everything is laid out from right to left.
 - The Home screen has six big buttons. Press one and follow the three steps shown at the top of the page.
 - The side panel lists every section. The button at its top (or Ctrl B) makes it small. Ctrl K searches pages and
   settings. Settings has its own list of groups and a search box, like a browser's settings.
+- Settings > General > Keyboard shortcuts lists every key.
 - Press the question mark for help, or the speaker button to hear the instructions read aloud.
 - Simple view hides the harder choices. Press "Show all options" if you want every setting.
 - It works with screen readers and with the keyboard (Tab, Space and Enter).
@@ -45,7 +47,8 @@ Clips
 - Options: how many clips (up to 10 for a video), shortest and longest, caption style (21 looks), layout (Follow the speaker, Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
-- Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them.
+- Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them, in any language.
+  If it writes the wrong language, choose the right one in that creator's Setup > Language spoken.
 - Clip settings (Clips > Clip settings, or Settings > Open Clip settings) hold everything for clips in one place:
   - AI: a free key takes 2 minutes. Choose Gemini and paste a key from https://aistudio.google.com/apikey .
     Without a key, GrabHawk picks the clips itself, from the words and the sound. The same key also translates GrabHawk into a new
@@ -96,7 +99,10 @@ Convert and Subtitles
   Your work saves by itself; "Continue your last edit" brings it back. "Open the editor without captions" only edits.
 - One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
   History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,
-  Download tells you and offers to open it.
+  Download tells you and offers to open it. A file you moved or deleted is marked; the cross takes one line off the list.
+- Queue: "Try the failed ones again" starts everything that failed in one press. Conversions show how long they still need.
+- Room on your computer: Settings > Privacy and data shows what GrabHawk keeps and can remove the speech models.
+  Settings > Advanced > Reset puts every option back.
 - Right-click menu (Windows): when installing, keep "Add GrabHawk to the right-click menu" ticked. Then right-click
   a video, song, picture or document in File Explorer > GrabHawk > pick a type. The new file appears next to the old one.
   On Windows 11 it is under "Show more options".
@@ -117,7 +123,7 @@ If a link does not download
 - Settings > Check my setup > Run check fixes most problems.
 - Instagram, Facebook and private or age-restricted videos need your login:
   Settings > Browser cookies > choose the browser you are signed in with.
-- Sites change often. Settings > Update yt-dlp keeps the engine current.
+- Sites change often. Settings > Updates and tools > Update the downloader keeps it current.
 
 Good to know
 ------------
