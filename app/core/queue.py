@@ -27,6 +27,7 @@ class Task:
         self.warn = ""  # shown on the clip card when the result is not exactly what was asked
         self.cancel = False
         self.job, self.src, self.result = "download", "", None
+        self.req = None  # a conversion: the choices it was asked for, so it can go on after a restart
 
     def to_dict(self):
         o = self.opts
@@ -53,6 +54,12 @@ class QueueBase:
         queue = load_json(QUEUE_FILE, []) if self.settings["save_history"] else []
         for it in (queue if isinstance(queue, list) else [])[:MAX_TASKS]:
             try:
+                if it.get("convert"):
+                    made = self.add_convert([it["convert"]], it["opts"], queue=False)
+                    for t in made:
+                        t.thumb, t.status, t.detail = str(it.get("thumb", ""))[:80], "Waiting", "Interrupted. Press Start to resume."
+                    self.tasks += made
+                    continue
                 url = sec.clean_url(it["url"])
                 t = Task(url, clean_opts(it["opts"], self.settings["folder"], allow_clip=True))
                 t.title, t.thumb = sec.clean_text(it.get("title") or url, 200), str(it.get("thumb", ""))[:2048]
@@ -68,8 +75,9 @@ class QueueBase:
         if sig == self._sig:
             return
         self._sig = sig
-        save_json(QUEUE_FILE, [{"url": t.url, "opts": t.opts, "title": t.title, "thumb": t.thumb}
-                               for t in self.tasks if t.job == "download" and t.status in BUSY + ("Queued", "Waiting")])
+        save_json(QUEUE_FILE, [{"convert": t.src, "opts": {**t.req, "same_folder": False, "folder": t.opts["folder"]}, "thumb": t.thumb} if t.req is not None
+                               else {"url": t.url, "opts": t.opts, "title": t.title, "thumb": t.thumb}
+                               for t in self.tasks if (t.job == "download" or t.req is not None) and t.status in BUSY + ("Queued", "Waiting")])
 
     def start(self):
         threading.Thread(target=self._scheduler, daemon=True).start()
@@ -181,7 +189,8 @@ class QueueBase:
 
     def run_local(self, t):
         try:
-            getattr(self, "run_" + t.job)(t)
+            with media.job_names():
+                getattr(self, "run_" + t.job)(t)
         except Exception as e:
             if t.cancel or isinstance(e, media.Cancelled):
                 t.status, t.detail = "Cancelled", "Cancelled"

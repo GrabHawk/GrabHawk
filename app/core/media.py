@@ -101,13 +101,42 @@ def safe_stem(name):
     return "_" + stem if stem.split(".")[0].upper() in _RESERVED else stem
 
 
+_CLAIMS, _CLAIM_LOCK = {}, threading.Lock()      # name -> the job (its thread) that is about to write it
+
+
 def unique_path(folder, stem, tag, ext):
-    p = os.path.join(folder, f"{stem}{tag}{ext}")
-    n = 2
-    while os.path.exists(p):
-        p = os.path.join(folder, f"{stem}{tag} ({n}){ext}")
-        n += 1
-    return p
+    """A name nothing has yet. While a job runs its names are kept for it, so two jobs side by side never write into one file."""
+    me, n = threading.get_ident(), 1
+    with _CLAIM_LOCK:
+        while True:
+            p = os.path.join(folder, f"{stem}{tag}{f' ({n})' if n > 1 else ''}{ext}")
+            k = os.path.normcase(os.path.abspath(p))
+            if not os.path.exists(p) and _CLAIMS.get(k, me) == me:
+                if getattr(_JOB, "on", False):
+                    _CLAIMS[k] = me
+                return p
+            n += 1
+
+
+_JOB = threading.local()
+
+
+class job_names:
+    """with job_names(): the names this thread chooses are its own until the job ends."""
+    def __enter__(self):
+        _JOB.on = True
+
+    def __exit__(self, *_a):
+        _JOB.on, me = False, threading.get_ident()
+        with _CLAIM_LOCK:
+            for k in [k for k, v in _CLAIMS.items() if v == me]:
+                del _CLAIMS[k]
+
+
+def half(out):
+    """Where a long job writes until it is complete. After a power cut an unfinished video is then easy to tell from a good one."""
+    root, ext = os.path.splitext(out)
+    return root + " UNFINISHED" + ext
 
 
 def probe_url_duration(url):
