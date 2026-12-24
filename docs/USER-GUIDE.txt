@@ -101,9 +101,10 @@ Convert and Subtitles
 - One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
   History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,
   Download tells you and offers to open it. A file you moved or deleted is marked; the cross takes one line off the list.
-- After a power cut or a restart, downloads and conversions that were not finished wait in Queue: press Start.
+- After a power cut or a restart, everything that was not finished waits in Queue: press "Go on with it" on Home. Clips go on by themselves.
   A video with UNFINISHED in its name was cut off in the middle and can be deleted.
 - If the drive is full or the USB stick is gone, the failed job has a button "Choose another folder".
+- Queue: "Pause" lets the running job finish and starts nothing new. The arrow on a waiting job puts it first.
 - Queue: "Try the failed ones again" starts everything that failed in one press. Conversions show how long they still need.
 - Room on your computer: Settings > Privacy and data shows what GrabHawk keeps and can remove the speech models.
   Settings > Advanced > Reset puts every option back.
