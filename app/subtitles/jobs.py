@@ -85,7 +85,7 @@ class SubtitleJobs:
         info = media.probe(src)
         return {"image": media.preview_png(ff, src, info, segs[0], style, max(0.0, min(tt, (info.get("duration") or tt)))) }
 
-    def add_burn(self, path, segs, style, opts, folder, edit=None):
+    def add_burn(self, path, segs, style, opts, folder, edit=None, queue=True):
         src = media.clean_media_path(path, media.VIDEO_EXT, EXTRA_FORBIDDEN)
         segs = media.normalize_segments(segs)
         ed = media.clean_edit(edit)
@@ -97,6 +97,9 @@ class SubtitleJobs:
              "speed": o.get("speed") if o.get("speed") in media.PRESET else "Balanced"}
         t = self._local(src, {"kind": "Captions", "fmt": b["fmt"], "quality": "burned in", "folder": self._out_folder(src, folder),
                               "burn": {"segments": segs, "style": media.clean_style(style), "opts": b, "edit": ed}}, "burn", os.path.basename(src))
+        t.req = ("burn", {"path": src, "segments": segs, "style": t.opts["burn"]["style"], "opts": b, "edit": ed})
+        if not queue:
+            return [t]
         with self.lock:
             self.tasks.append(t)
         return {"id": t.id}
