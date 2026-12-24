@@ -382,7 +382,7 @@
   "Finding faces": "چهرا ڳوليا پيا وڃن",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "اسپيچ ماڊل ڊائون لوڊ نه ٿي سگهيو (هڪ ڀيرو گهرجي، اٽڪل 150 MB). انٽرنيٽ چيڪ ڪري ٻيهر ڪوشش ڪريو.",
   "Could not reach the site. Check your internet connection and try again.": "سائيٽ تائين پهچي نه سگهيو. انٽرنيٽ چيڪ ڪري ٻيهر ڪوشش ڪريو.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "سائيٽ ڪجهه بدلايو آهي. yt-dlp اپڊيٽ ڪرڻ سان اڪثر ٺيڪ ٿي وڃي ٿو.",
+  "The site changed something. Updating the downloader usually fixes this.": "سائيٽ ڪجهه بدلايو آهي. yt-dlp اپڊيٽ ڪرڻ سان اڪثر ٺيڪ ٿي وڃي ٿو.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "هي وڊيو موجود ناهي. شايد هٽائي وئي، پرائيويٽ آهي يا توهان جي علائقي ۾ بند آهي.",
   "This link isn't supported or doesn't contain a video.": "هي لنڪ سپورٽ ناهي يا ان ۾ وڊيو ناهي.",
   "This file looks damaged or is not a media file.": "هي فائل خراب لڳي ٿي يا ميڊيا فائل ناهي.",

@@ -382,7 +382,7 @@
   "Finding faces": "Mencari wajah",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "Model suara tidak bisa diunduh (diperlukan sekali, sekitar 150 MB). Periksa internet Anda lalu coba lagi.",
   "Could not reach the site. Check your internet connection and try again.": "Situs tidak bisa dijangkau. Periksa internet Anda lalu coba lagi.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "Situsnya mengubah sesuatu. Memperbarui yt-dlp biasanya memperbaikinya.",
+  "The site changed something. Updating the downloader usually fixes this.": "Situsnya mengubah sesuatu. Memperbarui yt-dlp biasanya memperbaikinya.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "Video ini tidak tersedia. Mungkin dihapus, privat, atau diblokir di wilayah Anda.",
   "This link isn't supported or doesn't contain a video.": "Tautan ini tidak didukung atau tidak berisi video.",
   "This file looks damaged or is not a media file.": "File ini tampak rusak atau bukan file media.",

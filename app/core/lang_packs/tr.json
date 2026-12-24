@@ -382,7 +382,7 @@
   "Finding faces": "Yüzler bulunuyor",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "Konuşma modeli indirilemedi (bir kez gerekli, yaklaşık 150 MB). İnternetinizi kontrol edip tekrar deneyin.",
   "Could not reach the site. Check your internet connection and try again.": "Siteye erişilemedi. İnternetinizi kontrol edip tekrar deneyin.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "Site bir şeyi değiştirdi. yt-dlp'yi güncellemek genelde düzeltir.",
+  "The site changed something. Updating the downloader usually fixes this.": "Site bir şeyi değiştirdi. yt-dlp'yi güncellemek genelde düzeltir.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "Bu video kullanılamıyor. Silinmiş, gizli veya bölgenizde engellenmiş olabilir.",
   "This link isn't supported or doesn't contain a video.": "Bu bağlantı desteklenmiyor veya video içermiyor.",
   "This file looks damaged or is not a media file.": "Bu dosya bozuk görünüyor veya medya dosyası değil.",

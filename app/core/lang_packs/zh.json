@@ -382,7 +382,7 @@
   "Finding faces": "正在寻找人脸",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "语音模型无法下载（只需下载一次，约 150 MB）。请检查网络后重试。",
   "Could not reach the site. Check your internet connection and try again.": "无法访问该网站。请检查网络后重试。",
-  "The site changed something. Updating yt-dlp usually fixes this.": "网站做了改动。更新 yt-dlp 通常可以解决。",
+  "The site changed something. Updating the downloader usually fixes this.": "网站做了改动。更新 yt-dlp 通常可以解决。",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "这个视频不可用。可能已删除、设为私密或在你所在地区被屏蔽。",
   "This link isn't supported or doesn't contain a video.": "不支持这个链接，或其中没有视频。",
   "This file looks damaged or is not a media file.": "这个文件似乎已损坏，或不是媒体文件。",

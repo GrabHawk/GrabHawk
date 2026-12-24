@@ -382,7 +382,7 @@
   "Finding faces": "چہرے لبھے جا رہے نیں",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "سپیچ ماڈل ڈاؤن لوڈ نہیں ہو سکیا (اک واری چاہیدا اے، تقریباً 150 MB)۔ انٹرنیٹ چیک کر کے فیر کوشش کرو۔",
   "Could not reach the site. Check your internet connection and try again.": "سائٹ تک نہیں پہنچ سکیا۔ انٹرنیٹ چیک کر کے فیر کوشش کرو۔",
-  "The site changed something. Updating yt-dlp usually fixes this.": "سائٹ نے کجھ بدلیا اے۔ yt-dlp اپڈیٹ کرن نال اکثر ٹھیک ہو جاندا اے۔",
+  "The site changed something. Updating the downloader usually fixes this.": "سائٹ نے کجھ بدلیا اے۔ yt-dlp اپڈیٹ کرن نال اکثر ٹھیک ہو جاندا اے۔",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "ایہ ویڈیو موجود نہیں۔ شاید ہٹا دتی گئی، پرائیویٹ اے یا تہاڈے علاقے وچ بند اے۔",
   "This link isn't supported or doesn't contain a video.": "ایہ لنک سپورٹ نہیں یا ایہدے وچ ویڈیو نہیں۔",
   "This file looks damaged or is not a media file.": "ایہ فائل خراب لگدی اے یا میڈیا فائل نہیں۔",

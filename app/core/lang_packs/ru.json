@@ -382,7 +382,7 @@
   "Finding faces": "Поиск лиц",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "Не удалось скачать речевую модель (нужна один раз, около 150 МБ). Проверьте интернет и попробуйте снова.",
   "Could not reach the site. Check your internet connection and try again.": "Не удалось подключиться к сайту. Проверьте интернет и попробуйте снова.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "Сайт что-то изменил. Обычно помогает обновление yt-dlp.",
+  "The site changed something. Updating the downloader usually fixes this.": "Сайт что-то изменил. Обычно помогает обновление yt-dlp.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "Видео недоступно. Возможно, оно удалено, скрыто или заблокировано в вашем регионе.",
   "This link isn't supported or doesn't contain a video.": "Эта ссылка не поддерживается или в ней нет видео.",
   "This file looks damaged or is not a media file.": "Файл повреждён или не является медиафайлом.",
