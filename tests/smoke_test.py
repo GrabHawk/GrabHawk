@@ -1,7 +1,7 @@
 """End-to-end checks with real FFmpeg: thumbnails, the clip studio starting inside GrabHawk, a convert.
 Needs FFmpeg on PATH. Run: python tests/smoke_test.py ."""
 import os, tempfile, sys, json, time, threading, urllib.parse, urllib.request, http.client
-home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["GRABCLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
+home = tempfile.mkdtemp(); os.environ["HOME"] = os.environ["USERPROFILE"] = home; os.environ["GRABCLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app")); sys.path.insert(0, APP); os.chdir(APP)
 import grabhawk as og
 from http.server import ThreadingHTTPServer
@@ -125,6 +125,31 @@ with og.engine.lock:
 st, _, d = req("POST", "/api/history_gone", {}); ok(json.loads(d)["files"] == ["/nowhere/a.mp4"], "history knows which files are gone")
 st, _, d = req("GET", "/api/state"); _s = json.loads(d); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(_s["history"]) == 2 and json.loads(d)["history"] is None, "the history is only sent when it changed")
 st, _, d = req("POST", "/api/history_forget", {"time": "2026-01-01 10:00", "file": "/nowhere/a.mp4"}); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(json.loads(d)["history"]) == 1, "one line can be taken off the history")
+st, _, d = req("POST", "/api/history_undo", {}); ok(json.loads(d)["back"] == 1 and og.engine.history[0]["file"] == "/nowhere/a.mp4", "and put back where it was")
+import tempfile as _tf
+from core import app as _app, awake as _aw
+_sf = os.path.join(_tf.mkdtemp(), "s.json")
+_app.save_json(_sf, {"a": 1})
+_app.save_json(_sf, {"a": object()})      # cannot be written: what was there before stays whole
+ok(_app.load_json(_sf, None) == {"a": 1} and not os.path.exists(_sf + ".tmp"), "a save that fails never damages the file from before")
+_calls, _st = [], [False, 0.0]
+for _busy, _want, _t in ((False, True, 0), (True, True, 10), (False, True, 40), (True, True, 50), (False, True, 100), (False, True, 120), (True, True, 130), (True, False, 135)):
+    _aw.step(_st, _busy, _want, _t, _calls.append)
+ok(_calls == [True, False, True, False], "the computer stays awake while something is made, and a minute longer")
+if sys.platform == "win32":
+    ok(_aw._windows(True) and _aw._windows(False), "Windows accepts the request to stay awake")
+_dd = _tf.mkdtemp()
+_keep = [os.path.join(_dd, n) for n in ("one.mp4", "two.mp4")]
+for _f in _keep:
+    open(_f, "wb").write(b"x")
+    og.engine.sub_draft({"path": _f, "segs": [{"start": 0, "end": 1, "text": os.path.basename(_f)}]})
+_r = og.engine.sub_draft(None, _keep[0])
+_paths = [x["path"] for x in _r["drafts"]]
+_first = _r["draft"]["segs"][0]["text"] == "one.mp4" if _r["draft"] else False
+og.engine.sub_draft(None, _keep[0], True)
+_left = [x["path"] for x in og.engine.sub_draft()["drafts"]]
+ok(set(_keep) <= set(_paths) and _first and _keep[0] not in _left and _keep[1] in _left, "unfinished subtitles are kept for every video, and one can be forgotten")
+og.engine.sub_draft(None, _keep[1], True)
 st, _, d = req("POST", "/api/space", {}); _sp = [x["id"] for x in json.loads(d)["items"]]; ok("clips" in _sp and "small" in _sp, "settings show what takes room")
 st, _, d = req("POST", "/api/space", {"free": "clips"}); ok(st == 400, f"clips can never be removed from there ({st})")
 og.engine.settings.update(parallel=4, lang="ur"); st, _, d = req("POST", "/api/settings_reset", {}); ok(og.engine.settings["parallel"] == 2 and og.engine.settings["lang"] == "ur", "reset puts options back and keeps the language")
