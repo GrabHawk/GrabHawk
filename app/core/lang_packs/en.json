@@ -1734,6 +1734,13 @@
   "only the first 500 are shown": "only the first 500 are shown",
   "Download 1 video": "Download 1 video",
   "Download {n} videos": "Download {n} videos",
-  "No list of videos was found at this link.": "No list of videos was found at this link."
+  "No list of videos was found at this link.": "No list of videos was found at this link.",
+  "Taken off the list.": "Taken off the list.",
+  "Reading files… {a} of {b}": "Reading files… {a} of {b}",
+  "{n} files could not be read: {m}": "{n} files could not be read: {m}",
+  "Continue an earlier edit": "Continue an earlier edit",
+  "You already worked on this video.": "You already worked on this video.",
+  "Keep the computer awake while it works": "Keep the computer awake while it works",
+  "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off.": "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off."
  }
 }
