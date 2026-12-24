@@ -664,7 +664,8 @@ const ROWS = [["Cancel","Rehne dein","رہنے دیں"],
 ["Russian","Russian","روسی"],
 ["Japanese","Japanese","جاپانی"],
 ["Korean","Korean","کوریائی"],
-["Chinese","Chinese","چینی"]];
+["Chinese","Chinese","چینی"],
+["Open clip","Clip kholein","کلپ کھولیں"]];
 const LANGS = {ro: 1, ur: 2}, exact = new Map(), pats = [];
 for (const r of ROWS) {
   if (!/\{[ns]\}/.test(r[0])) { exact.set(r[0], r); continue; }

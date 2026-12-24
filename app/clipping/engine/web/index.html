@@ -955,7 +955,7 @@ html.grabhawk .vb{background:var(--brand-soft);color:var(--og-text)}html.grabhaw
 :where(html.grabhawk) .veil span{color:var(--og-onacc)}
 :where(html.grabhawk) .badge{background:var(--og-panel)}
 :where(html.grabhawk) .badge.s-hi{color:var(--og-onacc)}
-:where(html.grabhawk) .badge.s-mid{background:var(--og-btn)}
+html.grabhawk .badge.s-mid{background:var(--og-btn);color:var(--og-onacc)}
 :where(html.grabhawk) .making{background:linear-gradient(110deg,var(--og-raise) 30%,var(--og-panel) 50%,var(--og-raise) 70%)}
 :where(html.grabhawk) #selbar{background:#0d0e10;color:var(--og-faint)}
 :where(html.grabhawk) #selbar .btn{color:var(--og-faint)}
@@ -1067,7 +1067,7 @@ html.grabhawk .tiles .tile:hover::after{opacity:1}
 .who{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:var(--og-bg,#0d0e10);border:1px solid var(--og-line2,#31353b)}
 .who button{height:32px;padding:0 13px;border:0;border-radius:9px;background:none;color:var(--og-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
 .who button svg{width:15px;height:15px}.who button:hover{color:var(--og-text)}
-.who button[aria-pressed=true]{background:color-mix(in srgb,var(--og-accent) 18%,var(--og-raise));color:var(--og-acc-ink)}
+.who button[aria-pressed=true]{background:color-mix(in srgb,var(--og-accent) 18%,var(--og-raise));color:color-mix(in srgb,var(--og-acc-ink) 72%,var(--og-text))}html.grabhawk .on>span>small{color:var(--og-muted)}
 .many{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 5px 0 12px;border-radius:12px;border:1px solid var(--og-line2);font-size:13px;color:var(--og-muted)}
 .many button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--og-text);display:grid;place-items:center;cursor:pointer}.many button:hover{background:var(--og-raise)}.many button svg{width:13px;height:13px}
 .many input{width:24px!important;height:28px;padding:0!important;border:0!important;background:none!important;text-align:center;font-weight:700;font-size:14px;color:var(--og-text)!important;-moz-appearance:textfield;box-shadow:none!important}
@@ -2061,7 +2061,7 @@ function clipHtml(j, c) {
     : `<span class="making">${c.status === "rendering" ? "Making this clip…" : "Waiting its turn…"}</span>`;
   const key = `c:${j.id}:${c.id}`, busyClip = c.status === "queued" || c.status === "rendering";
   return `<article class="clip ${sel().has(key) ? "picked" : ""}">
-    <button class="shot" data-act="openclip" ${a} aria-label="Open clip: ${esc(c.title || c.hook)}">${body}
+    <button class="shot" data-act="openclip" ${a} aria-label="Open clip: ${esc(c.title || c.hook)}" title="Open clip">${body}
       <span class="badge l ${scoreCls(c.score)}" title="AI score">${c.score || "Hand"}</span><span class="badge r">${fmt(c.secs || c.end - c.start)}</span></button>
     <div class="clip-body">
       <div class="hook"${c.hook ? " data-raw" : ""}>${esc(c.hook || "Untitled clip")}</div>
@@ -2090,7 +2090,7 @@ function liveHtml(j) {
   const L = j.live || {elapsed:0, lines:[], level:[], chat:null, checks:0, buffer_sec:0, pending_clips:0};
   return `<div class="livecard">
     <div class="lc-head"><div class="lc-title"><span class="pill live"><span class="dot"></span>Live</span>
-        <h3 data-raw>${esc(j.title || j.source.name)}</h3><p class="sub">${esc(j.uploader)}${j.uploader ? " · " : ""}${esc(j.stage)}</p></div>
+        <h3 data-raw aria-level="2">${esc(j.title || j.source.name)}</h3><p class="sub">${esc(j.uploader)}${j.uploader ? " · " : ""}${esc(j.stage)}</p></div>
       <div class="lc-acts"><button class="btn primary" data-act="clipnow" data-j="${j.id}" data-s="30">${ic("scissors")}Clip last 30s</button>
         <button class="btn" data-act="clipnow" data-j="${j.id}" data-s="60">Last 60s</button>
         <button class="btn danger" data-act="stoplive" data-j="${j.id}">${ic("stop")}Stop</button></div></div>
@@ -2113,7 +2113,7 @@ function jobHtml(j) {
   const meta = [who, j.uploader, j.duration ? fmt(j.duration) + " long" : "", j.clips.length ? j.clips.length + (j.clips.length === 1 ? " clip" : " clips") : "",
                 j.took ? "made in " + fmt(j.took) : "", j.kind === "live" ? "recording, " + j.stage.toLowerCase() : ""].filter(Boolean).map(esc).join(" · ");
   const pic = j.thumb ? `<img src="/media/${esc(j.id)}/thumb.jpg" alt="" loading="lazy">` : ic(j.source?.type === "file" ? "film" : "link");
-  return `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3 data-raw>${esc(j.title || j.source.name)}</h3><p class="sub">${meta}</p></div></div>
+  return `<div class="job-head"><div class="jt"><span class="jthumb">${pic}${j.duration ? `<span class="du">${fmt(j.duration)}</span>` : ""}</span><div style="min-width:0"><h3 data-raw aria-level="2">${esc(j.title || j.source.name)}</h3><p class="sub">${meta}</p></div></div>
       <div class="row" style="flex-wrap:nowrap;gap:4px">${busy ? "" : `
         ${j.status === "done" && j.kind !== "live" && j.clips.length ? `<button class="btn sm" data-act="handpick" data-j="${j.id}" title="Choose parts of this video yourself">${ic("scissors")}Pick more</button>` : ""}
         ${j.clips.some(c => c.status === "done") ? `<button class="btn sm icon ghost" data-act="dlall" data-j="${j.id}" title="Download all clips of this video" aria-label="Download all clips of this video">${ic("down")}</button>` : ""}
@@ -2328,8 +2328,8 @@ function drawOverview() {
   if (!S.jobs.length && !S.creators.length && !o.posts.length && !d14("clips")) return put(box, firstHome());   // nothing made yet: show the way, not a wall of zeros
   put(box, `<div class="tiles">
       <div class="tile"><i>${ic("radio")}</i><b>${o.recording}</b><span>Recording now</span></div>
-      <div class="tile"><i>${ic("scissors")}</i><b>${sum("clips_today")}</b><span>Clips today</span></div>
-      <div class="tile"><i>${ic("send")}</i><b>${sum("posted_today")}</b><span>Posted today</span></div>
+      <div class="tile"><i>${ic("scissors")}</i><b>${((o.daily || []).at(-1) || {}).clips ?? sum("clips_today")}</b><span>Clips today</span></div>
+      <div class="tile"><i>${ic("send")}</i><b>${((o.daily || []).at(-1) || {}).posted ?? sum("posted_today")}</b><span>Posted today</span></div>
       <div class="tile"><i>${ic(sum("failed") ? "warn" : "clock")}</i><b>${sum("queued")}</b><span>Waiting to post${sum("failed") ? ` · <span style="color:var(--bad)">${sum("failed")} failed</span>` : ""}</span></div></div>
     <div class="home-grid">
       <div class="card"><div class="card-head"><div><h2>Activity</h2><p class="sub">Last 14 days</p></div>
