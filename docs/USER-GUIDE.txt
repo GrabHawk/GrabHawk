@@ -46,6 +46,7 @@ Clips
   Make clips. "Suggest parts" (F) marks the liveliest parts by sound for you to adjust. "Pick more" on a finished video lets you add more parts later.
 - Options: how many clips (up to 10 for a video), shortest and longest, caption style (21 looks), layout (Follow the speaker, Blurred fill, Zoomed in,
   Fill screen, Gameplay + facecam), 720p or 1080p, and only part of a long video if you want.
+- All videos has a search box for your videos and clips once there are five or more.
 - Open any clip to change its text, captions, style, layout, start and end, then make it again.
 - Creators and live streams: add a creator's channel and GrabHawk can record their live streams and clip them, in any language.
   If it writes the wrong language, choose the right one in that creator's Setup > Language spoken.
@@ -116,6 +117,11 @@ Convert and Subtitles
 - Add a video and press Auto-subtitle. The language is found by itself. More settings has the language, a translation, accuracy,
   words per caption and "Use AI for better results" (needs an AI key in Clips > Clip settings > AI).
 - The first time, the speech engine downloads by itself (about 210 MB, once). Nothing has to be installed by hand.
+
+Playlists and channels
+----------------------
+- Paste the link of a playlist, a channel or a profile on the Download page and press "Choose videos from this list".
+  Tick the videos you want (there is a search box) and press Download. Each one gets its own row in the Queue.
 
 If a link does not download
 ---------------------------
