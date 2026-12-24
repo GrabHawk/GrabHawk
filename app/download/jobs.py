@@ -337,4 +337,5 @@ class DownloadJobs:
                     if os.path.isfile(f):
                         os.remove(f)
                 t.raw = ANSI_RE.sub("", str(e)).strip()[:800]
+                log(f"download from {urllib.parse.urlparse(t.url).hostname} failed: {type(e).__name__}: {t.raw[-500:]}")
             t.speed, t.eta = 0, None
