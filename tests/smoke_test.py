@@ -102,6 +102,19 @@ _c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=30); _c.request("G
 ok('id="ck_settings"' in _pg and 'id="so_card"' not in _pg and 'id="as_prov"' not in _pg and 'id="postm"' not in _pg, "Settings: one Clip settings button, no second AI or accounts card")
 ok("GrabHawk" in _pg, "GrabHawk's page")
 # 10 loops, clear reasons, history without files, clip studio words
+class _Ear:      # a stand-in for the speech model: remembers what it was given
+    loud, langs = [], ["en", "ur", "ur"]
+    def create_stream(self): return self
+    def set_option(self, *_a): pass
+    def accept_waveform(self, _r, x): self.loud.append((x.dtype.kind, float(abs(x).max())))
+    def decode_stream(self, _s): self.result = type("R", (), {"text": "haan ji", "lang": self.langs.pop(0) if self.langs else ""})()
+_keep = og_speech._recognizer, og_speech.ensure
+og_speech._recognizer, og_speech.ensure = (lambda *_a: _Ear()), (lambda *_a: None)
+_i16 = (np.sin(np.arange(16000 * 120) / 5) * 9000).astype(np.int16)
+ok(og_speech.detect_language("", _i16) == "ur", "an English opening does not decide the language of an Urdu recording")
+_wd, _ = og_speech.listen(_i16, "ur", "transcribe", "turbo", "")
+ok(_wd and all(k == "f" and v <= 1 for k, v in _Ear.loud), "the speech model always gets sound between -1 and 1")
+og_speech._recognizer, og_speech.ensure = _keep
 ok(og_speech.calm("a b " * 12 + "c") == "a b c" and og_speech.calm("ghar chalo " * 3).split() == ["ghar", "chalo"] * 3, "a phrase written twelve times is written once, a chorus stays")
 from core import media as og_media
 ok("memory" in og_media.why("x: Cannot allocate memory") and "memory" in og_media.why("", -9) and "damaged" in og_media.why("moov atom not found") and og_media.why("odd words") == "odd words", "FFmpeg's reasons in plain words")
