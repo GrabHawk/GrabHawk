@@ -158,6 +158,26 @@ for _i in range(80):
     if all(x.status == "Done" for x in _h3): break
     time.sleep(0.25)
 ok(_still == ["Queued"] * 3 and _ord == ["FLAC", "MP3", "WAV"] and all(x.status == "Done" for x in _h3), f"pause starts nothing new, and a waiting job can go first ({_still}, {_ord})")
+_odd = os.path.join(_o2, "odd.mkv"); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-t", "2", "-vf", "scale=641:359,format=yuv444p", "-c:v", "libx264", "-preset", "ultrafast", _odd], check=True)
+_ot = og.engine.add_burn(_odd, [{"start": 0, "end": 1, "text": "Hi"}], {}, {"fmt": "MP4"}, _o2, queue=False)[0]; og.engine.run_local(_ot)
+ok(_ot.status == "Done" and og.media.probe(_ot.files[0])["width"] == 640, f"captions on a picture with odd numbers ({_ot.detail})")
+_full = os.path.join(_o2, "full.mp4"); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-c", "copy", "-movflags", "+faststart", _full], check=True); _cut = os.path.join(_o2, "cut.mp4")
+open(_cut, "wb").write(open(_full, "rb").read()[:os.path.getsize(_full) // 2]); _ct = og.engine.add_convert([_cut], {"fmt": "MKV", "copy": False, "same_folder": False, "folder": _o2}, queue=False)[0]; og.engine.run_local(_ct)
+ok(_ct.status == "Done" and _ct.detail.startswith("Only 0:") or _ct.status == "Error" and "damaged" in _ct.detail, f"half a file is said to be damaged ({_ct.detail})")
+_smp3 = os.path.join(_o2, "talk.mp3"); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-vn", _smp3], check=True)
+sys.path.insert(0, os.path.join(APP, "clipping", "engine"))
+from pathlib import Path as _P
+from studio import media as _sm
+ok(_sm.film_of_sound(_P(_smp3), _P(_o2) / "wave.mkv") and _sm.probe(_P(_o2) / "wave.mkv")["width"] == 1280 and not _sm.film_of_sound(_P(src), _P(_o2) / "no.mkv"), "a podcast that is only sound gets a picture")
+_cap = "1\r\n00:00:01,000 --> 00:00:02,000\r\n{}\r\n\r\n"; _got = []
+for _tx, _en in (("یہ اردو ہے", "utf-16"), ("یہ اردو ہے", "utf-8"), ("السلام عليكم ورحمة الله", "cp1256"), ("Déjà vu à Noël, señor", "cp1252"), ("Plain words", "utf-16-le")):
+    _sp = os.path.join(_o2, "cap.srt"); open(_sp, "wb").write(_cap.format(_tx).encode(_en)); _got.append(og.engine.sub_import(_sp)["segments"][0]["text"] == _tx)
+ok(all(_got), f"caption files in old Windows encodings are read ({_got})")
+from PIL import Image as _Im
+_fr = [_Im.new("RGB", (60, 40), (i * 30, 10, 10)) for i in range(6)]; _wm, _tt = os.path.join(_o2, "m.webp"), os.path.join(_o2, "s.tiff"); _fr[0].save(_wm, save_all=True, append_images=_fr[1:], duration=120); _fr[0].save(_tt, save_all=True, append_images=_fr[1:])
+from convert import formats as _fmt
+_fmt.convert_image(_wm, _wm + ".gif", "GIF", {}); _fmt.convert_image(_wm + ".gif", _wm + "2.webp", "WEBP", {"max_side": 30}); _fmt.convert_image(_tt, _tt + ".pdf", "PDF", {})
+ok(_Im.open(_wm + ".gif").n_frames == 6 and _Im.open(_wm + "2.webp").n_frames == 6 and _Im.open(_wm + "2.webp").size == (30, 20) and _fmt.pdf_pages(_tt + ".pdf") == 6, "a moving picture stays moving, a scan of many pages keeps them all")
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
 _bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
 for _i in range(60):
