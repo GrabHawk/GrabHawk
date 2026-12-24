@@ -215,6 +215,9 @@ def _recognizer(model_dir, key, language="", task="transcribe"):
     with _rec_lock:
         if k in _recs:
             return _recs[k]
+        if key != "en":       # one Whisper at a time: finding the language and writing it used to keep two copies (1.5 GB each)
+            for old in [x for x in _recs if x[0] != "en"]:
+                del _recs[old]
         s = sherpa()
         d = folder(model_dir, key)
         if key == "en":
@@ -237,9 +240,9 @@ def read_wav(path):
         if w.getsampwidth() != 2:
             raise RuntimeError("expected 16-bit sound")
         ch, sr = w.getnchannels(), w.getframerate()
-        a = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(np.float32) / 32768.0
+        a = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2")
     if ch > 1:
-        a = a.reshape(-1, ch).mean(axis=1)
+        a = a.reshape(-1, ch).mean(axis=1).astype(np.int16)
     if sr != 16000:
         raise RuntimeError("expected 16 kHz sound")
     return a
@@ -250,8 +253,18 @@ def _rms(a, hop=800):
     n = len(a) // hop
     if not n:
         return np.zeros(0, dtype=np.float32)
-    x = a[: n * hop].reshape(n, hop)
-    return np.sqrt((x * x).mean(axis=1))
+    out = np.empty(n, dtype=np.float32)
+    for i in range(0, n, 12000):          # ten minutes at a time: an hour of sound does not need a gigabyte
+        j = min(n, i + 12000)
+        x = floats(a[i * hop:j * hop]).reshape(j - i, hop)
+        out[i:j] = np.sqrt((x * x).mean(axis=1))
+    return out
+
+
+def floats(seg):
+    """Sound as the models want it, -1 to 1. A whole recording is kept as the small whole numbers it came in."""
+    import numpy as np
+    return seg.astype(np.float32) / 32768.0 if seg.dtype == np.int16 else seg
 
 
 def chunks(a, lo, hi):
@@ -273,6 +286,7 @@ def chunks(a, lo, hi):
 
 def _speech(seg):
     import numpy as np
+    seg = floats(seg)
     return len(seg) >= 4800 and float(np.sqrt((seg ** 2).mean())) >= 0.003
 
 
@@ -405,16 +419,29 @@ def spoken(a, model_dir, on_status=None, cancelled=None):
 
 
 def detect_language(model_dir, a, key="base"):
-    """The language of the first speech in the sound (Whisper), or ''."""
+    """The language that is spoken (Whisper), or ''. A long recording is heard in three places and the most common answer
+    counts: an English or Arabic opening no longer decides the language of an Urdu podcast."""
     rec = _recognizer(model_dir, key, "", "transcribe")
-    for x, y in chunks(a, 15, 28):  # one long look (Whisper hears up to 30 s at once)
-        seg = a[x:y]
-        if _speech(seg):
-            st = _long(rec.create_stream())
-            st.accept_waveform(16000, seg)
-            rec.decode_stream(st)
-            return (getattr(st.result, "lang", "") or "").strip("<|>").lower()
-    return ""
+    sr, n = 16000, len(a)
+
+    def look(start):
+        for x, y in chunks(a[start:start + sr * 120], 15, 28):   # one long look (Whisper hears up to 30 s at once)
+            seg = floats(a[start + x:start + y])
+            if _speech(seg):
+                st = _long(rec.create_stream())
+                st.accept_waveform(sr, seg)
+                rec.decode_stream(st)
+                return (getattr(st.result, "lang", "") or "").strip("<|>").lower()
+        return ""
+    if n < sr * 90:
+        return look(0)
+    heard = [x for x in (look(0), look(int(n * 0.4))) if x]
+    same = {"hi": "ur"}
+    if len(heard) == 2 and same.get(heard[0], heard[0]) == same.get(heard[1], heard[1]):
+        return heard[1]
+    heard += [x for x in (look(int(n * 0.75)),) if x]
+    votes = [same.get(x, x) for x in heard]
+    return max(reversed(votes), key=votes.count) if votes else ""
 
 
 def transcribe(wav, language, task, model, model_dir, on_progress=None, on_status=None, cancelled=None):
@@ -442,7 +469,7 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
             if cancelled():
                 raise Cancelled()
             st = rec.create_stream()
-            st.accept_waveform(16000, a[x:y])
+            st.accept_waveform(16000, floats(a[x:y]))
             rec.decode_stream(st)
             words += _parakeet_words(list(st.result.tokens), [float(t) for t in st.result.timestamps], x, y)
             on_progress((i + 1) / max(1, len(pieces)), "")
@@ -455,7 +482,7 @@ def transcribe(wav, language, task, model, model_dir, on_progress=None, on_statu
 
 
 def listen(a, lang, task, key, model_dir, on_progress=None, on_status=None, cancelled=None):
-    """The words of a recording (float sound, 16 kHz), with one Whisper model."""
+    """The words of a recording (16 kHz), with one Whisper model."""
     cancelled = cancelled or (lambda: False)
     on_status = on_status or (lambda m: None)
     on_progress = on_progress or (lambda f, s="": None)
@@ -468,7 +495,7 @@ def listen(a, lang, task, key, model_dir, on_progress=None, on_status=None, canc
     for i, (x, y) in enumerate(pieces):
         if cancelled():
             raise Cancelled()
-        seg = a[x:y]
+        seg = floats(a[x:y])
         st = _long(rec.create_stream())
         st.accept_waveform(16000, seg)
         rec.decode_stream(st)
