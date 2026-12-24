@@ -1741,6 +1741,15 @@
   "Continue an earlier edit": "Continue an earlier edit",
   "You already worked on this video.": "You already worked on this video.",
   "Keep the computer awake while it works": "Keep the computer awake while it works",
-  "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off.": "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off."
+  "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off.": "The computer does not go to sleep by itself in the middle of a download, a conversion or a clip. The screen may still turn off.",
+  "Clear {n} missing files": "Clear {n} missing files",
+  "The files are not on this computer any more. Only their lines go.": "The files are not on this computer any more. Only their lines go.",
+  "{n} lines taken off the list.": "{n} lines taken off the list.",
+  "This drive cannot hold files over 4 GB (FAT32, common on USB sticks). Choose a folder on another drive, or a smaller quality.": "This drive cannot hold files over 4 GB (FAT32, common on USB sticks). Choose a folder on another drive, or a smaller quality.",
+  "The drive is full. Free some space, or choose another folder.": "The drive is full. Free some space, or choose another folder.",
+  "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder.": "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder.",
+  "The save folder cannot be reached. Connect the drive or USB stick again, or choose another folder.": "The save folder cannot be reached. Connect the drive or USB stick again, or choose another folder.",
+  "The file name with its folder is too long for this computer. Choose a folder with a shorter path.": "The file name with its folder is too long for this computer. Choose a folder with a shorter path.",
+  "Choose another folder": "Choose another folder"
  }
 }
