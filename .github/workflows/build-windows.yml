@@ -42,6 +42,10 @@ jobs:
         run: |
           python -m pip install -q -r requirements.txt
           python tests/security_test.py app
+      - name: Work checks (downloads list, converting, subtitles, clips, what is kept on the computer)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          python tests/smoke_test.py app
 
   build:
     needs: [security]
@@ -83,6 +87,14 @@ jobs:
         shell: cmd
         continue-on-error: true
         run: python tests/windows_check.py dist/GrabHawk/GrabHawk.exe browser
+      - name: The work checks once more, on Windows itself
+        if: always()
+        shell: cmd
+        continue-on-error: true
+        run: |
+          call refreshenv
+          set PYTHONUTF8=1
+          python tests/smoke_test.py app
       - uses: actions/upload-artifact@v4
         if: always()
         with:
