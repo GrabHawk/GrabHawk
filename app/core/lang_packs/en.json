@@ -1759,6 +1759,9 @@
   "What runs now is finished, nothing new starts.": "What runs now is finished, nothing new starts.",
   "Do this one first": "Do this one first",
   "Only a job that is still waiting can go first.": "Only a job that is still waiting can go first.",
-  "Not now": "Not now"
+  "Not now": "Not now",
+  "This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.": "This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.",
+  "Only {a} of {b} could be read. The original file is damaged or not complete.": "Only {a} of {b} could be read. The original file is damaged or not complete.",
+  "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).": "Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV)."
  }
 }
