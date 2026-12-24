@@ -42,7 +42,7 @@ class QueueBase:
         os.makedirs(APP_DIR, exist_ok=True)
         self.settings = clean_settings(load_json(SETTINGS_FILE, {}))
         hist = load_json(HISTORY_FILE, []) if self.settings["save_history"] else []
-        self.hist_n = 0
+        self.hist_n, self.hist_gone = 0, []
         self.history = [h for h in hist if isinstance(h, dict)][:300] if isinstance(hist, list) else []
         self.tasks = []
         self.lock = threading.RLock()
@@ -109,11 +109,22 @@ class QueueBase:
     def forget(self, time, file):
         """Take one line out of the history. The file itself is never touched."""
         with self.lock:
-            n = len(self.history)
+            hit = [(i, h) for i, h in enumerate(self.history) if h.get("time") == time and h.get("file") == file]
             self.history = [h for h in self.history if not (h.get("time") == time and h.get("file") == file)]
             self.hist_n += 1
+            self.hist_gone = hit
             save_json(HISTORY_FILE, self.history)
-            return n - len(self.history)
+            return len(hit)
+
+    def unforget(self):
+        """Undo the last forget: the line goes back to its place."""
+        with self.lock:
+            hit, self.hist_gone = self.hist_gone, []
+            for i, h in hit:
+                self.history.insert(min(i, len(self.history)), h)
+            self.hist_n += 1
+            save_json(HISTORY_FILE, self.history)
+            return len(hit)
 
     def gone(self):
         """Which files of the history are no longer where they were saved."""
@@ -260,7 +271,7 @@ class QueueBase:
             if px and not PROXY_RE.match(px):
                 raise ValueError("The proxy address is not valid. Use something like http://127.0.0.1:8080")
             new["proxy"] = px
-        for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
+        for k in ("auto_open", "sound", "awake", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
             if k in data:
                 new[k] = bool(data[k])
         if "win" in data:
@@ -298,6 +309,7 @@ class QueueBase:
             self.hist_n += 1
             self.settings["recent_folders"] = []
         shutil.rmtree(os.path.join(APP_DIR, "previews"), ignore_errors=True)
+        shutil.rmtree(os.path.join(APP_DIR, "subtitle-drafts"), ignore_errors=True)
         for f in (HISTORY_FILE, QUEUE_FILE, os.path.join(APP_DIR, "subtitle-draft.json")):
             try:
                 os.remove(f)

@@ -127,7 +127,7 @@ SMART = ("face", "split", "game")
 DEFAULT_SETTINGS = {
     "folder": os.path.join(os.path.expanduser("~"), "Downloads"),
     "template": "Title", "limit_mb": 0, "parallel": 2, "fragments": 4,
-    "cookies": "None", "proxy": "", "auto_open": False, "sound": True,
+    "cookies": "None", "proxy": "", "auto_open": False, "sound": True, "awake": True,
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
@@ -165,11 +165,28 @@ def load_json(path, default):
         return default
 
 
+_SAVING = threading.Lock()
+
+
 def save_json(path, data):
+    """The new file is written beside the old one and takes its place only when it is complete, so a power cut never leaves half a file."""
+    tmp = path + ".tmp"
     try:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
+        text = json.dumps(data, indent=2, ensure_ascii=False)
+        with _SAVING:
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())
+            for n in range(5):
+                try:
+                    os.replace(tmp, path)
+                    break
+                except PermissionError:      # Windows: a virus scanner is looking at the file just now
+                    if n == 4:
+                        raise
+                    time.sleep(0.05 * (n + 1))
     except Exception as ex:
         log(f"save_json: {type(ex).__name__}: {ex}")
 
@@ -578,7 +595,7 @@ def clean_settings(raw):
     pick("ui_mode", ("easy", "pro"))
     s["lang"] = raw.get("lang") if raw.get("lang") in langpk.BUILTIN or raw.get("lang") in langpk.packs(LANG_DIRS) else ""
     s["fx"] = "reduced" if raw.get("fx") in ("reduced", "low", "off") else "full"
-    for k in ("auto_open", "sound", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
+    for k in ("auto_open", "sound", "awake", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     s["tours"] = clean_tours(raw.get("tours"))
     s["cap_looks"] = clean_looks(raw.get("cap_looks"))
