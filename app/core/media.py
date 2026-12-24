@@ -197,7 +197,8 @@ def probe(path):
     if abs(rot) % 180 == 90:  # phone videos: FFmpeg turns them upright, so width and height swap
         w, h = h, w
     return {"duration": dur, "size": int(d.get("format", {}).get("size") or 0), "has_video": v is not None, "has_audio": a is not None,
-            "vcodec": (v or {}).get("codec_name", ""), "acodec": (a or {}).get("codec_name", ""), "width": w, "height": h}
+            "vcodec": (v or {}).get("codec_name", ""), "acodec": (a or {}).get("codec_name", ""), "width": w, "height": h,
+            "channels": int((a or {}).get("channels") or 0), "rate": int((a or {}).get("sample_rate") or 0)}
 
 
 def frame_jpg(src, dst, duration=0, width=360):
@@ -426,7 +427,7 @@ def build_convert(ff, src, out, o, info):
     afx = (["-af", ",".join(sound)] if sound else []) + (["-ac", "1"] if o.get("mono") else [])
     if fmt in AUDIO_FMTS:
         cmd += ["-vn", "-map", "0:a:0"] + {"MP3": ["-c:a", "libmp3lame", "-b:a", ab], "M4A": ["-c:a", "aac", "-b:a", ab], "WAV": ["-c:a", "pcm_s16le"],
-                                           "FLAC": ["-c:a", "flac"], "OPUS": ["-c:a", "libopus", "-b:a", ab], "OGG": ["-c:a", "libvorbis", "-b:a", ab],
+                                           "FLAC": ["-c:a", "flac"], "OPUS": ["-c:a", "libopus", "-b:a", ab], "OGG": ["-c:a", "libvorbis", "-q:a", str({96: 2, 128: 4, 192: 6, 256: 8}.get(o["audio_kbps"], 9))],
                                            "AAC": ["-c:a", "aac", "-b:a", ab], "WMA": ["-c:a", "wmav2", "-b:a", ab], "AIFF": ["-c:a", "pcm_s16be"],
                                            "AC3": ["-c:a", "ac3", "-b:a", f"{max(192, o['audio_kbps'])}k"]}[fmt] + afx
     elif fmt in FRAME_FMTS:   # one sharp picture from the video, a second in (or the very start of a short one)
@@ -480,7 +481,24 @@ def build_convert(ff, src, out, o, info):
                                  "WEBM": "libopus", "AVI": "libmp3lame", "WMV": "wmav2"}[fmt], "-b:a", ab] + afx
         if fmt in ("MP4", "MOV", "M4V"):
             cmd += ["-movflags", "+faststart"]
-    return cmd + [out]
+    return sound_fits(cmd, info, o) + [out]
+
+
+def sound_fits(cmd, info, o):
+    """Opus and WMA refuse some sound: more than two channels (films with 5.1), 320 kbps, studio recordings over 48 kHz.
+    Instead of a failed job the nearest thing they can do is taken."""
+    enc = next((x for x in cmd if x in ("libopus", "wmav2")), "")
+    if not enc:
+        return cmd
+    ch = 1 if o.get("mono") else info.get("channels") or 2
+    if ch > 2:
+        cmd += ["-ac", "2"]
+    if enc == "wmav2" and (info.get("rate") or 0) > 48000:
+        cmd += ["-ar", "48000"]
+    if enc == "libopus" and "-b:a" in cmd:
+        i = cmd.index("-b:a") + 1
+        cmd[i] = f"{min(int(cmd[i].rstrip('k')), 256)}k"
+    return cmd
 
 
 # ------------------------------------------------------------------ captions: text model
