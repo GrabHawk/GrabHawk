@@ -382,7 +382,7 @@
   "Finding faces": "মুখ খোঁজা হচ্ছে",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "স্পিচ মডেল ডাউনলোড করা গেল না (একবার দরকার, প্রায় ১৫০ MB)। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
   "Could not reach the site. Check your internet connection and try again.": "সাইটে পৌঁছানো গেল না। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
-  "The site changed something. Updating yt-dlp usually fixes this.": "সাইট কিছু বদলেছে। yt-dlp আপডেট করলে সাধারণত ঠিক হয়।",
+  "The site changed something. Updating the downloader usually fixes this.": "সাইট কিছু বদলেছে। yt-dlp আপডেট করলে সাধারণত ঠিক হয়।",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "এই ভিডিও পাওয়া যাচ্ছে না। হয়তো মুছে ফেলা, ব্যক্তিগত বা আপনার এলাকায় বন্ধ।",
   "This link isn't supported or doesn't contain a video.": "এই লিংক সমর্থিত নয় বা এতে ভিডিও নেই।",
   "This file looks damaged or is not a media file.": "এই ফাইল নষ্ট মনে হচ্ছে বা মিডিয়া ফাইল নয়।",

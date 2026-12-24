@@ -382,7 +382,7 @@
   "Finding faces": "चेहरे ढूँढे जा रहे हैं",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "स्पीच मॉडल डाउनलोड नहीं हो सका (एक बार चाहिए, लगभग 150 MB)। इंटरनेट जाँचकर फिर कोशिश करें।",
   "Could not reach the site. Check your internet connection and try again.": "साइट तक नहीं पहुँच सका। इंटरनेट जाँचकर फिर कोशिश करें।",
-  "The site changed something. Updating yt-dlp usually fixes this.": "साइट ने कुछ बदला है। yt-dlp अपडेट करने से अक्सर ठीक हो जाता है।",
+  "The site changed something. Updating the downloader usually fixes this.": "साइट ने कुछ बदला है। yt-dlp अपडेट करने से अक्सर ठीक हो जाता है।",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "यह वीडियो उपलब्ध नहीं। शायद हटा दिया गया, निजी है या आपके क्षेत्र में बंद है।",
   "This link isn't supported or doesn't contain a video.": "यह लिंक सपोर्ट नहीं है या इसमें वीडियो नहीं है।",
   "This file looks damaged or is not a media file.": "यह फ़ाइल खराब लगती है या मीडिया फ़ाइल नहीं है।",

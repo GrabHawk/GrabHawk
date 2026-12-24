@@ -382,7 +382,7 @@
   "Finding faces": "جارٍ البحث عن الوجوه",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "تعذّر تنزيل نموذج الكلام (مطلوب مرة واحدة، نحو 150 ميغابايت). تحقق من الإنترنت وحاول مجددًا.",
   "Could not reach the site. Check your internet connection and try again.": "تعذّر الوصول إلى الموقع. تحقق من الإنترنت وحاول مجددًا.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "غيّر الموقع شيئًا. تحديث yt-dlp يحل ذلك غالبًا.",
+  "The site changed something. Updating the downloader usually fixes this.": "غيّر الموقع شيئًا. تحديث yt-dlp يحل ذلك غالبًا.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "هذا الفيديو غير متاح. ربما حُذف أو أصبح خاصًا أو محجوبًا في منطقتك.",
   "This link isn't supported or doesn't contain a video.": "هذا الرابط غير مدعوم أو لا يحتوي فيديو.",
   "This file looks damaged or is not a media file.": "يبدو هذا الملف تالفًا أو ليس ملف وسائط.",

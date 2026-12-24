@@ -382,7 +382,7 @@
   "Finding faces": "Recherche des visages",
   "The speech model could not be downloaded (it is needed once, about 150 MB). Check your internet connection and try again.": "Le modèle vocal n'a pas pu être téléchargé (nécessaire une fois, environ 150 Mo). Vérifiez votre connexion et réessayez.",
   "Could not reach the site. Check your internet connection and try again.": "Impossible de joindre le site. Vérifiez votre connexion et réessayez.",
-  "The site changed something. Updating yt-dlp usually fixes this.": "Le site a changé quelque chose. Mettre à jour yt-dlp règle souvent le problème.",
+  "The site changed something. Updating the downloader usually fixes this.": "Le site a changé quelque chose. Mettre à jour yt-dlp règle souvent le problème.",
   "This video is unavailable. It may be deleted, private or blocked in your region.": "Cette vidéo n'est pas disponible. Elle a pu être supprimée, rendue privée ou bloquée dans votre région.",
   "This link isn't supported or doesn't contain a video.": "Ce lien n'est pas pris en charge ou ne contient pas de vidéo.",
   "This file looks damaged or is not a media file.": "Ce fichier semble abîmé ou n'est pas un fichier multimédia.",
