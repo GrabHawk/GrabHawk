@@ -178,6 +178,15 @@ _fr = [_Im.new("RGB", (60, 40), (i * 30, 10, 10)) for i in range(6)]; _wm, _tt =
 from convert import formats as _fmt
 _fmt.convert_image(_wm, _wm + ".gif", "GIF", {}); _fmt.convert_image(_wm + ".gif", _wm + "2.webp", "WEBP", {"max_side": 30}); _fmt.convert_image(_tt, _tt + ".pdf", "PDF", {})
 ok(_Im.open(_wm + ".gif").n_frames == 6 and _Im.open(_wm + "2.webp").n_frames == 6 and _Im.open(_wm + "2.webp").size == (30, 20) and _fmt.pdf_pages(_tt + ".pdf") == 6, "a moving picture stays moving, a scan of many pages keeps them all")
+_late, _lw = os.path.join(_o2, "late.mkv"), os.path.join(_o2, "late.wav"); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-itsoffset", "2", "-i", src, "-map", "0:v", "-map", "1:a", "-c", "copy", "-t", "6", _late], check=True)
+og.media.extract_audio("ffmpeg", _late, _lw, 6, lambda *a: None, lambda: False); _wf = og.media.waveform("ffmpeg", _late)
+import wave as _wv, array as _ar
+with _wv.open(_lw) as _w0: _pcm = _ar.array("h", _w0.readframes(16000 * 4))
+_quiet, _loud = max(map(abs, _pcm[:16000 * 18 // 10])), max(map(abs, _pcm[16000 * 22 // 10:16000 * 3]))
+ok(_quiet < 50 < _loud and max(_wf[:34]) < max(_wf[46:80]), f"captions and the timeline are in time when the sound starts two seconds late ({_quiet}, {_loud})")
+try: _tl = __import__("convert.tools", fromlist=["x"]).parse_pages("12-10,1", 12)
+except ValueError: _tl = None
+ok(_tl == [11, 10, 9, 0], "pages can be written backwards")
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
 _bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
 for _i in range(60):
