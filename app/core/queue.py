@@ -116,6 +116,18 @@ class QueueBase:
             save_json(HISTORY_FILE, self.history)
             return len(hit)
 
+    def forget_gone(self):
+        """Takes every line whose file is not there any more off the list. One undo brings them all back."""
+        away = set(self.gone())
+        with self.lock:
+            hit = [(i, h) for i, h in enumerate(self.history) if h.get("file") in away]
+            if hit:
+                self.history = [h for h in self.history if h.get("file") not in away]
+                self.hist_n += 1
+                self.hist_gone = hit
+                save_json(HISTORY_FILE, self.history)
+            return len(hit)
+
     def unforget(self):
         """Undo the last forget: the line goes back to its place."""
         with self.lock:
@@ -235,8 +247,16 @@ class QueueBase:
             with self.lock:
                 self.tasks.remove(t)
 
-    def retry(self, tid):
+    def retry(self, tid, folder=""):
+        """Tries a failed job again. With a folder: it, and the other jobs that failed on the same folder, are saved there instead."""
         t = self.find(tid)
+        if t and folder and t.status == "Error":
+            new, old = sec.clean_folder(folder, EXTRA_FORBIDDEN), t.opts.get("folder")
+            for x in list(self.tasks):
+                if x is not t and x.status == "Error" and x.fix == "folder" and x.opts.get("folder") == old:
+                    x.opts["folder"] = new
+                    self.retry(x.id)
+            t.opts["folder"] = new
         if t and t.status in ("Error", "Cancelled"):
             t.status, t.cancel, t.progress, t.detail, t.fix = "Queued", False, 0.0, "", ""
 

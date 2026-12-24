@@ -256,7 +256,7 @@ SPEECH_MSG = {
 
 
 def friendly_error(err):
-    """Returns (message, fix). fix is one of '', 'js', 'cookies', 'update', 'ffmpeg'."""
+    """Returns (message, fix). fix is one of '', 'js', 'cookies', 'update', 'ffmpeg', 'folder' and a few more (FIX in ui.html)."""
     msg = ANSI_RE.sub("", str(err)).replace("ERROR:", "").strip()
     low = msg.lower()
     if "speech_model_failed" in low or "huggingface" in low or "hf_hub" in low or "localentrynotfound" in low:
@@ -272,10 +272,16 @@ def friendly_error(err):
         return "This file looks damaged or is not a media file.", ""
     if "unknown encoder" in low or ("encoder" in low and "not found" in low):
         return "Your FFmpeg build does not include the encoder this format needs. Reinstall FFmpeg with: winget install Gyan.FFmpeg", "ffmpeg"
-    if "no space left" in low or "errno 28" in low or "not enough space" in low:
-        return "The drive is full. Free some space, or choose another folder under Settings > Save folder, then press Try again.", ""
+    if "no space left" in low or "errno 28" in low or "not enough space" in low or "not enough free disk" in low:
+        return "The drive is full. Free some space, or choose another folder.", "folder"
+    if re.search(r"winerror (3|15|21|53|55|67|267|1167)\b|errno (6|19|20|30|107|116)\b", low) or "read-only file system" in low:
+        return "The save folder cannot be reached. Connect the drive or USB stick again, or choose another folder.", "folder"
+    if "errno 27" in low or "file too large" in low or "winerror 223" in low:
+        return "This drive cannot hold files over 4 GB (FAT32, common on USB sticks). Choose a folder on another drive, or a smaller quality.", "folder"
+    if "name too long" in low or "errno 36" in low or "winerror 206" in low:
+        return "The file name with its folder is too long for this computer. Choose a folder with a shorter path.", "folder"
     if "permission denied" in low or "errno 13" in low or "winerror 5" in low or "winerror 32" in low:
-        return "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder, then press Try again.", ""
+        return "The computer did not let GrabHawk write that file. Close the file if it is open somewhere, or choose another folder.", "folder"
     if "premieres in" in low or "will begin in" in low or "live event will" in low or "not started" in low:
         return "This live video or premiere has not started yet. Try again once it is running.", ""
     if "drm" in low:
