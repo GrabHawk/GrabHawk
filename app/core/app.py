@@ -131,7 +131,7 @@ DEFAULT_SETTINGS = {
     "theme": "dark", "accent": "ember", "fx": "full", "auto_update": True, "app_updates": True,
     "last_update_check": 0, "onboarded": False, "ask_location": True, "save_history": True,
     "allow_node": False, "remote_solver": False,
-    "lang": "", "ui_mode": "easy", "speak": False, "rail_min": False, "win": [], "clip_watch": True, "tours": [], "tours_off": False, "cap_looks": [],
+    "lang": "", "ui_mode": "easy", "speak": False, "rail_min": False, "win": [], "clip_watch": True, "tours": [], "tours_off": False, "cap_looks": [], "conv_last": {},
     "brand": {"logo": "", "logo_pos": "tr", "logo_size": 16, "style": {}},
     "recent_folders": [], "opts": dict(DEFAULT_OPTS),
 }
@@ -574,6 +574,15 @@ def public_settings(s):
 TOUR_PAGES = ("home", "download", "convert", "subtitles", "queue", "history", "settings", "clips")
 
 
+def clean_conv(v):
+    """The type last chosen on the Convert page for each kind of file, and where it was saved: {"video": "MP3", "save": "same"}."""
+    v = v if isinstance(v, dict) else {}
+    out = {k: v[k] for k in ("video", "audio", "image", "pdf", "doc", "subs", "archive") if isinstance(v.get(k), str) and re.fullmatch(r"[A-Z0-9]{2,5}", v[k])}
+    if v.get("save") in ("same", "default"):
+        out["save"] = v["save"]
+    return out
+
+
 def clean_tours(v):
     """Which sections already showed their tour: a short list of known page names."""
     return sorted({x for x in v if x in TOUR_PAGES}) if isinstance(v, list) else []
@@ -604,6 +613,7 @@ def clean_settings(raw):
     for k in ("auto_open", "sound", "awake", "auto_update", "app_updates", "onboarded", "ask_location", "save_history", "allow_node", "remote_solver", "speak", "rail_min", "clip_watch", "tours_off"):
         s[k] = bool(raw.get(k, DEFAULT_SETTINGS[k]))
     s["tours"] = clean_tours(raw.get("tours"))
+    s["conv_last"] = clean_conv(raw.get("conv_last"))
     s["cap_looks"] = clean_looks(raw.get("cap_looks"))
     s["win"] = clean_win(raw.get("win"))
     for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):

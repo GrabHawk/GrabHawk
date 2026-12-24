@@ -27,7 +27,7 @@ class Task:
         self.warn = ""  # shown on the clip card when the result is not exactly what was asked
         self.cancel = False
         self.job, self.src, self.result = "download", "", None
-        self.req = None  # a conversion: the choices it was asked for, so it can go on after a restart
+        self.req = None  # a job on a file: (which kind, what it was asked for), so it can go on after a restart
 
     def to_dict(self):
         o = self.opts
@@ -48,17 +48,17 @@ class QueueBase:
         self.tasks = []
         self.lock = threading.RLock()
         self.model_job = {}
+        self.hold = False       # Pause: what runs is finished, nothing new starts
         self.ffmpeg_ok = setup_ffmpeg()
         self._sig = None
         self._info_cache = {}
         queue = load_json(QUEUE_FILE, []) if self.settings["save_history"] else []
         for it in (queue if isinstance(queue, list) else [])[:MAX_TASKS]:
             try:
-                if it.get("convert"):
-                    made = self.add_convert([it["convert"]], it["opts"], queue=False)
-                    for t in made:
+                if it.get("convert") or it.get("again"):
+                    for t in self._again(it):
                         t.thumb, t.status, t.detail = str(it.get("thumb", ""))[:80], "Waiting", "Interrupted. Press Start to resume."
-                    self.tasks += made
+                        self.tasks.append(t)
                     continue
                 url = sec.clean_url(it["url"])
                 t = Task(url, clean_opts(it["opts"], self.settings["folder"], allow_clip=True))
@@ -68,6 +68,17 @@ class QueueBase:
             except Exception as ex:
                 log(f"__init__: {type(ex).__name__}: {ex}")
 
+    def _again(self, it):
+        """A job on a file from the last time, checked and made anew from what it was asked for (never started here)."""
+        if it.get("convert"):                      # written by the version before
+            return self.add_convert([it["convert"]], it["opts"], queue=False)
+        d = it["ask"]
+        if it["again"] == "tool":
+            return self.add_tool(d, queue=False)
+        if it["again"] == "burn":
+            return self.add_burn(d["path"], d["segments"], d["style"], d["opts"], d["folder"], d.get("edit"), queue=False)
+        return self.add_convert([d["path"]], d, queue=False)
+
     def persist(self):
         if not self.settings.get("save_history", True):
             return
@@ -75,7 +86,7 @@ class QueueBase:
         if sig == self._sig:
             return
         self._sig = sig
-        save_json(QUEUE_FILE, [{"convert": t.src, "opts": {**t.req, "same_folder": False, "folder": t.opts["folder"]}, "thumb": t.thumb} if t.req is not None
+        save_json(QUEUE_FILE, [{"again": t.req[0], "ask": {**t.req[1], "same_folder": False, "folder": t.opts["folder"]}, "thumb": t.thumb} if t.req is not None
                                else {"url": t.url, "opts": t.opts, "title": t.title, "thumb": t.thumb}
                                for t in self.tasks if (t.job == "download" or t.req is not None) and t.status in BUSY + ("Queued", "Waiting")])
 
@@ -94,7 +105,7 @@ class QueueBase:
                     active = self.active_count()
                     local_busy = any(x.job != "download" and x.status in BUSY for x in self.tasks)
                     for t in self.tasks:
-                        if active >= limit:
+                        if active >= limit or self.hold:
                             break
                         if t.status == "Queued":
                             if t.job != "download":
@@ -157,7 +168,7 @@ class QueueBase:
         with self.lock:
             sig = self.hist_sig()
             return {"tasks": [t.to_dict() for t in self.tasks], "history": None if have == sig else self.history[:200], "hsig": sig,
-                    "settings": public_settings(self.settings), "ffmpeg": self.ffmpeg_ok, "ytdlp": YTDLP_VERSION,
+                    "hold": self.hold, "settings": public_settings(self.settings), "ffmpeg": self.ffmpeg_ok, "ytdlp": YTDLP_VERSION,
                     "frozen": FROZEN, "win": WIN, "templates": list(TEMPLATES), "version": APP_VERSION,
                     "places": places(), "langs": langpk.listing(LANG_DIRS, self.settings.get("lang") or ""),
                     "platforms": [p[0] for p in PLATFORMS]}
@@ -269,7 +280,20 @@ class QueueBase:
         if t and t.status in ("Error", "Cancelled"):
             t.status, t.cancel, t.progress, t.detail, t.fix = "Queued", False, 0.0, "", ""
 
+    def first(self, tid):
+        """This one is next: it goes in front of everything else that waits."""
+        with self.lock:
+            t = self.find(tid)
+            if not t or t.status not in ("Queued", "Waiting"):
+                raise ValueError("Only a job that is still waiting can go first.")
+            self.tasks.remove(t)
+            at = next((i for i, x in enumerate(self.tasks) if x.status in ("Queued", "Waiting")), len(self.tasks))
+            self.tasks.insert(at, t)
+            t.status = "Queued"
+            self._sig = None
+
     def start_all(self):
+        self.hold = False
         for t in self.tasks:
             if t.status == "Waiting":
                 t.status = "Queued"
@@ -307,6 +331,8 @@ class QueueBase:
             new["win"] = clean_win(data["win"])
         if "tours" in data:
             new["tours"] = clean_tours(data["tours"])
+        if "conv_last" in data:
+            new["conv_last"] = clean_conv(data["conv_last"])
         if "cap_looks" in data:
             new["cap_looks"] = clean_looks(data["cap_looks"])
         for k, lo, hi in (("parallel", 1, 4), ("fragments", 1, 8)):
