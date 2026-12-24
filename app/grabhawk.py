@@ -792,6 +792,10 @@ class Handler(BaseHTTPRequestHandler):
             e.remove(self._id(d))
         elif path == "/api/retry":
             e.retry(self._id(d), str(d.get("folder") or ""))
+        elif path == "/api/first":
+            e.first(self._id(d))
+        elif path == "/api/hold":
+            e.hold = bool(d.get("on"))
         elif path == "/api/start_all":
             e.start_all()
         elif path == "/api/cancel_all":
