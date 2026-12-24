@@ -148,6 +148,18 @@ def clean_url(u):
     return u
 
 
+_TRACK = re.compile(r"^(si|igsh|igshid|fbclid|gclid|utm_\w+|mibextid|is_from_webapp|sender_device|ref_src|ref_url|feature)$")
+
+
+def tidy_url(u):
+    """The same link without the parts that only say who shared it, so one video pasted twice is one download."""
+    pu = urllib.parse.urlparse(u)
+    if not pu.query or not re.search(r"(^|\.)(youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch|tiktok\.com|twitter\.com|x\.com|threads\.net|spotify\.com)$", (pu.hostname or "").lower()):
+        return u
+    keep = [p for p in pu.query.split("&") if not _TRACK.match(p.split("=", 1)[0].lower())]
+    return urllib.parse.urlunparse(pu._replace(query="&".join(keep)))
+
+
 class _SafeRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         clean_url(newurl)  # every redirect target is checked again

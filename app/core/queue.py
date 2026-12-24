@@ -27,6 +27,7 @@ class Task:
         self.warn = ""  # shown on the clip card when the result is not exactly what was asked
         self.cancel = False
         self.job, self.src, self.result = "download", "", None
+        self.saving = set()  # the files a download is writing, to tidy up what is left of them
         self.req = None  # a job on a file: (which kind, what it was asked for), so it can go on after a restart
 
     def to_dict(self):
@@ -275,6 +276,24 @@ class QueueBase:
                 t.cancel = True
             with self.lock:
                 self.tasks.remove(t)
+            if t.status in ("Cancelled", "Error"):
+                self.tidy(t)
+
+    def tidy(self, t):
+        """What a stopped download left behind (.part, .ytdl). Only names this very download was writing, never a finished file."""
+        busy = {f for x in self.tasks if x is not t and x.status not in ("Done", "Cancelled", "Error") for f in x.saving}
+        for f in t.saving - busy:
+            d, n = os.path.split(f)
+            try:
+                left = [x for x in os.listdir(d) if x.startswith(n + ".") and re.fullmatch(r"(part|ytdl|part-Frag\d+(\.part)?|temp)", x[len(n) + 1:])]
+            except OSError:
+                continue
+            for x in left:
+                try:
+                    os.remove(os.path.join(d, x))
+                except OSError:
+                    pass
+        t.saving = set()
 
     def retry(self, tid, folder=""):
         """Tries a failed job again. With a folder: it, and the other jobs that failed on the same folder, are saved there instead."""
@@ -313,7 +332,10 @@ class QueueBase:
 
     def clear_finished(self):
         with self.lock:
+            gone = [t for t in self.tasks if t.status in ("Error", "Cancelled")]
             self.tasks = [t for t in self.tasks if t.status not in ("Done", "Error", "Cancelled")]
+        for t in gone:
+            self.tidy(t)
 
     def save_settings(self, data):
         if not isinstance(data, dict):
