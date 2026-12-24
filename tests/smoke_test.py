@@ -144,8 +144,20 @@ for _i in range(240):
     time.sleep(0.25)
 ok(all(x.status == "Done" for x in _t2) and sorted(os.listdir(_o2)) == ["same (converted) (2).mp4", "same (converted).mp4"], f"two jobs with the same name never write into one file ({sorted(os.listdir(_o2))})")
 _app.save_json(_app.QUEUE_FILE, _q); _w3 = [x for x in type(og.engine)().tasks if x.job == "convert" and x.status == "Waiting"]
-ok(len([x for x in _q if x.get("convert")]) == 2 and len(_w3) == 2 and _w3[0].opts["fmt"] == "MP4" and _w3[0].opts["folder"] == _o2 and _w3[0].opts["conv"]["end"] == 6, "conversions that were waiting are still there after a restart")
+ok(len([x for x in _q if x.get("again") == "convert"]) == 2 and len(_w3) == 2 and _w3[0].opts["fmt"] == "MP4" and _w3[0].opts["folder"] == _o2 and _w3[0].opts["conv"]["end"] == 6, "conversions that were waiting are still there after a restart")
 og.engine._sig = None; og.engine.settings["parallel"] = 2
+_e4 = type(og.engine)(); _e4.tasks = []                                       # an engine that does not run: what waits in it is only written down
+_e4.add_tool({"tool": "join_videos", "files": _two, "folder": _o2}); _e4.add_burn(_two[0], [{"start": 0, "end": 1, "text": "Hi"}], {}, {"fmt": "MKV"}, _o2, {"speed": 2}); _e4.add_tool({"tool": "watermark", "files": [_two[1]], "text": "Me", "folder": _o2})
+_e4._sig = None; _e4.persist(); _w4 = [x for x in type(og.engine)().tasks if x.job in ("tool", "burn")]
+ok([x.job for x in _w4] == ["tool", "burn", "tool"] and all(x.status == "Waiting" and x.opts["folder"] == _o2 for x in _w4) and _w4[0].opts["tool"]["files"] == _two and _w4[1].opts["burn"]["segments"][0]["text"] == "Hi"
+   and _w4[1].opts["burn"]["edit"]["speed"] == 2 and _w4[1].opts["burn"]["opts"]["fmt"] == "MKV" and _w4[2].opts["tool"]["text"] == "Me", "tools and caption videos are still there after a restart")
+og.engine._sig = None
+req("POST", "/api/hold", {"on": True}); og.engine.add_convert_items([{"path": src, "opts": {"fmt": f, "end": 1, "same_folder": False, "folder": _o2}} for f in ("MP3", "WAV", "FLAC")]); _h3 = og.engine.tasks[-3:]; time.sleep(1)
+_still = [x.status for x in _h3]; req("POST", "/api/first", {"id": _h3[2].id}); _ord = [x.opts["fmt"] for x in og.engine.tasks if x in _h3]; req("POST", "/api/hold", {"on": False})
+for _i in range(80):
+    if all(x.status == "Done" for x in _h3): break
+    time.sleep(0.25)
+ok(_still == ["Queued"] * 3 and _ord == ["FLAC", "MP3", "WAV"] and all(x.status == "Done" for x in _h3), f"pause starts nothing new, and a waiting job can go first ({_still}, {_ord})")
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
 _bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
 for _i in range(60):
