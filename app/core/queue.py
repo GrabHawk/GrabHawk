@@ -210,6 +210,7 @@ class QueueBase:
                 t.status = "Error"
                 t.detail, t.fix = friendly_error(e)
                 t.raw = ANSI_RE.sub("", str(e)).strip()[:800]
+                log(f"{t.job} {t.opts.get('fmt', '')} failed: {type(e).__name__}: {t.raw[-500:]}")
             t.speed, t.eta = 0, None
 
     def _ready(self, t, what):
