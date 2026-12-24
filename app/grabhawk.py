@@ -401,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/state":
             global SEEN_UI
             SEEN_UI = True
-            st = engine.state()
+            st = engine.state((urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("h") or [""])[0])
             st["inbox"] = [dict(e) for e in INBOX_EVENTS]
             st["office"] = bool(convert_formats.office())
             st["sevenzip"] = bool(convert_formats.sevenzip())
@@ -802,7 +802,12 @@ class Handler(BaseHTTPRequestHandler):
             return {"ok": e.open_safe(d.get("path", ""))}
         elif path == "/api/clear_history":
             e.history = []
+            e.hist_n += 1
             save_json(HISTORY_FILE, [])
+        elif path == "/api/history_forget":
+            return {"removed": e.forget(str(d.get("time", ""))[:40], str(d.get("file", ""))[:1000])}
+        elif path == "/api/history_gone":
+            return {"files": e.gone()}
         elif path == "/api/wipe":
             e.wipe()
         elif path == "/api/diagnose":
