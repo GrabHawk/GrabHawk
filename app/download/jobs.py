@@ -13,7 +13,7 @@ class DownloadJobs:
         clean = []
         for u in urls:
             try:
-                clean.append(sec.clean_url(u))
+                clean.append(sec.tidy_url(sec.clean_url(u)))
             except sec.ValidationError:
                 continue
         urls = list(dict.fromkeys(clean))
@@ -221,6 +221,8 @@ class DownloadJobs:
             if t.cancel:
                 raise UserCancel()
             info = d.get("info_dict") or {}
+            if d.get("filename"):
+                t.saving.add(os.path.abspath(d["filename"]))
             if info.get("title") and t.title == t.url:
                 t.title = info["title"]
             if d.get("status") == "downloading":
@@ -325,8 +327,14 @@ class DownloadJobs:
         except Exception as e:
             if t.cancel or isinstance(e, UserCancel):
                 t.status, t.detail = "Cancelled", "Cancelled"
+                if t not in self.tasks:       # taken off the list while it was running
+                    self.tidy(t)
             else:
                 t.status = "Error"
                 t.detail, t.fix = friendly_error(e)
+                for f in [x for x in t.saving if x.endswith(".unknown_video")]:      # a page or a text, saved as if it were a video
+                    t.detail, t.fix = friendly_error("There is no video")
+                    if os.path.isfile(f):
+                        os.remove(f)
                 t.raw = ANSI_RE.sub("", str(e)).strip()[:800]
             t.speed, t.eta = 0, None
