@@ -1725,6 +1725,15 @@
   "Arabic": "Arabic",
   "English": "English",
   "Bashkir": "Bashkir",
-  "Tibetan": "Tibetan"
+  "Tibetan": "Tibetan",
+  "Choose videos from this list": "Choose videos from this list",
+  "Reading the list…": "Reading the list…",
+  "Choose the videos": "Choose the videos",
+  "Search in this list": "Search in this list",
+  "{a} of {b} chosen": "{a} of {b} chosen",
+  "only the first 500 are shown": "only the first 500 are shown",
+  "Download 1 video": "Download 1 video",
+  "Download {n} videos": "Download {n} videos",
+  "No list of videos was found at this link.": "No list of videos was found at this link."
  }
 }
