@@ -783,7 +783,7 @@ def edit_filters(info, ed, ass=True):
 def waveform(ff, src, cancelled=lambda: False):
     """The loudness of a file as one byte per 50 ms, for the editor's timeline."""
     import array
-    p = subprocess.Popen([ff, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", src, "-vn", "-ac", "1", "-ar", "4000", "-f", "s16le", "-"],
+    p = subprocess.Popen([ff, "-nostdin", "-v", "error", "-protocol_whitelist", "file", "-i", src, "-vn", "-ac", "1", "-af", "aresample=async=1:first_pts=0", "-ar", "4000", "-f", "s16le", "-"],
                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=NOWIN)
     out, rest = bytearray(), b""
     try:
@@ -1032,7 +1032,7 @@ def loudness(ff, src, duration, cancelled, step=0.5):
     """Loudness in dB for every `step` seconds (used to find lively moments). Returns [] if it cannot be measured."""
     rate = 8000
     cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-protocol_whitelist", "file", "-i", src, "-vn", "-map", "0:a:0",
-           "-ac", "1", "-af", f"aresample={rate},asetnsamples=n={int(rate * step)}:p=0,astats=metadata=1:reset=1,"
+           "-ac", "1", "-af", f"aresample={rate}:async=1:first_pts=0,asetnsamples=n={int(rate * step)}:p=0,astats=metadata=1:reset=1,"
            "ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-", "-f", "null", "-"]
     out = []
     try:
@@ -1243,6 +1243,7 @@ def _load_model(model, model_dir, on_status, cancelled):
 
 def extract_audio(ff, src, wav, duration, on_progress, cancelled):
     run_ffmpeg([ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file", "-i", src, "-vn", "-map", "0:a:0",
+                "-af", "aresample=async=1:first_pts=0",      # sound that starts two seconds late stays two seconds late, so the captions are in time
                 "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", "-progress", "pipe:1", "-nostats", wav], duration, on_progress, cancelled)
 
 
