@@ -765,7 +765,9 @@ const ROWS = [["Cancel","Rehne dein","رہنے دیں"],
 ["The drive with your clips cannot be reached. Connect it again, then try once more.","Clips wali drive nahi mil rahi. Usay dobara lagayein, phir koshish karein.","کلپس والی ڈرائیو نہیں مل رہی۔ اسے دوبارہ لگائیں، پھر کوشش کریں۔"],
 ["The computer ran out of memory. Close other programs, or choose 720p, then try again.","Computer ki memory kam par gayi. Doosre programs band karein, ya 720p chunein, phir dobara koshish karein.","کمپیوٹر کی میموری کم پڑ گئی۔ دوسرے پروگرام بند کریں، یا 720p چنیں، پھر دوبارہ کوشش کریں۔"],
 ["That is after the end of this video. Choose an earlier start.","Ye video khatam hone ke baad hai. Pehle ka waqt chunein.","یہ ویڈیو ختم ہونے کے بعد ہے۔ پہلے کا وقت چنیں۔"],
-["The video program stopped on this one. Try again; if it stops again, the video may be damaged.","Video banane wala program is par ruk gaya. Dobara koshish karein; phir ruke to video kharab ho sakti hai.","ویڈیو بنانے والا پروگرام اس پر رک گیا۔ دوبارہ کوشش کریں؛ پھر رکے تو ویڈیو خراب ہو سکتی ہے۔"]];
+["The video program stopped on this one. Try again; if it stops again, the video may be damaged.","Video banane wala program is par ruk gaya. Dobara koshish karein; phir ruke to video kharab ho sakti hai.","ویڈیو بنانے والا پروگرام اس پر رک گیا۔ دوبارہ کوشش کریں؛ پھر رکے تو ویڈیو خراب ہو سکتی ہے۔"],
+["A clear start, a finished thought. Picked by GrabHawk itself, without AI.","Saaf shuruaat, poori baat. GrabHawk ne khud chuna, AI ke baghair.","صاف شروعات، پوری بات۔ GrabHawk نے خود چنا، AI کے بغیر۔"],
+["A clear start, a strong reaction and a finished thought. Picked by GrabHawk itself, without AI.","Saaf shuruaat, zor ka reaction aur poori baat. GrabHawk ne khud chuna, AI ke baghair.","صاف شروعات، زوردار ردعمل اور پوری بات۔ GrabHawk نے خود چنا، AI کے بغیر۔"]];
 const LANGS = {ro: 1, ur: 2}, exact = new Map(), pats = [];
 for (const r of ROWS) {
   if (!/\{[ns]\}/.test(r[0])) { exact.set(r[0], r); continue; }
