@@ -11,6 +11,7 @@ with the clip studio (studio/transcribe.py and studio/fetch_model.py); see docs/
 Models come from the sherpa-onnx GitHub releases and are checked against a SHA-256 before use."""
 import hashlib
 import os
+import re
 import shutil
 import sys
 import tarfile
@@ -345,6 +346,27 @@ def _long(st):
     return st
 
 
+def calm(text):
+    """Over music or noise Whisper can write the same few words again and again. Such a run is written once
+    (a single word twice: people do say "no no"). A chorus sung two or three times stays."""
+    w, out, i = text.split(), [], 0
+    while i < len(w):
+        cut = None
+        for k in range(1, min(12, (len(w) - i) // 4) + 1):
+            r = 1
+            while w[i + r * k:i + (r + 1) * k] == w[i:i + k]:
+                r += 1
+            if r >= 4 and (cut is None or r * k > cut[0]):
+                cut = (r * k, k, r)
+        if cut:
+            out += w[i:i + cut[1]] * (2 if cut[1] == 1 else 1)
+            i += cut[0]
+        else:
+            out.append(w[i])
+            i += 1
+    return " ".join(re.sub(r"(.{1,6}?)\1{5,}", r"\1\1", x) if len(x) > 24 else x for x in out)
+
+
 def _memory_gb():
     """How much memory this computer has, or 16 when it cannot be read."""
     try:
@@ -450,7 +472,7 @@ def listen(a, lang, task, key, model_dir, on_progress=None, on_status=None, canc
         st = _long(rec.create_stream())
         st.accept_waveform(16000, seg)
         rec.decode_stream(st)
-        text = (st.result.text or "").strip()
+        text = calm((st.result.text or "").strip())
         got = (getattr(st.result, "lang", "") or "").strip("<|>").lower()
         if got:
             langs[got] = langs.get(got, 0) + 1
