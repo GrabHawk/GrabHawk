@@ -98,6 +98,8 @@ Convert and Subtitles
   Style tab: 26 ready looks (Popular, Clean, Glow, Fun, Bold, Sing along) with 12 fonts that come with GrabHawk. Change
   anything about a look and press "Save this look as mine" to keep it.
   Your work saves by itself, for each video (the last 12); the start of the Subtitles page brings it back. "Open the editor without captions" only edits.
+- Clips also take a podcast that is only sound (MP3, M4A, WAV): it gets a dark picture with a moving wave. Up to 30 videos
+  can wait in line.
 - One thing leads to the next: a finished file in Queue or History can go straight to Clips, Subtitles or Convert.
   History has groups (Videos, Sound, Made here) and "Download again". When you paste a link you already saved,
   Download tells you and offers to open it. A file you moved or deleted is marked; the cross takes one line off the list.
