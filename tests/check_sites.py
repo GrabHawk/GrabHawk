@@ -4,6 +4,7 @@ GitHub (.github/workflows/check-sites.yml), so a site that changed is noticed be
 The links are yt-dlp's own test links, so nobody has to keep a list. A site that wants a login or turns away computers in a data
 centre (YouTube often does) is noted, but is no failure: that says nothing about a person's own computer.
     python tests/check_sites.py [site ...]"""
+import os
 import sys
 
 import yt_dlp
@@ -41,8 +42,27 @@ def ask(url):
         return " ".join(str(e).split())[:260]
 
 
+LISTS = {"YouTube playlist": "https://www.youtube.com/playlist?list=PLFgquLnL59alCl_2TQvOiD5Vgm1hCaGSI", "YouTube channel": "https://www.youtube.com/@jawed",
+         "SoundCloud set": "https://soundcloud.com/the-concept-band/sets/the-royal-concept-ep"}
+
+
+def lists():
+    """Lists of videos, read the way "Choose videos from this list" does. Only noted: one list may be gone tomorrow."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app"))
+    from download import playlist
+    for name, url in LISTS.items():
+        try:
+            r = playlist.read(url, most=30)
+            n = [x for x in r["items"] if x["title"] and x["url"].startswith("http")]
+            print(f"{'PASS' if n else 'NOTE'} {name}: {len(r['items'])} found, {len(n)} with a title, more: {r['more']}, first: {n[0]['title'][:40] if n else '-'}")
+        except (YoutubeDLError, OSError) as e:
+            print(f"NOTE {name}: {' '.join(str(e).split())[:200]}")
+
+
 def main():
     broken = []
+    if not sys.argv[1:]:
+        lists()
     for name in sys.argv[1:] or SITES:
         errs, ok = [], False
         for u in links(name):

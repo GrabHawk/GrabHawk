@@ -128,6 +128,19 @@ st, _, d = req("POST", "/api/history_forget", {"time": "2026-01-01 10:00", "file
 st, _, d = req("POST", "/api/space", {}); _sp = [x["id"] for x in json.loads(d)["items"]]; ok("clips" in _sp and "small" in _sp, "settings show what takes room")
 st, _, d = req("POST", "/api/space", {"free": "clips"}); ok(st == 400, f"clips can never be removed from there ({st})")
 og.engine.settings.update(parallel=4, lang="ur"); st, _, d = req("POST", "/api/settings_reset", {}); ok(og.engine.settings["parallel"] == 2 and og.engine.settings["lang"] == "ur", "reset puts options back and keeps the language")
+# a playlist as a list to choose from (yt-dlp is replaced: no internet needed)
+from download import playlist as og_pl
+class _YD:
+    def __init__(self, o): self.o = o
+    def __enter__(self): return self
+    def __exit__(self, *_a): return False
+    def extract_info(self, url, download=False):
+        if url.endswith("@me"): return {"title": "Me", "entries": [{"url": "https://y.com/@me/videos"}, {"url": "https://y.com/@me/shorts"}]}
+        return {"title": "L", "entries": [{"url": f"https://y.com/w?v={url[-6:]}{i}", "title": f"T{i}", "duration": 5.2, "thumbnails": [{"url": "https://y.com/a.jpg"}]} for i in range(4)] + [None, {"id": "x"}]}
+_real, og_pl.yt_dlp = og_pl.yt_dlp, type("Y", (), {"YoutubeDL": _YD})
+_l, _c = og_pl.read("https://y.com/list", most=3), og_pl.read("https://y.com/@me")
+og_pl.yt_dlp = _real
+ok(len(_l["items"]) == 3 and _l["more"] and _l["items"][0]["secs"] == 5 and len(_c["items"]) == 8, "a playlist and a channel become a list of videos")
 _w = open(os.path.join(os.path.dirname(os.path.abspath(og.__file__)), "clipping", "engine", "web", "words.js"), encoding="utf-8").read(); ok(_w.count("\n[") > 600, "the clip studio's words in Roman Urdu and Urdu")
 print(f"\n{RES.count(True)}/{len(RES)} passed")
 sys.exit(0 if all(RES) else 1)
