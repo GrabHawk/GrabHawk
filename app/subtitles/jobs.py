@@ -33,8 +33,7 @@ class SubtitleJobs:
 
     def sub_import(self, path):
         p = media.clean_media_path(path, media.SUB_EXT, EXTRA_FORBIDDEN, max_bytes=5_000_000)
-        with open(p, "r", encoding="utf-8-sig", errors="replace") as f:
-            segs = media.parse_subs(f.read())
+        segs = media.parse_subs(media.read_text(p))
         if not segs:
             raise ValueError("No captions were found in that file.")
         return {"segments": segs}
@@ -243,7 +242,7 @@ class SubtitleJobs:
             if os.path.exists(tmp):
                 os.remove(tmp)
             raise
-        self._finish_local(t, out)
+        self._finish_local(t, out, media.edited_length(b.get("edit"), info))
 
     def run_transcribe(self, t):
         s = t.opts["sub"]
