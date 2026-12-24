@@ -56,6 +56,7 @@ def start(app_dir, model_dir, frame_origin, ffmpeg="", log=print, pick_folder=No
         "GRABCLIP_MODELS": os.path.join(model_dir, "sherpa"),
         "GRABCLIP_UPDATE_CHECK": "0", "GRABCLIP_OPEN_BROWSER": "0", "GRABCLIP_AUTO_RELOAD": "0",
         "GRABCLIP_FRAME_ANCESTORS": frame_origin, "GRABCLIP_EARN_ONLY": "0",
+        "GRABCLIP_MAX_JOBS_PER_USER": "30",      # they wait in line and are made one after another
         "GRABCLIP_FETCH_MODEL": "0",  # the 480 MB speech model only when the first clips are made, never just for opening GrabHawk
     }
     if ffmpeg:
@@ -122,7 +123,7 @@ def hand_file(path):
     if not os.path.isfile(path):
         raise ValueError("That file is not there any more. It may have been moved.")
     if os.path.splitext(path)[1].lower() not in server.VIDEO_TYPES:
-        raise ValueError("Clips can be made from MP4, MOV, MKV, WEBM, M4V, TS and FLV videos.")
+        raise ValueError("Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).")
     return {"key": server.hand_over(path), "name": os.path.basename(path)[:120], "size": os.path.getsize(path)}
 
 
