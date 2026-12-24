@@ -1170,7 +1170,7 @@ html.grabhawk .utabs .tabbtn.on,html.grabhawk .utabs .tabbtn.on svg,html.grabhaw
 <dialog id="clipdlg"></dialog>
 <dialog id="pickdlg" aria-label="Choose your clips"></dialog>
 <dialog id="formdlg"></dialog>
-<input type="file" id="file" accept="video/*" multiple hidden>
+<input type="file" id="file" accept="video/*,audio/*,.mkv,.flv,.ts" multiple hidden>
 <div id="toasts" role="status" aria-live="polite"></div>
 <div class="pop" id="bellpop" role="dialog" aria-label="Notifications" hidden></div>
 <div class="pop menu" id="acctpop" role="menu" hidden></div>
@@ -1688,7 +1688,7 @@ function go(v, tab, fromHistory) {
   const view = $("#view");
   if (window._gaStop) { window._gaStop(); window._gaStop = null; }
   $("#heroSlot").innerHTML = v === "overview" ? `<section class="hero"><div class="og-glow" aria-hidden="true"></div><div class="ga-bg" id="appAscii" aria-hidden="true"></div><h2>What do you want to clip today?</h2>
-      <p>Paste a link or drop in videos. You get captioned shorts back.</p><div id="add"></div></section>` : "";
+      <p>Paste a link, or drop in videos or a podcast. You get captioned shorts back.</p><div id="add"></div></section>` : "";
   if (v === "overview") view.innerHTML = `<div id="ov"></div>`;
   else if (v === "library") view.innerHTML = `<div id="add"></div><div id="find"></div><div id="jobs"></div>`;
   else if (v === "settings") view.innerHTML = `<div id="sform"></div>`;
@@ -1724,7 +1724,7 @@ function drawAdd(variant) {
       <button type="button" class="chip" data-act="pickfile">${ic("up")}Upload video</button>
       ${c ? "" : picker("o_creator", "File under creator", [{v:"", label:"No creator", icon:"user"}, ...S.creators.map(x => ({v:x.id, label:x.name, img:x.profile?.pic && x.profile.channel === x.channel ? avatarUrl(x) : ""}))], "")}
       <button type="button" class="chip" data-act="toggleopts" aria-expanded="false">${ic("sliders")}Options</button>
-      <span class="grow"></span><span class="hint">or drop a video file here</span>
+      <span class="grow"></span><span class="hint">or drop a video or sound file here</span>
       <button class="btn primary" id="goBtn">${ic("scissors")}${S.byHand ? "Open video" : "Make clips"}</button>
     </div>
     <div class="composer-opts" inert><div class="og">
@@ -1828,7 +1828,7 @@ function jobOptions() {
 const DRAFTS = {};
 const draftKey = () => creatorId() ? "c:" + creatorId() : S.view;
 const att = () => DRAFTS[draftKey()] ||= {files: [], links: [], note: null, busy: false, queued: false};
-const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v|ts|flv)$/i;
+const VIDEO_EXT = /\.(mp4|mov|mkv|webm|m4v|ts|flv|avi|wmv|3gp|mpe?g|mp3|m4a|wav|aac|ogg|opus|flac)$/i;
 const fmtLen = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
 const fmtSize = b => b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1e6)) + " MB";
 const isChannel = u => /^(https?:\/\/)?(www\.)?(twitch\.tv|kick\.com)\/[A-Za-z0-9_]+\/?$/.test(u) || /youtube\.com\/(@[^/]+|channel\/[^/]+)\/?(live|videos|streams)?\/?$/.test(u);
@@ -1842,7 +1842,7 @@ function attach(list) {
   const A = att(), max = (S.status.max_upload_mb || 2048) * 1024 * 1024;
   let full = false;
   for (const f of list || []) {
-    if (!(f.type.startsWith("video/") || VIDEO_EXT.test(f.name))) { toast(`${f.name} is not a video file.`, "bad"); continue; }
+    if (!(f.type.startsWith("video/") || VIDEO_EXT.test(f.name))) { toast(`${f.name} is not a video or sound file.`, "bad"); continue; }
     if (f.size > max) { toast(`${f.name} is over the ${S.status.max_upload_mb} MB limit.`, "bad"); continue; }
     if (A.files.some(x => x.file.name === f.name && x.file.size === f.size)) continue;
     if (batchUsed(A) >= batchMax()) { full = true; continue; }
