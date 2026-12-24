@@ -177,17 +177,31 @@ class SubtitleJobs:
         threading.Thread(target=run, daemon=True).start()
         return dict(job)
 
-    def sub_draft(self, data=None):
-        """The last edit is kept on this computer, so a closed window or a power cut never loses work."""
-        f = os.path.join(APP_DIR, "subtitle-draft.json")
-        if data is None:
-            d = load_json(f, {})
-            ok = isinstance(d, dict) and isinstance(d.get("path"), str) and isinstance(d.get("segs"), list) and (not d["path"] or os.path.isfile(d["path"]))
-            return {"draft": d if ok else None}
-        if not data:
-            if os.path.isfile(f):
-                os.remove(f)
-            return {"ok": True}
+    def _drafts(self):
+        """Unfinished subtitle work, newest first: [(file, draft)]. Work on a video that is not there now is left out, not deleted."""
+        out = []
+        d = os.path.join(APP_DIR, "subtitle-drafts")
+        files = [os.path.join(d, x) for x in os.listdir(d) if x.endswith(".json")] if os.path.isdir(d) else []
+        for f in files + [os.path.join(APP_DIR, "subtitle-draft.json")]:      # the last one: where older versions kept their only draft
+            x = load_json(f, {}) if os.path.isfile(f) else {}
+            if isinstance(x, dict) and isinstance(x.get("path"), str) and isinstance(x.get("segs"), list):
+                out.append((f, x))
+        out.sort(key=lambda t: -float(t[1].get("time") or 0))
+        return out
+
+    def sub_draft(self, data=None, which="", clear=False):
+        """Every edit is kept on this computer, one for each video (the last 12), so a closed window or a power cut never loses work."""
+        d = os.path.join(APP_DIR, "subtitle-drafts")
+        if data is None or clear:
+            all_ = self._drafts()
+            if clear:
+                for f, x in all_:
+                    if x["path"] == which or not which:
+                        os.remove(f)
+                return {"ok": True}
+            here = [x for _, x in all_ if not x["path"] or os.path.isfile(x["path"])]
+            one = next((x for x in here if x["path"] == which), None) if which else (here[0] if here else None)
+            return {"draft": one, "drafts": [{"path": x["path"], "n": len(x["segs"]), "time": x.get("time") or 0} for x in here if x["path"]]}
         if not self.settings.get("save_history", True):
             return {"ok": False}
         path = media.clean_media_path(data.get("path"), media.MEDIA_EXT, EXTRA_FORBIDDEN) if data.get("path") else ""
@@ -196,7 +210,14 @@ class SubtitleJobs:
             ed = media.clean_edit(ed)
         except ValueError:
             ed = media.clean_edit({})
+        os.makedirs(d, exist_ok=True)
+        f = os.path.join(d, hashlib.sha256(path.encode("utf-8", "surrogatepass")).hexdigest()[:24] + ".json")
         save_json(f, {"path": path, "segs": media.normalize_segments(data.get("segs")), "style": media.clean_style(data.get("style")), "edit": ed, "time": time.time()})
+        for old, x in self._drafts()[12:]:
+            os.remove(old)
+        for old, x in self._drafts():
+            if old != f and x["path"] == path:
+                os.remove(old)
         return {"ok": True}
 
     def sub_engine(self):
