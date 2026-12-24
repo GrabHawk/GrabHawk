@@ -791,7 +791,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/api/remove":
             e.remove(self._id(d))
         elif path == "/api/retry":
-            e.retry(self._id(d))
+            e.retry(self._id(d), str(d.get("folder") or ""))
         elif path == "/api/start_all":
             e.start_all()
         elif path == "/api/cancel_all":
@@ -818,6 +818,8 @@ class Handler(BaseHTTPRequestHandler):
             e.reset()
         elif path == "/api/history_forget":
             return {"removed": e.forget(str(d.get("time", ""))[:40], str(d.get("file", ""))[:1000])}
+        elif path == "/api/history_forget_gone":
+            return {"removed": e.forget_gone()}
         elif path == "/api/history_undo":
             return {"back": e.unforget()}
         elif path == "/api/history_gone":
