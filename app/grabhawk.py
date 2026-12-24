@@ -57,7 +57,7 @@ def _running(mark):
     """Is GrabHawk open? The open one writes its process number in this file every second."""
     import time as _t
     try:
-        if _t.time() - os.path.getmtime(mark) > 6:
+        if abs(_t.time() - os.path.getmtime(mark)) > 6:        # abs: a computer whose clock was put back
             return False
         with open(mark, "r", encoding="ascii") as f:
             pid = int(f.read(12) or 0)
@@ -114,6 +114,21 @@ def _handoff():
     alive = _running(os.path.join(box, ".alive"))
     if job["action"] == "show":
         if not alive:
+            # Opened twice in a row while it is still loading (nothing to see yet): one GrabHawk is enough. Two would
+            # write over each other's history and settings.
+            start = os.path.join(box, ".starting")
+            try:
+                if 0 <= _t.time() - os.path.getmtime(start) < 15:
+                    return True
+                os.remove(start)
+            except OSError:
+                pass
+            try:
+                os.close(os.open(start, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            except FileExistsError:
+                return True
+            except OSError:
+                pass
             return False
         if sys.platform.startswith("win"):
             import ctypes

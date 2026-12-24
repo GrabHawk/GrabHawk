@@ -2247,6 +2247,7 @@ function tr(k){var d=I18N[LANG]||I18N.en;return d[k]!==undefined?d[k]:(I18N.en[k
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["Not now", "Rehne dein", "رہنے دیں"]]);
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.", "Ye file kharab ya adhuri hai: is mein se taqreeban kuch nahi parha ja sakta. Dobara download ya copy karein.", "یہ فائل خراب یا ادھوری ہے: اس میں سے تقریباً کچھ نہیں پڑھا جا سکتا۔ دوبارہ ڈاؤن لوڈ یا کاپی کریں۔"], ["Only {a} of {b} could be read. The original file is damaged or not complete.", "{b} mein se sirf {a} parha ja saka. Asal file kharab ya adhuri hai.", "{b} میں سے صرف {a} پڑھا جا سکا۔ اصل فائل خراب یا ادھوری ہے۔"]]);
 (function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["Clips can be made from videos (MP4, MOV, MKV, WEBM, AVI) and sound files (MP3, M4A, WAV).", "Clips video (MP4, MOV, MKV, WEBM, AVI) aur awaaz ki files (MP3, M4A, WAV) se banti hain.", "کلپس ویڈیو (MP4، MOV، MKV، WEBM، AVI) اور آواز کی فائلوں (MP3، M4A، WAV) سے بنتی ہیں۔"]]);
+(function(rows){rows.forEach(function(r){I18N.en[r[0]]=r[0];if(I18N.ro[r[0]]===undefined)I18N.ro[r[0]]=r[1];if(I18N.ur[r[0]]===undefined)I18N.ur[r[0]]=r[2]})})([["That is not a link. Copy the address of the video and paste it here.", "Ye link nahi hai. Video ka address copy karke yahan paste karein.", "یہ لنک نہیں ہے۔ ویڈیو کا پتہ کاپی کر کے یہاں پیسٹ کریں۔"], ["No valid links found.", "Koi sahi link nahi mila.", "کوئی صحیح لنک نہیں ملا۔"], ["No valid links found. Local network addresses and non-web links are blocked.", "Koi sahi link nahi mila. Is computer ya ghar ke network ke address yahan nahi chalte.", "کوئی صحیح لنک نہیں ملا۔ اس کمپیوٹر یا گھر کے نیٹ ورک کے پتے یہاں نہیں چلتے۔"]]);
 /* Translates every text line (and placeholder/title) that exactly matches a phrase. Keeps the English to switch back. */
 const ORIG=new WeakMap(),SHOWN=new WeakMap();   // the English a text started as, and what we last put there (a different text now = the app wrote a new one)
 const known=k=>Object.prototype.hasOwnProperty.call(I18N.en,k)&&I18N.en[k]===k;
@@ -2318,7 +2319,9 @@ $('quitBtn').onclick=async()=>{if(await sure('Quit GrabHawk? Running downloads w
 /* ---------- link box ---------- */
 const SITES={'kick.com':'Kick','youtube.com':'YouTube','youtu.be':'YouTube','instagram.com':'Instagram','tiktok.com':'TikTok','facebook.com':'Facebook','fb.watch':'Facebook','fb.com':'Facebook','twitter.com':'X','x.com':'X','t.co':'X','reddit.com':'Reddit','redd.it':'Reddit','vimeo.com':'Vimeo','twitch.tv':'Twitch','dailymotion.com':'Dailymotion','soundcloud.com':'SoundCloud','pinterest.com':'Pinterest','pin.it':'Pinterest','linkedin.com':'LinkedIn','snapchat.com':'Snapchat','bilibili.com':'Bilibili','t.me':'Telegram','rumble.com':'Rumble','threads.net':'Threads','bsky.app':'Bluesky','tumblr.com':'Tumblr'};
 function siteOf(u){try{const h=new URL(u).hostname.replace(/^www\./,'');for(const d in SITES)if(h===d||h.endsWith('.'+d))return SITES[d];const p=h.split('.');const n=p.length>1?p[p.length-2]:h;return n[0].toUpperCase()+n.slice(1)}catch(e){return null}}
-const getUrls=()=>[...new Set(($('urls').value.match(/https?:\/\/[^\s,]+/g)||[]))];
+/* links in any text: with https://, or as browsers and chats often copy them (youtube.com/watch?v=…, www.tiktok.com/@name). Never an email or a file name */
+const findLinks=t=>[...new Set((String(t||'').match(/https?:\/\/[^\s,<>"]+|(?<![\w@.\/\\:-])(?:www\.(?:[\w-]+\.)+[a-z]{2,12}(?:\/[^\s,<>"]*)?|(?:[\w-]+\.)+(?:com|be|tv|net|org|co|io|me|ly|app|pk|in|uk|de|fr|ru|jp|br|gov|edu|info|live|video|ai|gg|cc)\/[^\s,<>"]+)/gi)||[]).map(u=>(/^https?:/i.test(u)?u:'https://'+u).replace(/[)\].;'’]+$/,'')))];
+const getUrls=()=>findLinks($('urls').value);
 function grow(){const t=$('urls');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'}
 function onLinks(){
   grow();const u=getUrls(),n=u.length;
@@ -2332,7 +2335,7 @@ function onLinks(){
 $('urls').addEventListener('input',onLinks);
 $('urls').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&getUrls().length<=1){e.preventDefault();submit(true)}});
 $('btnPaste').onclick=async()=>{try{const t=await navigator.clipboard.readText();$('urls').value=($('urls').value.trim()+'\n'+t).trim();onLinks()}catch(e){toast('Clipboard is blocked. Press Ctrl+V in the box.','hint')}};
-document.addEventListener('paste',e=>{if(['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;const t=e.clipboardData.getData('text');if(/https?:\/\//.test(t)){if(document.querySelector('.main').dataset.page==='clips')return;showPage('download');$('urls').value=($('urls').value.trim()+'\n'+t).trim();onLinks();$('urls').focus()}});
+document.addEventListener('paste',e=>{if(['TEXTAREA','INPUT'].includes(document.activeElement.tagName))return;const t=e.clipboardData.getData('text');if(findLinks(t).length){if(document.querySelector('.main').dataset.page==='clips')return;showPage('download');$('urls').value=($('urls').value.trim()+'\n'+t).trim();onLinks();$('urls').focus()}});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();const t=e.dataTransfer.getData('text');if(t){showPage('download');$('urls').value=($('urls').value.trim()+'\n'+t).trim();onLinks()}});
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter')submit(true)});
@@ -3281,7 +3284,7 @@ const PAL={list:[],i:0};
 const PALA=[['nav.home','home',()=>showPage('home')],['nav.download','download',()=>showPage('download')],['nav.clips','scissors',()=>showPage('clips')],['nav.convert','convert',()=>showPage('convert')],
   ['nav.subtitles','caption',()=>showPage('subtitles')],['nav.queue','list',()=>showPage('queue')],['nav.history','clock',()=>showPage('history')],['nav.settings','settings',()=>showPage('settings')]];
 function palItems(q){const out=[],ql=q.toLowerCase(),hit=t=>!ql||ql.split(/\s+/).every(w=>t.toLowerCase().includes(w));
-  if(/^https?:\/\/\S+$/i.test(q)){out.push({i:'download',t:tr('Download this link'),d:q,f:()=>{showPage('download');$('urls').value=q;onLinks()}});return out}
+  if(!/\s/.test(q)&&findLinks(q).length){out.push({i:'download',t:tr('Download this link'),d:q,f:()=>{showPage('download');$('urls').value=findLinks(q)[0];onLinks()}});return out}
   PALA.forEach(([k,i,f],n)=>{const t=tr(k);if(hit(t))out.push({i,t,d:tr('Page'),k:'Ctrl '+(n+1),f})});
   [['Small menu','side',railToggle],['Dark','palette',()=>{S.settings.theme='dark';applyTheme();api('settings',{theme:'dark'})}],['Light','palette',()=>{S.settings.theme='light';applyTheme();api('settings',{theme:'light'})}],['Report a problem','info',()=>repOpen('')]]
     .forEach(([k,i,f])=>{const t=tr(k);if(ql&&hit(t))out.push({i,t,d:tr('Action'),f})});
@@ -3488,7 +3491,7 @@ function askFile(f){const v=NX_V.test(f)||/\.(avi|wmv)$/i.test(f),pic=/\.(jpe?g|
   if(CV_EXT.test(f))o.push({i:'convert',t:'Change the type',d:'For example MP4 to MP3, or PDF to pictures',go:nx('convert')});
   if(v||pic)o.push({i:'image',t:'Put on a watermark',d:'Your name or logo on photos and videos',go:tl('watermark')});
   if(!o.length)return toast('GrabHawk cannot do anything with this kind of file yet.','hint');askDo(f.split(/[\\/]/).pop(),o)}
-$('qp_form').onsubmit=e=>{e.preventDefault();const u=$('qp_url').value.trim();if(!/^https?:\/\/\S+$/.test(u)){toast('Paste a link that starts with http.','hint');$('qp_url').focus();return}$('qp_url').value='';askLink(u)};
+$('qp_form').onsubmit=e=>{e.preventDefault();const u=findLinks($('qp_url').value)[0];if(!u){toast('That is not a link. Copy the address of the video and paste it here.','hint');$('qp_url').focus();return}$('qp_url').value='';askLink(u)};
 $('qp_file').onclick=async()=>{try{const r=await api('pick_files',{kind:'any',multi:false});if((r.paths||[])[0])askFile(r.paths[0])}catch(e){toast(e.message,'err')}};
 function renderHome(){
   if(typeof homeNext==='function'&&$('p-home').classList.contains('on'))homeNext();
