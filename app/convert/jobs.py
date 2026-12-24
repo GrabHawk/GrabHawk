@@ -115,6 +115,7 @@ class ConvertJobs:
                 fol = self.settings["folder"]
             made.append(self._local(p, {"kind": "Convert", "fmt": fmt, "quality": c["res"] if job == "convert" else "", "folder": fol, "conv": c},
                                     job, os.path.basename(p)))
+            made[-1].req = {str(k)[:30]: v for k, v in o.items() if isinstance(v, (str, int, float, bool)) and len(str(v)) <= 300}
         return self._start_made(made) if queue else made
 
     def add_tool(self, d):
@@ -199,7 +200,8 @@ class ConvertJobs:
                 ff = self._ready(t, "Reading the file")
                 tmp = tempfile.mkdtemp(prefix="grabhawk_wm_")
                 try:
-                    mark.video(ff, g[0], out, o, media.probe(g[0]), tmp, self._prog(t, "Putting on the watermark"), stop)
+                    mark.video(ff, g[0], media.half(out), o, media.probe(g[0]), tmp, self._prog(t, "Putting on the watermark"), stop)
+                    os.replace(media.half(out), out)
                 finally:
                     shutil.rmtree(tmp, ignore_errors=True)
             elif name == "watermark":
@@ -221,12 +223,14 @@ class ConvertJobs:
                 infos = [media.probe(f) for f in g]
                 if not all(i.get("has_video") for i in infos):
                     raise ValueError("One of these files has no video in it.")
-                media.run_ffmpeg(tools.join_cmd(ff, g, infos, out), sum(i.get("duration") or 0 for i in infos), self._prog(t, "Joining"), stop)
+                media.run_ffmpeg(tools.join_cmd(ff, g, infos, media.half(out)), sum(i.get("duration") or 0 for i in infos), self._prog(t, "Joining"), stop)
+                os.replace(media.half(out), out)
             else:
                 tools.website(o["url"], out, o["long"])
         except BaseException:
-            if os.path.exists(out):
-                os.remove(out)
+            for f in (out, media.half(out)):
+                if os.path.exists(f):
+                    os.remove(f)
             raise
         self._finish_local(t, out)
 
@@ -258,11 +262,13 @@ class ConvertJobs:
         if shutil.disk_usage(o["folder"]).free < 200 * 1048576:
             raise ValueError("Not enough free disk space in this folder.")
         out = media.unique_path(o["folder"], media.safe_stem(t.src), " (converted)", media.EXT.get(c["fmt"], "." + c["fmt"].lower()))
+        tmp = media.half(out)
         try:
-            media.run_ffmpeg(media.build_convert(ff, t.src, out, c, info), media.convert_length(c, info), self._prog(t, f"Converting to {c['fmt']}"), lambda: t.cancel)
+            media.run_ffmpeg(media.build_convert(ff, t.src, tmp, c, info), media.convert_length(c, info), self._prog(t, f"Converting to {c['fmt']}"), lambda: t.cancel)
+            os.replace(tmp, out)
         except BaseException:
-            if os.path.exists(out):
-                os.remove(out)
+            if os.path.exists(tmp):
+                os.remove(tmp)
             raise
         self._finish_local(t, out)
 
