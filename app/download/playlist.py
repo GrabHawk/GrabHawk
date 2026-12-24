@@ -1,10 +1,17 @@
 """A playlist, a channel or a profile as a plain list of its videos, so a person can choose which ones to download."""
 import re
+import urllib.parse
 
 import yt_dlp
 
 MOST = 500
 TAB = re.compile(r"/(videos|shorts|streams|live|releases|playlists|community)/?$", re.I)
+
+
+def _name(url):
+    """Some sites give no titles in a list (SoundCloud): the last words of the address are used then."""
+    w = re.sub(r"[-_+]+", " ", urllib.parse.unquote(urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1])).strip()
+    return w[:1].upper() + w[1:] if re.search(r"[^\W\d_]{3}", w) else ""
 
 
 def _rows(entries):
@@ -20,7 +27,7 @@ def _rows(entries):
         if not str(url).startswith("http"):
             continue
         thumbs = [t.get("url") for t in e.get("thumbnails") or [] if isinstance(t, dict) and t.get("url")]
-        yield {"url": str(url), "title": str(e.get("title") or "").strip()[:200], "secs": int(e.get("duration") or 0),
+        yield {"url": str(url), "title": (str(e.get("title") or "").strip() or _name(str(url)))[:200], "secs": int(e.get("duration") or 0),
                "thumb": str(e.get("thumbnail") or (thumbs[len(thumbs) // 2] if thumbs else ""))[:900]}
 
 
