@@ -1,6 +1,7 @@
 """Downloading from links: what yt-dlp is asked for, progress, and the finished files. Part of GrabHawk's job queue."""
 from core.app import *  # noqa: F401,F403 - the shared settings, helpers and tools of GrabHawk
 from core.queue import Task
+from download import playlist as og_playlist
 
 
 class DownloadJobs:
@@ -66,6 +67,13 @@ class DownloadJobs:
         if s.get("remote_solver"):
             o["remote_components"] = ["ejs:github"]
         return o
+
+    def playlist(self, url):
+        """The videos of a playlist, channel or profile, to choose from."""
+        r = og_playlist.read(sec.clean_url(url), self.base_opts())
+        if not r["items"]:
+            raise ValueError("No list of videos was found at this link.")
+        return r
 
     def info(self, url, playlist):
         url = sec.clean_url(url)
