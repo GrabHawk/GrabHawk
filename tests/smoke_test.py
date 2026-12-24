@@ -187,6 +187,16 @@ ok(_quiet < 50 < _loud and max(_wf[:34]) < max(_wf[46:80]), f"captions and the t
 try: _tl = __import__("convert.tools", fromlist=["x"]).parse_pages("12-10,1", 12)
 except ValueError: _tl = None
 ok(_tl == [11, 10, 9, 0], "pages can be written backwards")
+_hm = _tf.mkdtemp(); _he = {**os.environ, "HOME": _hm, "USERPROFILE": _hm}
+_hc = [sys.executable, "-c", "import sys; sys.argv = ['x']; sys.path.insert(0, '.'); import runpy, types; src = open('grabhawk.py', encoding='utf-8').read().split('from core.app import *')[0].replace('sys.exit(0)', 'print(1); sys.exit(0)'); exec(compile(src + 'print(0)', 'grabhawk.py', 'exec'), {'__name__': '__main__', '__file__': 'grabhawk.py'})"]
+_ho = [subprocess.run(_hc, env=_he, capture_output=True, text=True).stdout.strip() for _ in range(3)]
+ok(_ho == ["0", "1", "1"], f"the icon pressed three times quickly opens one GrabHawk ({_ho})")
+from core.queue import Task as _Tk
+_td = _tf.mkdtemp(); [open(os.path.join(_td, x), "w").write("x") for x in ("a.mp4.part", "a.mp4.ytdl", "a.mp4.part-Frag3.part", "a.mp4", "a.mp4.txt", "b.mp4.part")]
+_tt1 = _Tk("https://x.com/a", {"kind": "Video", "fmt": "MP4", "quality": "", "folder": _td}); _tt1.saving = {os.path.join(_td, "a.mp4")}; _tt1.status = "Cancelled"; og.engine.tasks.append(_tt1); og.engine.remove(_tt1.id)
+ok(sorted(os.listdir(_td)) == ["a.mp4", "a.mp4.txt", "b.mp4.part"], f"a stopped download that is taken off the list leaves nothing behind, and nothing else is touched ({sorted(os.listdir(_td))})")
+_tu = og.sec.tidy_url
+ok(_tu("https://youtu.be/dQw4w9WgXcQ?si=abc&t=5") == "https://youtu.be/dQw4w9WgXcQ?t=5" and _tu("https://www.youtube.com/watch?v=a&list=b&utm_source=x") == "https://www.youtube.com/watch?v=a&list=b" and _tu("https://a.com/v?si=1&feature=2") == "https://a.com/v?si=1&feature=2", "a link pasted twice with other sharing marks is one video")
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
 _bad = og.engine.add_convert([src], {"fmt": "MP3", "same_folder": False, "folder": os.path.join(_blk, "in")}); _bt = [x for x in og.engine.tasks if x.job == "convert"][-1]
 for _i in range(60):
