@@ -159,6 +159,7 @@ from convert import ocr  # noqa: E402
 from subtitles.jobs import SubtitleJobs  # noqa: E402
 from core import update as appupdate  # noqa: E402 - new GrabHawk versions from GitHub Releases
 from core import winicon  # noqa: E402 - the window's own icon on Windows
+from core import awake  # noqa: E402 - no falling asleep in the middle of a job
 from core import notify  # noqa: E402 - messages from the computer when a job ends in the background
 from core import window  # noqa: E402 - GrabHawk's own window on Windows
 from core import helpers  # noqa: E402 - copied links and the problem report
@@ -775,7 +776,7 @@ class Handler(BaseHTTPRequestHandler):
                 r["stream"] = stream_key(r.pop("file"))
             return r
         elif path == "/api/sub_draft":
-            return e.sub_draft(d["draft"] if isinstance(d.get("draft"), dict) else {} if d.get("clear") else None)
+            return e.sub_draft(d["draft"] if isinstance(d.get("draft"), dict) else None, str(d.get("path") or ""), bool(d.get("clear")))
         elif path == "/api/sub_preview":
             if not HEAVY.acquire(blocking=False):
                 raise ValueError("GrabHawk is busy. Try again in a moment.")
@@ -817,6 +818,8 @@ class Handler(BaseHTTPRequestHandler):
             e.reset()
         elif path == "/api/history_forget":
             return {"removed": e.forget(str(d.get("time", ""))[:40], str(d.get("file", ""))[:1000])}
+        elif path == "/api/history_undo":
+            return {"back": e.unforget()}
         elif path == "/api/history_gone":
             return {"files": e.gone()}
         elif path == "/api/wipe":
@@ -1073,6 +1076,7 @@ def main():
         threading.Thread(target=winicon.keep, args=(app_windows, os.path.join(RES_DIR, "assets", "icon.ico"), log), daemon=True).start()
     threading.Thread(target=notify.watch, args=(engine, os.path.join(RES_DIR, "assets", "icon.ico")), daemon=True).start()
     threading.Thread(target=watch, daemon=True).start()
+    threading.Thread(target=awake.watch, args=(working, lambda: engine.settings.get("awake", True), log), daemon=True).start()
     launch_ui(f"http://127.0.0.1:{PORT}/")
     while True:      # a browser window: the work goes on in the other threads until watch() ends the app
         time.sleep(60)
