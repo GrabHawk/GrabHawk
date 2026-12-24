@@ -247,7 +247,21 @@ def run_ffmpeg(cmd, duration, on_progress, cancelled, cwd=None, timeout=None):
     if cancelled():
         raise Cancelled()
     if p.returncode != 0:
-        raise RuntimeError("".join(err)[-700:] or "FFmpeg failed.")
+        raise RuntimeError(why("".join(err), p.returncode))
+
+
+def why(err, code=1):
+    """FFmpeg's own words, turned into a sentence that says what to do. Unknown ones are given as they are."""
+    low = err.lower()
+    if "cannot allocate memory" in low or "out of memory" in low or code in (-9, 137, 3221225495):
+        return "This computer ran out of memory. Close other programs, or choose a smaller picture size, then try again."
+    if "no space left" in low or "not enough space" in low:
+        return "The drive is full. Free some space, or choose another folder, then try again."
+    if "invalid data found" in low or "moov atom not found" in low:
+        return "This file is damaged or not really a video or sound file, so it cannot be read."
+    if "matches no streams" in low and "0:a" in low:
+        return "There is no sound in this file."
+    return err[-700:].strip() or "The video program stopped without a reason. Try again; if it happens again, press Report."
 
 
 # ------------------------------------------------------------------ converter
@@ -377,8 +391,13 @@ def build_convert(ff, src, out, o, info):
         cmd += ["-vf", ",".join(vf)] if vf else []
         cmd += ["-q:v", "2"] if fmt == "JPG" else []
     elif fmt == "GIF":
+        # The file is opened twice: once to choose the 256 colours, once to draw. With one opening FFmpeg keeps every picture in
+        # memory until the colours are known (1.3 GB for a minute of video; this way it is 0.1 GB, and the GIF is the same).
         h = min(RES[o["res"]] or 480, 480)
-        cmd += ["-t", f"{min(60.0, dur) if dur else 60:g}", "-an", "-vf", ",".join(turn + [""]) + f"fps={min(30, o.get('fps') or 12)},scale=-2:'min({h},ih)':flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse", "-loop", "0"]
+        look = ",".join(turn + [f"fps={min(30, o.get('fps') or 12)}", f"scale=-2:'min({h},ih)':flags=lanczos"])
+        one = (["-ss", f"{a0:.3f}"] if a0 else []) + ["-t", f"{min(60.0, dur) if dur else 60:g}", "-i", src]
+        cmd = [ff, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-protocol_whitelist", "file"] + one + one + [
+            "-progress", "pipe:1", "-nostats", "-an", "-filter_complex", f"[0:v:0]{look},palettegen[p];[1:v:0]{look}[b];[b][p]paletteuse", "-loop", "0"]
     else:
         cmd += ["-map", "0:v:0"] + ([] if o["no_audio"] else ["-map", "0:a:0?"]) + ["-sn", "-dn", "-map_metadata", "0"]
         if can_copy(o, info):

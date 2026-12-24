@@ -39,6 +39,7 @@ class QueueBase:
         os.makedirs(APP_DIR, exist_ok=True)
         self.settings = clean_settings(load_json(SETTINGS_FILE, {}))
         hist = load_json(HISTORY_FILE, []) if self.settings["save_history"] else []
+        self.hist_n = 0
         self.history = [h for h in hist if isinstance(h, dict)][:300] if isinstance(hist, list) else []
         self.tasks = []
         self.lock = threading.RLock()
@@ -97,10 +98,31 @@ class QueueBase:
                 log(f"_scheduler: {type(ex).__name__}: {ex}")
 
     # ---- API actions
-    def state(self):
+    def hist_sig(self):
+        """Changes whenever the history changes, so the page only gets the whole list when there is something new in it."""
+        h = self.history
+        return f"{len(h)}|{h[0].get('time', '')}|{h[0].get('file', '')}|{self.hist_n}" if h else f"0|{self.hist_n}"
+
+    def forget(self, time, file):
+        """Take one line out of the history. The file itself is never touched."""
+        with self.lock:
+            n = len(self.history)
+            self.history = [h for h in self.history if not (h.get("time") == time and h.get("file") == file)]
+            self.hist_n += 1
+            save_json(HISTORY_FILE, self.history)
+            return n - len(self.history)
+
+    def gone(self):
+        """Which files of the history are no longer where they were saved."""
+        with self.lock:
+            files = [h.get("file") for h in self.history[:200]]
+        return [f for f in dict.fromkeys(files) if f and not os.path.exists(f)]
+
+    def state(self, have=""):
         self.ffmpeg_ok = shutil.which("ffmpeg") is not None
         with self.lock:
-            return {"tasks": [t.to_dict() for t in self.tasks], "history": self.history[:200],
+            sig = self.hist_sig()
+            return {"tasks": [t.to_dict() for t in self.tasks], "history": None if have == sig else self.history[:200], "hsig": sig,
                     "settings": public_settings(self.settings), "ffmpeg": self.ffmpeg_ok, "ytdlp": YTDLP_VERSION,
                     "frozen": FROZEN, "win": WIN, "templates": list(TEMPLATES), "version": APP_VERSION,
                     "places": places(), "langs": langpk.listing(LANG_DIRS, self.settings.get("lang") or ""),
@@ -125,10 +147,9 @@ class QueueBase:
     def _prog(self, t, label, base=0.0, span=1.0):
         t0 = time.time()
 
-        def cb(frac, speed=""):
+        def cb(frac, _speed=""):
             t.status, t.progress = "Downloading", base + span * frac
-            sp = str(speed or "").strip()
-            t.detail = label + (f" · {sp}" if sp and sp not in ("0x", "N/A") and not sp.startswith("0.00") else "")
+            t.detail = label
             t.eta = int((time.time() - t0) * (1 - frac) / max(frac, 0.02)) if frac > 0.03 else None
         return cb
 
@@ -271,6 +292,7 @@ class QueueBase:
         """Delete history, the saved queue and recent folders. Downloaded files are never touched."""
         with self.lock:
             self.history = []
+            self.hist_n += 1
             self.settings["recent_folders"] = []
         shutil.rmtree(os.path.join(APP_DIR, "previews"), ignore_errors=True)
         for f in (HISTORY_FILE, QUEUE_FILE, os.path.join(APP_DIR, "subtitle-draft.json")):

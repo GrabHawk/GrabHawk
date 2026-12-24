@@ -292,8 +292,10 @@ def friendly_error(err):
                 "If it keeps happening, open Settings > Check my setup."), "js"
     if "unsupported url" in low:
         return "This link isn't supported or doesn't contain a video.", ""
+    if any(k in low for k in ("proxy", "tunnel connection", "name or service not known", "getaddrinfo", "network is unreachable", "connection refused")):
+        return "Could not reach the site. Check your internet connection (and the VPN or proxy, if you use one), then try again.", ""
     if "403" in low or "unable to extract" in low or "nsig" in low:
-        return "The site changed something. Updating yt-dlp usually fixes this.", "update"
+        return "The site changed something. Updating the downloader usually fixes this.", "update"
     if "unavailable" in low or "removed" in low or "deleted" in low or "not available in your country" in low:
         return "This video is unavailable. It may be deleted, private or blocked in your region.", ""
     if "name or service not known" in low or "getaddrinfo" in low or "timed out" in low or "connection" in low:
