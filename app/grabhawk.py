@@ -618,6 +618,13 @@ class Handler(BaseHTTPRequestHandler):
                 return e.info(d["url"], bool(d.get("playlist")))
             finally:
                 HEAVY.release()
+        elif path == "/api/playlist":
+            if not HEAVY.acquire(blocking=False):
+                raise ValueError("GrabHawk is busy. Try again in a moment.")
+            try:
+                return e.playlist(d.get("url", ""))
+            finally:
+                HEAVY.release()
         elif path == "/api/add":
             return e.add(d.get("urls"), d.get("opts", {}), bool(d.get("start")))
         elif path == "/api/lang_pack":
