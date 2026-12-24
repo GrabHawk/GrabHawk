@@ -115,10 +115,10 @@ class ConvertJobs:
                 fol = self.settings["folder"]
             made.append(self._local(p, {"kind": "Convert", "fmt": fmt, "quality": c["res"] if job == "convert" else "", "folder": fol, "conv": c},
                                     job, os.path.basename(p)))
-            made[-1].req = {str(k)[:30]: v for k, v in o.items() if isinstance(v, (str, int, float, bool)) and len(str(v)) <= 300}
+            made[-1].req = ("convert", {**{str(k)[:30]: v for k, v in o.items() if isinstance(v, (str, int, float, bool)) and len(str(v)) <= 300}, "path": p})
         return self._start_made(made) if queue else made
 
-    def add_tool(self, d):
+    def add_tool(self, d, queue=True):
         """One of the small tools: {"tool", "files", "level", "pages", "url", "long", "folder", "same_folder"}."""
         name = str(d.get("tool") or "")
         if name not in tools.TOOLS:
@@ -168,8 +168,9 @@ class ConvertJobs:
             title = o["url"] or (os.path.basename(g[0]) + (f" + {len(g) - 1}" if len(g) > 1 else ""))
             fmt = {"small_pics": "", "zip": "ZIP", "join_videos": "MP4", "web_png": "PNG", "watermark": "", "scan_text": "TXT" if o.get("txt") else "PDF"}.get(name, "PDF")
             t = self._local(g[0] if g else o["url"], {"kind": "Tool", "fmt": fmt or os.path.splitext(g[0])[1].lstrip(".").upper(), "quality": "", "folder": fol, "tool": dict(o, files=g)}, "tool", title)
+            t.req = ("tool", dict(o, files=g))
             made.append(t)
-        return self._start_made(made)
+        return self._start_made(made) if queue else made
 
     def run_tool(self, t):
         o, name = t.opts["tool"], t.opts["tool"]["tool"]
