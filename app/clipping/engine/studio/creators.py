@@ -18,7 +18,7 @@ DEFAULTS = {"name": "", "channel": "", "style": "bounce", "layout": "follow", "c
             "max_clips": 6, "min_score": 80, "auto_watch": False, "buffer_min": 20, "live_per_hour": 4, "ai_every_min": 3, "ai_only_on_spike": True, "auto_jump_pct": 60,
             "plan": "free", "decide_mode": "both", "must_clip_min": 0, "min_gap_min": 2,
             "game": "",
-            "trigger_words": "clip that, clip it",
+            "trigger_words": "clip that, clip it", "spoken": "auto",
             "autopost": False, "accounts": [], "post_min_score": 75, "post_gap_min": 45, "daily_cap": 6,
             "privacy": "public", "post_footer": "", "rate_per_1k": 0.0, "channels": {},
             "niche": "auto", "niche_notes": "", "quiet_from": -1, "quiet_to": -1, "punch_zoom": False,
@@ -83,6 +83,9 @@ def _clean(data: dict) -> dict:
             v = v if v in ("free", "pro", "max") else "free"
         elif k == "decide_mode":
             v = v if v in ("both", "either") else "both"
+        elif k == "spoken":
+            v = str(v).strip().lower()
+            v = v if re.fullmatch(r"[a-z]{2,3}", v) else "auto"
         elif k == "niche":
             from . import niches
             v = niches.clean_id(v)

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import alerts, auth, brain, config, creators, ctx, facecam, games, jobs, load, media, transcribe, usage
+from . import alerts, auth, brain, config, creators, ctx, facecam, games, jobs, load, media, roman, transcribe, usage
 
 # ":username!user@host PRIVMSG #channel :the message"
 _NICK = re.compile(r"(?m)^:([A-Za-z0-9_]{2,25})!")
@@ -125,6 +125,8 @@ class Session:
         self.samples = 0              # total audio samples received
         self.db = []                  # loudness per second
         self.words = []
+        self.lang = None              # the language spoken: from Setup, or heard in the first half minute
+        self.model = ""               # which model writes it, when it is not English
         self.t_done = 0.0             # transcript is complete up to this second
         self.segments = []            # (path, start, end) on the session clock
         self.seg_clock = 0.0
@@ -387,7 +389,24 @@ class Session:
             return {t: set(names) for t, names in self.chat_users.items()}
 
     # ---------------------------------------------------------------- analysis
+    def _language(self):
+        """The language of this stream, asked once: the one chosen in Setup, or else heard from the first half minute.
+        Returns False while there is not enough sound yet to tell."""
+        said = str(self.settings.get("spoken") or "auto")
+        if said == "auto":
+            with self.lock:
+                heard = np.frombuffer(bytes(self.pending[:SR * 60]), dtype=np.int16)      # two bytes a sample: 30 s
+            if len(heard) < SR * 25 and not (self.ended or self.manual):
+                return False
+            said = transcribe.language(heard) if len(heard) else ""
+        if not transcribe.english(said):
+            self.model = transcribe.live_model(said)
+        self.lang = self.job["lang"] = said
+        return True
+
     def _transcribe_step(self):
+        if self.lang is None and not self._language():
+            return False
         with self.lock:
             n = len(self.pending) // 2
             hurry = self.ended or bool(self.manual)
@@ -399,7 +418,9 @@ class Session:
         if not hurry or n > SR * 24:
             # cut at the quietest moment between 4 and 6.5 s, so no word is split; the rest waits for the next pass
             _, cut = next(transcribe._chunks(audio, 4.0, 6.5))
-        words = transcribe.transcribe(audio[:cut])
+        if n > SR * 90 and self.model == "turbo":        # falling behind the stream: a lighter model from here on
+            self.model = "small"
+        words = transcribe.transcribe(audio[:cut], lang=self.lang or "", model=self.model)
         off = base / SR
         for w in words:
             w["s"], w["e"] = round(w["s"] + off, 2), round(w["e"] + off, 2)
@@ -540,6 +561,8 @@ class Session:
         """Built in: when someone says "clip" ("clip it", "clip that"), the AI looks at that moment as soon as its
         transcript is ready; people say it right after something worth clipping. Then the creator's own trigger
         phrases from Setup, which clip straight away with no AI check."""
+        if self.lang and not transcribe.english(self.lang):      # Urdu and Hindi: compared as they sound, in English letters
+            new_words = [dict(w, w=roman.to_roman(w["w"])) for w in new_words or []]
         for w in new_words or []:
             if self.CLIP_WORDS.search(re.sub(r"[^a-z' ]", "", w["w"].lower())) and w["s"] - self.last_said > self.SAID_GAP \
                     and not self.said:
@@ -635,11 +658,11 @@ class Session:
         """Where `src` really starts on the transcript clock. The video pieces and the audio feed keep separate
         clocks that drift apart, so transcribe the clip's own audio and line its words up with the live words.
         Local speech model only: no AI calls."""
-        key = lambda w: re.sub(r"[^a-z0-9]", "", w.lower())
+        key = lambda w: re.sub(r"[\W_]", "", w.lower())
         try:
             wav = src.with_suffix(".wav")
             media.extract_audio(src, wav)
-            heard = transcribe.transcribe(media.load_audio(wav))
+            heard = transcribe.transcribe(media.load_audio(wav), lang=self.lang or "", model=self.model)
             wav.unlink(missing_ok=True)
             with self.lock:
                 near = [w for w in self.words if guess - 15 <= w["s"] <= guess + dur + 15]

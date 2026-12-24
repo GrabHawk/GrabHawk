@@ -304,14 +304,21 @@ def english(lang: str) -> bool:
     return not lang or lang.lower().startswith("en") or _speech() is None
 
 
-def transcribe(audio: np.ndarray, on_progress=None, lang: str = "", on_status=None) -> list:
+def live_model(lang: str) -> str:
+    """Live speech has to be written as fast as it is spoken. The big model needs six or more processors for that."""
+    sp = _speech()
+    best = sp.best_for(lang)
+    return "small" if best == "turbo" and _CPUS < 6 else best
+
+
+def transcribe(audio: np.ndarray, on_progress=None, lang: str = "", on_status=None, model: str = "") -> list:
     """Returns [{'w': word, 's': start_sec, 'e': end_sec}, ...] for the whole audio.
     Speech is cut at quiet moments into 12-24 s pieces; silent pieces are skipped."""
     global _remote_down_until
     if not english(lang):                  # Parakeet only knows English: everything else goes to Whisper
         sp = _speech()
         code = "ur" if lang.lower().startswith("hi") else lang.lower().split("-")[0]
-        return sp.listen(audio.astype(np.float32) / 32768.0, code, "transcribe", sp.best_for(code), str(config.MODELS_DIR.parent),
+        return sp.listen(audio.astype(np.float32) / 32768.0, code, "transcribe", model or sp.best_for(code), str(config.MODELS_DIR.parent),
                          (lambda f, _s="": on_progress(f)) if on_progress else None, on_status)[0]
     words = []
     todo = []

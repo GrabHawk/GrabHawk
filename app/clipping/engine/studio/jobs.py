@@ -775,6 +775,9 @@ def _run_job(job):
     if src.get("sample"):          # GrabHawk's own sample video: its words came with the app
         yt = (json.loads(Path(__file__).with_name("sample").joinpath("words.json").read_text(encoding="utf-8")), "en")
     if not yt and not job.get("lang"):
+        told = str((creators.get(job.get("creator") or "") or {}).get("spoken") or "auto") if job.get("creator") else "auto"
+        job["lang"] = "" if told == "auto" else told
+    if not yt and not job.get("lang"):
         _set(job, stage="Finding the spoken language")
         job["lang"] = transcribe.language(audio[lo:hi], lambda m: _set(job, stage=m))
     lang = job.get("lang") or ""
