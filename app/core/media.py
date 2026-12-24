@@ -101,6 +101,23 @@ def safe_stem(name):
     return "_" + stem if stem.split(".")[0].upper() in _RESERVED else stem
 
 
+def read_text(path):
+    """A caption or text file in whatever encoding it was saved: UTF-8, UTF-16 (Notepad's "Unicode"), or the old Windows
+    pages for Urdu and Arabic (1256) and for Western languages (1252)."""
+    with open(path, "rb") as f:
+        b = f.read()
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return b.decode("utf-16", "replace")
+    if b[:200].count(0) > len(b[:200]) // 4:
+        return b.decode("utf-16-be" if b[:1] == b"\0" else "utf-16-le", "replace")
+    try:
+        return b.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        # Urdu words are whole runs of high bytes; in French or Spanish they stand alone between plain letters
+        runs, lone = len(re.findall(rb"[\x80-\xff]{3,}", b)), len(re.findall(rb"(?<![\x80-\xff])[\x80-\xff]{1,2}(?![\x80-\xff])", b))
+        return b.decode("cp1256" if runs * 2 > lone else "cp1252", "replace")
+
+
 _CLAIMS, _CLAIM_LOCK = {}, threading.Lock()      # name -> the job (its thread) that is about to write it
 
 
@@ -756,7 +773,8 @@ def edit_filters(info, ed, ass=True):
     if ed["fade"] and left > 2:
         chain += ["fade=t=in:st=0:d=0.5", f"fade=t=out:st={left - 0.5:.3f}:d=0.5"]
         achain += ["afade=t=in:st=0:d=0.5", f"afade=t=out:st={left - 0.5:.3f}:d=0.5"]
-    out.append(f"{v}{','.join(chain) or 'null'}[vout]")
+    chain.append("crop=trunc(iw/2)*2:trunc(ih/2)*2")       # H.264 needs even numbers: a 641 x 359 picture loses one line, not the whole job
+    out.append(f"{v}{','.join(chain)}[vout]")
     if info.get("has_audio") and achain:
         out.append(f"[0:a]{','.join(achain)}[aout]")
     return ";".join(out), bool(info.get("has_audio") and achain), left
@@ -970,6 +988,12 @@ def burn(ff, src, out, info, segs, style, o, on_progress, cancelled, edit=None):
                 raise RuntimeError("Your FFmpeg does not include the caption renderer (libass). Reinstall it with: winget install Gyan.FFmpeg")
             raise
     _with_ass(info, segs, style, 0.0, go, ed=ed)
+
+
+def edited_length(edit, info):
+    """How long the video is after the cuts and the speed, in seconds."""
+    ed = clean_edit(edit, info.get("duration") or 0)
+    return edit_filters(info, ed, True)[2]
 
 
 def shift_for_edit(segs, ed):

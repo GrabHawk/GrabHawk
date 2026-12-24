@@ -218,9 +218,18 @@ class QueueBase:
         t.status, t.detail = "Starting", what
         return ff
 
-    def _finish_local(self, t, out):
+    def _finish_local(self, t, out, expect=0):
+        """expect: how many seconds the new file should have. A damaged source gives a much shorter one without any error."""
+        short = ""
+        if expect > 3:
+            got = media.probe(out).get("duration") or 0
+            if got < expect * 0.1:
+                os.remove(out)
+                raise ValueError("This file is damaged or not complete: almost nothing in it can be read. Download or copy it again.")
+            if got < expect * 0.9 - 1:
+                short = f"Only {int(got) // 60}:{int(got) % 60:02d} of {int(expect) // 60}:{int(expect) % 60:02d} could be read. The original file is damaged or not complete."
         t.files, t.status, t.progress, t.speed, t.eta = [out], "Done", 1.0, 0, None
-        t.detail = os.path.basename(out)
+        t.detail = short or os.path.basename(out)
         self.finish(t)
 
     # ---- local thumbnails: "og:<id>" values, served by /api/lthumb?id=<id> from THUMB_DIR only
