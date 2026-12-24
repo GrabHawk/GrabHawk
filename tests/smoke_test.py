@@ -195,6 +195,12 @@ from core.queue import Task as _Tk
 _td = _tf.mkdtemp(); [open(os.path.join(_td, x), "w").write("x") for x in ("a.mp4.part", "a.mp4.ytdl", "a.mp4.part-Frag3.part", "a.mp4", "a.mp4.txt", "b.mp4.part")]
 _tt1 = _Tk("https://x.com/a", {"kind": "Video", "fmt": "MP4", "quality": "", "folder": _td}); _tt1.saving = {os.path.join(_td, "a.mp4")}; _tt1.status = "Cancelled"; og.engine.tasks.append(_tt1); og.engine.remove(_tt1.id)
 ok(sorted(os.listdir(_td)) == ["a.mp4", "a.mp4.txt", "b.mp4.part"], f"a stopped download that is taken off the list leaves nothing behind, and nothing else is touched ({sorted(os.listdir(_td))})")
+_six = os.path.join(_o2, "six.mkv"); subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", src, "-t", "2", "-af", "pan=5.1|c0=c0|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0", "-c:v", "copy", "-c:a", "ac3", _six], check=True)
+_sx = []
+for _f, _k in (("WEBM", 320), ("WMV", 192), ("OPUS", 320), ("WMA", 192), ("OGG", 320), ("MP4", 192)):
+    _st = og.engine.add_convert([_six], {"fmt": _f, "audio_kbps": _k, "copy": False, "same_folder": False, "folder": _o2}, queue=False)[0]; og.engine.run_local(_st); _sx.append((_f, _st.status))
+_st = og.engine.add_convert([src], {"fmt": "OGG", "audio_kbps": 320, "mono": True, "same_folder": False, "folder": _o2}, queue=False)[0]; og.engine.run_local(_st); _sx.append(("OGG mono", _st.status))
+ok(all(x[1] == "Done" for x in _sx), f"films with 5.1 sound and voice recordings become every type ({_sx})")
 _tu = og.sec.tidy_url
 ok(_tu("https://youtu.be/dQw4w9WgXcQ?si=abc&t=5") == "https://youtu.be/dQw4w9WgXcQ?t=5" and _tu("https://www.youtube.com/watch?v=a&list=b&utm_source=x") == "https://www.youtube.com/watch?v=a&list=b" and _tu("https://a.com/v?si=1&feature=2") == "https://a.com/v?si=1&feature=2", "a link pasted twice with other sharing marks is one video")
 _blk = os.path.join(_tf.mkdtemp(), "file"); open(_blk, "w").write("x")          # a folder that can never be made
