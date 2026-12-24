@@ -247,5 +247,7 @@ _l, _c = og_pl.read("https://y.com/list", most=3), og_pl.read("https://y.com/@me
 og_pl.yt_dlp = _real
 ok(len(_l["items"]) == 3 and _l["more"] and _l["items"][0]["secs"] == 5 and len(_c["items"]) == 8, "a playlist and a channel become a list of videos")
 _w = open(os.path.join(os.path.dirname(os.path.abspath(og.__file__)), "clipping", "engine", "web", "words.js"), encoding="utf-8").read(); ok(_w.count("\n[") > 600, "the clip studio's words in Roman Urdu and Urdu")
+_lf = open(_app.LOG_FILE, encoding="utf-8").read() if os.path.isfile(_app.LOG_FILE) else ""
+ok("failed:" in _lf and home not in __import__("core.helpers", fromlist=["x"]).problem_report("", "", _app.LOG_FILE, og.engine.settings, {}), "why a job failed is in the problem report, without the name of the user's folder")
 print(f"\n{RES.count(True)}/{len(RES)} passed")
 sys.exit(0 if all(RES) else 1)
