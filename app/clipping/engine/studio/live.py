@@ -430,7 +430,7 @@ class Session:
             self.words += words
             self.t_done = self.pending_base / SR
         self._triggers(words)
-        (self.dir / "words.json").write_text(json.dumps(self.words), encoding="utf-8")
+        config.put(self.dir / "words.json", json.dumps(self.words))
         return True
 
     AUTO_BEFORE, AUTO_AFTER, AUTO_GAP = 30, 20, 60   # seconds of stream sent around a jump; least time between jumps

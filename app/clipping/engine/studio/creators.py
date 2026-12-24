@@ -146,9 +146,7 @@ def _write(c):
         d = root(c["id"])
         for sub in ("videos", "live"):
             (d / sub).mkdir(parents=True, exist_ok=True)
-        tmp = d / "creator.json.tmp"
-        tmp.write_text(json.dumps(c, indent=1), encoding="utf-8")
-        tmp.replace(d / "creator.json")
+        config.put(d / "creator.json", json.dumps(c, indent=1))
         _mine()[c["id"]] = copy.deepcopy(c)
     ctx.bump()
 

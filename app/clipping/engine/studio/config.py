@@ -3,6 +3,7 @@ on a laptop and on a server. Nothing here is specific to one machine."""
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -21,6 +22,24 @@ def _load_dotenv():
 
 _load_dotenv()
 env = os.environ.get
+
+
+def put(path, text):
+    """Writes a record so that a power cut leaves the old one or the new one, never half of it: beside it first, then in its place."""
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    for n in range(5):
+        try:
+            tmp.replace(path)
+            return
+        except PermissionError:      # Windows: a virus scanner is looking at it just now
+            if n == 4:
+                raise
+            time.sleep(0.05 * (n + 1))
 
 
 _kept: dict = {}

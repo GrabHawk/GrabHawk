@@ -155,6 +155,6 @@ def cancel_change():
     """Forget a chosen folder that has not taken effect yet."""
     if pending():
         if config.DATA_FROM == "chosen":
-            config.STORAGE_FILE.write_text(json.dumps({"path": str(config.DATA_DIR.resolve())}, indent=1), encoding="utf-8")
+            config.put(config.STORAGE_FILE, json.dumps({"path": str(config.DATA_DIR.resolve())}, indent=1))
         else:
             config.STORAGE_FILE.unlink(missing_ok=True)

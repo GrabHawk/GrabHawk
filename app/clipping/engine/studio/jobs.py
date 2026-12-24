@@ -180,9 +180,10 @@ def save(job):
                 time.sleep(0.05)
         else:
             return
-        tmp = d / "job.json.tmp"
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(d / "job.json")
+        try:
+            config.put(d / "job.json", text)
+        except OSError as e:      # a full or unplugged drive: the work goes on in memory and ends with a clear message, not with a dead worker
+            print(f"job not saved: {type(e).__name__}: {e}")
 
 
 def _set(job, **kw):
@@ -876,7 +877,7 @@ def _run_job(job):
             bw = heard.pop(bi).result()
         _set(job, progress=max(job["progress"], 0.14 + 0.78 * (prog_base[bi] + (b - a)) / prog_total))
         words += [dict(w, s=round(w["s"] + shift, 2), e=round(w["e"] + shift, 2)) for w in bw]
-        (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
+        config.put(d / "words.json", json.dumps(words))
         if scan:                          # the clips are picked once the whole video has been looked over
             job["done_blocks"] = bi + 1
             save(job)
@@ -921,7 +922,7 @@ def _run_job(job):
         for a_s, b_s, tw in exact.values():
             words = [w for w in words if not a_s <= w["s"] < b_s] + tw
         words.sort(key=lambda w: w["s"])
-        (d / "words.json").write_text(json.dumps(words), encoding="utf-8")
+        config.put(d / "words.json", json.dumps(words))
     renders.shutdown(wait=False)
     ahead.shutdown(wait=False)
     fetch.shutdown(wait=False)
@@ -973,7 +974,10 @@ def _worker(quick_only=False):
                     clip["title"] = (job.get("title") or "Clip")[:100]
                 render_one(job, clip, words)
         except Exception as e:  # noqa: BLE001
-            (Path(job["dir"]) / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
+            try:
+                (Path(job["dir"]) / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
+            except OSError:
+                traceback.print_exc()
             if kind != "job":       # one clip failed before it was drawn: that clip says so, the video stays as it was
                 for c in job["clips"]:
                     if c["id"] == cid and c.get("status") in ("queued", "rendering"):

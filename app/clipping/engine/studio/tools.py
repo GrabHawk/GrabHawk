@@ -74,8 +74,16 @@ def missing() -> list:
 
 
 def explain(e) -> str:
-    """The plain-words version of "the program could not be found", or "" if the error is something else."""
+    """What went wrong in plain words when the computer is the reason (a program that is missing, a full or unplugged drive,
+    not enough memory), or "" if the error is something else."""
     text = str(e)
+    low = text.lower()
+    if "no space left" in low or "errno 28" in low or "not enough space" in low or "winerror 112" in low:
+        return "The drive with your clips is full. Free some space on it, or choose another drive under Clip settings, then try again."
+    if "read-only file system" in low or "device is not ready" in low or "winerror 21]" in low or "winerror 1167" in low:
+        return "The drive with your clips cannot be reached. Connect it again, then try once more."
+    if isinstance(e, MemoryError) or "cannot allocate memory" in low or "bad_alloc" in low or "std::bad_alloc" in low:
+        return "The computer ran out of memory. Close other programs, or choose 720p, then try again."
     not_found = isinstance(e, FileNotFoundError) or "WinError 2" in text or "No such file or directory: 'ff" in text
     return HELP if not_found and (missing() or "ffmpeg" in text or "ffprobe" in text or "WinError 2" in text) else ""
 

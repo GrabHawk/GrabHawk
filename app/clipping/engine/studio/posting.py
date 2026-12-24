@@ -24,9 +24,7 @@ OPEN = ("scheduled", "posting")
 
 def _save():
     with _lock:
-        tmp = _FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(_posts, indent=1), encoding="utf-8")
-        tmp.replace(_FILE)
+        config.put(_FILE, json.dumps(_posts, indent=1))
 
 
 def forget(uid: str):
