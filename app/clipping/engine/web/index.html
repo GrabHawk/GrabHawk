@@ -1143,6 +1143,8 @@ html.grabhawk .composer.big{max-width:910px}html.grabhawk .composer.big .hint{di
 [dir=rtl] :is(.pk-in,.pk-bar,video,.lay-prev,canvas,.a1,.a2,.a3){direction:ltr}
 [dir=rtl] label.sw input:checked::after{transform:translateX(-16px)}
 [dir=rtl] :is(input[type=url],#url):not(:placeholder-shown){direction:ltr;text-align:right}
+.job{content-visibility:auto;contain-intrinsic-size:auto 560px}
+.findbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 12px}.findbar .fs{position:relative;flex:1 1 240px;max-width:420px;display:block}.findbar .fs svg{position:absolute;inset-inline-start:12px;top:50%;translate:0 -50%;width:16px;height:16px;color:var(--faint);pointer-events:none}.findbar .fs input{width:100%;height:38px;padding-block:0;padding-inline:36px 12px;border-radius:10px}.findbar .fk{display:flex;gap:6px}.findbar .chip.on{color:var(--og-acc-ink,var(--brand-ink));border-color:currentColor}.findbar .fn{margin-inline-start:auto;font-size:12.5px;color:var(--faint)}
 html[lang=ur]{line-height:1.7}
 html.grabhawk .utabs .tabbtn.on,html.grabhawk .utabs .tabbtn.on svg,html.grabhawk .utabs .tabbtn.on .n{color:var(--og-onacc)}html.grabhawk .utabs .tabbtn.on .n{background:rgba(255,255,255,.2)}
 @media (max-width:1000px){.tile-o .cap-prev>span{font-size:14px!important}}
@@ -1195,6 +1197,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const I = {
+  search: '<path fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" d="M116 40a76 76 0 1 1 0 152 76 76 0 0 1 0-152zM170 170l50 50"/>',
  "github": "<path fill-rule=\"evenodd\" transform=\"scale(16)\" d=\"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z\"/>",
  "instagram": "<rect x=\"32\" y=\"32\" width=\"192\" height=\"192\" rx=\"56\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"18\"/><circle cx=\"128\" cy=\"128\" r=\"42\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"18\"/><circle cx=\"184\" cy=\"72\" r=\"13\"/>",
  "chat": "<path d=\"M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Zm12-88a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm-44,0a12,12,0,1,1-12-12A12,12,0,0,1,96,128Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,128Z\"/>",
@@ -1687,7 +1690,7 @@ function go(v, tab, fromHistory) {
   $("#heroSlot").innerHTML = v === "overview" ? `<section class="hero"><div class="og-glow" aria-hidden="true"></div><div class="ga-bg" id="appAscii" aria-hidden="true"></div><h2>What do you want to clip today?</h2>
       <p>Paste a link or drop in videos. You get captioned shorts back.</p><div id="add"></div></section>` : "";
   if (v === "overview") view.innerHTML = `<div id="ov"></div>`;
-  else if (v === "library") view.innerHTML = `<div id="add"></div><div id="jobs"></div>`;
+  else if (v === "library") view.innerHTML = `<div id="add"></div><div id="find"></div><div id="jobs"></div>`;
   else if (v === "settings") view.innerHTML = `<div id="sform"></div>`;
   else if (v === "usage") { view.innerHTML = `<div id="usage"></div>`; loadUsage(); }
   else view.innerHTML = `<div id="stream"></div><div id="cbody"></div>`;   // the live player stays put across tabs: no restart, no rebuffer
@@ -1702,7 +1705,7 @@ function setTab(t) {
   S.ctab = t;
   if (S.view.startsWith("c:")) remember(S.view, t, "replace");
   drawShell();
-  $("#cbody").innerHTML = t === "clips" ? `<div id="live"></div><div id="add"></div><div id="jobs"></div>` : t === "setup" ? `<div id="cform"></div>` : `<div id="clog"></div>`;
+  $("#cbody").innerHTML = t === "clips" ? `<div id="live"></div><div id="add"></div><div id="find"></div><div id="jobs"></div>` : t === "setup" ? `<div id="cform"></div>` : `<div id="clog"></div>`;
   if ($("#stream")) $("#stream").style.display = t === "clips" ? "" : "none";
   if (t === "clips") drawAdd("compact");
   if (t === "setup") drawCreatorForm();
@@ -2170,6 +2173,22 @@ function askTyped(title, text, mustType, okLabel) {
     d.onclose = () => res(d.returnValue === "yes" ? i.value.trim() : null); d.returnValue = "no"; d.showModal(); i.focus();
   });
 }
+/* a search over the videos and their clips, once there are more than a handful */
+const jobKind = j => ["queued", "running"].includes(j.status) || j.clips.some(c => ["queued", "rendering"].includes(c.status)) ? "busy" : j.status === "error" || j.clips.some(c => c.status === "error") ? "bad" : "ok";
+function findJobs(list) {
+  const box = $("#find"); if (!box) return list;
+  if (list.length < 5) { box.innerHTML = ""; S.fq = ""; S.fk = ""; return list; }
+  if (!$("#fq", box)) box.innerHTML = `<div class="findbar"><label class="fs">${ic("search")}<input id="fq" type="search" placeholder="Search videos and clips" aria-label="Search videos and clips" value="${esc(S.fq || "")}" autocomplete="off" spellcheck="false"></label><div class="fk" role="group" aria-label="Show"></div><span class="fn"></span></div>`;
+  const n = {busy: 0, bad: 0}; list.forEach(j => { const k = jobKind(j); if (k in n) n[k]++; });
+  if (S.fk && !n[S.fk]) S.fk = "";
+  put($(".fk", box), [["", "All"], ["busy", "Being made"], ["bad", "Problems"]].filter(([k]) => !k || n[k]).map(([k, t]) => `<button type="button" class="chip${(S.fk || "") === k ? " on" : ""}" aria-pressed="${(S.fk || "") === k}" data-fk="${k}">${t}</button>`).join(""));
+  const words = (S.fq || "").toLowerCase().split(/\s+/).filter(Boolean);
+  const out = list.filter(j => (!S.fk || jobKind(j) === S.fk) && (!words.length || (t => words.every(w => t.includes(w)))([j.title, j.uploader, j.source?.name, ...j.clips.flatMap(c => [c.title, c.hook])].join(" ").toLowerCase())));
+  put($(".fn", box), words.length || S.fk ? `${out.length} of ${list.length}` : `${list.length} videos`);
+  return out.length ? out : null;
+}
+document.addEventListener("input", e => { if (e.target.id === "fq") { S.fq = e.target.value; clearTimeout(window.fqT); window.fqT = setTimeout(drawJobs, 120); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-fk]"); if (b) { S.fk = b.dataset.fk; drawJobs(); } });
 function drawJobs() {
   const root = $("#jobs"); if (!root) return;
   const cid = creatorId();
@@ -2178,6 +2197,8 @@ function drawJobs() {
   if (liveBox) { const lj = list.find(j => j.status === "live");
     if (!liveBox.querySelector(".pick.open")) put(liveBox, lj ? liveHtml(lj) : "");  // don't redraw under an open menu
     list = list.filter(j => j.status !== "live"); }
+  list = findJobs(list);
+  if (list === null) { root.innerHTML = `<div class="empty fnone"><b>Nothing matches</b>Try another word, or choose All.</div>`; return; }
   if (!list.length) {
     root.querySelectorAll("section").forEach(e => e.remove());
     if (!$(".empty", root)) root.innerHTML = `<div class="empty"><img src="/brand/favicon.svg" alt=""><b>${cid ? "No clips for this creator yet" : "No videos yet"}</b>${cid ? "Start recording their stream, or paste a link to one of their videos above." : "Paste a link above and the studio will find the best moments and turn them into clips."}</div>`;

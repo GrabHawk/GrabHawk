@@ -753,7 +753,13 @@ const ROWS = [["Cancel","Rehne dein","رہنے دیں"],
 ["GrabHawk is in a folder too deep for Windows to load the speech model from. Move the GrabHawk folder somewhere short, like C:\\GrabHawk, and start it again.","GrabHawk bohat andar wale folder mein hai. GrabHawk ka folder chhoti jagah le jayein, jaise C:\\GrabHawk, aur dobara chalayein.","گریب ہاک بہت اندر والے فولڈر میں ہے۔ گریب ہاک کا فولڈر چھوٹی جگہ لے جائیں، جیسے C:\\GrabHawk، اور دوبارہ چلائیں۔"],
 ["That does not look like a YouTube Data API key (it usually starts with AIza).","Yeh YouTube Data API key nahi lagti (aam tor par AIza se shuru hoti hai).","یہ YouTube Data API کلید نہیں لگتی (عام طور پر AIza سے شروع ہوتی ہے)۔"],
 ["YouTube said: {n}","YouTube ne kaha: {n}","یوٹیوب نے کہا: {n}"],
-["High demand right now: {n} video{s} ahead of yours","Line mein: aap se pehle {n} videos","قطار میں: آپ سے پہلے {n} ویڈیوز"]];
+["High demand right now: {n} video{s} ahead of yours","Line mein: aap se pehle {n} videos","قطار میں: آپ سے پہلے {n} ویڈیوز"],
+["Search videos and clips","Videos aur clips dhoondein","ویڈیوز اور کلپس تلاش کریں"],
+["All","Sab","سب"],
+["Being made","Ban rahi hain","بن رہی ہیں"],
+["Problems","Masla","مسئلہ"],
+["Nothing matches","Kuch nahi mila","کچھ نہیں ملا"],
+["Try another word, or choose All.","Doosra lafz likhein, ya Sab chunein.","دوسرا لفظ لکھیں، یا سب چنیں۔"]];
 const LANGS = {ro: 1, ur: 2}, exact = new Map(), pats = [];
 for (const r of ROWS) {
   if (!/\{[ns]\}/.test(r[0])) { exact.set(r[0], r); continue; }
