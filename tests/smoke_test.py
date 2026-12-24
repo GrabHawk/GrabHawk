@@ -1,6 +1,6 @@
 """End-to-end checks with real FFmpeg: thumbnails, the clip studio starting inside GrabHawk, a convert.
 Needs FFmpeg on PATH. Run: python tests/smoke_test.py ."""
-import os, tempfile, sys, json, time, threading, tempfile, urllib.request, http.client
+import os, tempfile, sys, json, time, threading, urllib.parse, urllib.request, http.client
 home = tempfile.mkdtemp(); os.environ["HOME"] = home; os.environ["GRABCLIP_FETCH_MODEL"] = "0"   # no 480 MB download in tests
 APP = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "app")); sys.path.insert(0, APP); os.chdir(APP)
 import grabhawk as og
@@ -101,5 +101,17 @@ st, _, d = req("POST", "/api/lang_make", {"name": "Klingon"}); ok("Clip settings
 _c = http.client.HTTPConnection("127.0.0.1", og.PORT, timeout=30); _c.request("GET", "/", headers=H); _pg = _c.getresponse().read().decode()
 ok('id="ck_settings"' in _pg and 'id="so_card"' not in _pg and 'id="as_prov"' not in _pg and 'id="postm"' not in _pg, "Settings: one Clip settings button, no second AI or accounts card")
 ok("GrabHawk" in _pg, "GrabHawk's page")
+# 10 loops, clear reasons, history without files, clip studio words
+ok(og_speech.calm("a b " * 12 + "c") == "a b c" and og_speech.calm("ghar chalo " * 3).split() == ["ghar", "chalo"] * 3, "a phrase written twelve times is written once, a chorus stays")
+from core import media as og_media
+ok("memory" in og_media.why("x: Cannot allocate memory") and "memory" in og_media.why("", -9) and "damaged" in og_media.why("moov atom not found") and og_media.why("odd words") == "odd words", "FFmpeg's reasons in plain words")
+_g = og_media.build_convert("ffmpeg", "a.mp4", "a.gif", og_media.clean_convert_opts({"fmt": "GIF"}), {"duration": 90})
+ok(_g.count("-i") == 2 and _g.count("60") == 2, "a GIF opens its file twice, so a minute of video fits in memory")
+with og.engine.lock:
+    og.engine.history = [{"time": "2026-01-01 10:00", "file": "/nowhere/a.mp4", "title": "a"}, {"time": "2026-01-01 09:00", "file": __file__, "title": "b"}]
+st, _, d = req("POST", "/api/history_gone", {}); ok(json.loads(d)["files"] == ["/nowhere/a.mp4"], "history knows which files are gone")
+st, _, d = req("GET", "/api/state"); _s = json.loads(d); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(_s["history"]) == 2 and json.loads(d)["history"] is None, "the history is only sent when it changed")
+st, _, d = req("POST", "/api/history_forget", {"time": "2026-01-01 10:00", "file": "/nowhere/a.mp4"}); st, _, d = req("GET", "/api/state?h=" + urllib.parse.quote(_s["hsig"])); ok(len(json.loads(d)["history"]) == 1, "one line can be taken off the history")
+_w = open(os.path.join(os.path.dirname(os.path.abspath(og.__file__)), "clipping", "engine", "web", "words.js"), encoding="utf-8").read(); ok(_w.count("\n[") > 600, "the clip studio's words in Roman Urdu and Urdu")
 print(f"\n{RES.count(True)}/{len(RES)} passed")
 sys.exit(0 if all(RES) else 1)
